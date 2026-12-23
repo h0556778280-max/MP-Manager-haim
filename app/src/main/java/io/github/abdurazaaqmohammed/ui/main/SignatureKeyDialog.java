@@ -482,6 +482,19 @@ public class SignatureKeyDialog {
                                 if (toZip != null && toZip.length > 0) {
                                     zf.addFiles(Arrays.asList(toZip));
                                 }
+                                // Keep the bundle data: manifest.json, icon, and OBB files.
+                                try (ZipFile source = new ZipFile(file)) {
+                                    for (net.lingala.zip4j.model.FileHeader header : source.getFileHeaders()) {
+                                        String name = header.getFileName();
+                                        if (header.isDirectory() || name.endsWith(".apk")) continue;
+                                        net.lingala.zip4j.model.ZipParameters parameters =
+                                                new net.lingala.zip4j.model.ZipParameters();
+                                        parameters.setFileNameInZip(name);
+                                        try (InputStream in = source.getInputStream(header)) {
+                                            zf.addStream(in, parameters);
+                                        }
+                                    }
+                                }
                             }
                             pm.setProgress(100, 100);
                             pm.control().checkpoint();

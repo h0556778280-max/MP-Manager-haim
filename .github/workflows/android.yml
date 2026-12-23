@@ -82,6 +82,13 @@ jobs:
             echo "::warning::No release signing secrets configured; using a temporary debug keystore. Release publishing will be skipped."
           fi
 
+      - name: Download Android framework files
+        run: |
+          curl -fsSL -o /tmp/fw.zip https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/native-tools-v1/framework-apks.zip
+          echo "2a7fe97856ef29230b9a5f5cf6f315bb550031c0714bc757a8406336a3ef8ca6  /tmp/fw.zip" | sha256sum -c -
+          mkdir -p app/src/main/assets/frameworks
+          unzip -oj /tmp/fw.zip '*.apk' -d app/src/main/assets/frameworks
+
       - name: Build APK
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}

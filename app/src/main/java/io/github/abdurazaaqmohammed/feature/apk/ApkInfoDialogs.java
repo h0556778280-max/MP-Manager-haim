@@ -754,7 +754,75 @@ public class ApkInfoDialogs {
         }
     }
 
+    /** Opens the More menu for all APK files of a split bundle. */
+    public void showBundleMenu(File bundleFile, boolean pane1) {
+        SplitBundleTools.open(context, bundleFile, (session, base) ->
+                showApkMoreDialog(base, base.getName(), base.getPath(), pane1, session));
+    }
+
+    private void dispatchBundleAction(SplitBundleTools.Session session, String actionId, boolean pane1) {
+        if (ApkMoreMenuOrder.SIGN.equals(actionId)) {
+            com.reandroid.apkeditor.Util.deleteDir(session.workDir);
+            SignatureKeyDialog.show(context, session.bundle, true);
+        } else if (ApkMoreMenuOrder.OPT.equals(actionId)) {
+            SplitBundleTools.optimizeAll(context, session);
+        } else if (ApkMoreMenuOrder.CLONE.equals(actionId)) {
+            SplitBundleTools.cloneAll(context, session);
+        } else {
+            showBundleApkChooser(session, actionId, pane1);
+        }
+    }
+
+    private void showBundleApkChooser(SplitBundleTools.Session session, String actionId, boolean pane1) {
+        String[] names = new String[session.entries.size()];
+        for (int i = 0; i < names.length; i++) {
+            File now = session.current(i);
+            boolean changed = !now.equals(session.originals.get(i))
+                    || now.lastModified() != session.stamps.get(i);
+            names[i] = (changed ? "\u2713 " : "") + session.originals.get(i).getName();
+        }
+        AlertDialog chooser = BaseDialog.builder(context)
+                .setTitle(R.string.split_choose_apk)
+                .setItems(names, (d, which) -> {
+                    // The panel stays below the dialogs of the action.
+                    showBundlePanel(session, actionId, pane1);
+                    File apk = session.current(which);
+                    dispatchApkMoreAction(actionId, apk, apk.getName(), apk.getPath(), pane1);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        chooser.show();
+        applyDialogChrome(chooser);
+    }
+
+    private void showBundlePanel(SplitBundleTools.Session session, String actionId, boolean pane1) {
+        AlertDialog panel = DialogUtil.showHorizontal(BaseDialog.builder(context)
+                .setTitle(R.string.split_bundle)
+                .setMessage(R.string.split_panel_message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.split_repack, null)
+                .setNeutralButton(R.string.split_another, null)
+                .setNegativeButton(android.R.string.cancel, null));
+        panel.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (!session.changed()) {
+                feedback(context.getString(R.string.split_no_change));
+                return;
+            }
+            SplitBundleTools.repack(context, session, panel::dismiss);
+        });
+        panel.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            panel.dismiss();
+            showBundleApkChooser(session, actionId, pane1);
+        });
+        applyDialogChrome(panel);
+    }
+
     private void showApkMoreDialog(File file, String fileName, String filePath, boolean pane1) {
+        showApkMoreDialog(file, fileName, filePath, pane1, null);
+    }
+
+    private void showApkMoreDialog(File file, String fileName, String filePath, boolean pane1,
+                                   SplitBundleTools.Session bundle) {
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_apk_more_menu, null);
         RecyclerView recyclerView = dialogView.findViewById(R.id.apkMoreMenuList);
         ImageButton editButton = dialogView.findViewById(R.id.apkMoreMenuEditButton);
@@ -777,7 +845,7 @@ public class ApkInfoDialogs {
         if (editButton != null) {
             editButton.setOnClickListener(v -> {
                 if (dialogHolder[0] != null) dialogHolder[0].dismiss();
-                ApkMoreMenuCustomizer.show(context, () -> showApkMoreDialog(file, fileName, filePath, pane1));
+                ApkMoreMenuCustomizer.show(context, () -> showApkMoreDialog(file, fileName, filePath, pane1, bundle));
             });
         }
 
@@ -817,7 +885,8 @@ public class ApkInfoDialogs {
                 holder.itemView.setEnabled(enabled);
                 holder.itemView.setOnClickListener(enabled ? v -> {
                     if (dialogHolder[0] != null) dialogHolder[0].dismiss();
-                    dispatchApkMoreAction(actionId, file, fileName, filePath, pane1);
+                    if (bundle != null) dispatchBundleAction(bundle, actionId, pane1);
+                    else dispatchApkMoreAction(actionId, file, fileName, filePath, pane1);
                 } : null);
             }
 

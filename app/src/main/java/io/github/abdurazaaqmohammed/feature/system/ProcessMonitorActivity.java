@@ -134,7 +134,7 @@ public class ProcessMonitorActivity extends BaseActivity {
         headerRow.setOrientation(LinearLayout.HORIZONTAL);
         ramSummaryText = new TextView(this);
         ramSummaryText.setTextSize(15f);
-        ramSummaryText.setTypeface(null, android.graphics.Typeface.BOLD);
+        ramSummaryText.setTypeface(null, android.graphics.Typeface.NORMAL);
         LinearLayout.LayoutParams sumLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         headerRow.addView(ramSummaryText, sumLp);

@@ -4426,4 +4426,11 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="live_photo_play">Play Live Photo</string>
     <string name="live_photo_stop">Stop Live Photo</string>
     <string name="live_photo_failed">Could not play Live Photo</string>
+    <string name="split_bundle">Split APK bundle</string>
+    <string name="split_all_tools">More tools (all APK files)</string>
+    <string name="split_choose_apk">Select an APK file</string>
+    <string name="split_panel_message">Complete the operation. Then select Repack. Repack signs all APK files and writes a new bundle.</string>
+    <string name="split_repack">Repack</string>
+    <string name="split_another">Another APK</string>
+    <string name="split_no_change">No APK file changed.</string>
 </resources>

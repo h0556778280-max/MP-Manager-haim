@@ -37,7 +37,6 @@
                 android:fontFamily="monospace"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="13.5sp"
-                android:textStyle="bold"
                 android:maxLines="3"
                 android:ellipsize="end" />
 
@@ -61,8 +60,7 @@
                 android:paddingEnd="7dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+                android:textSize="10.5sp" />
         </LinearLayout>
 
         <TextView

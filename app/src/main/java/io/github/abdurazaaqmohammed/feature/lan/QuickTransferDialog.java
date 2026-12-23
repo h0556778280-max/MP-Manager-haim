@@ -86,7 +86,7 @@ public final class QuickTransferDialog {
         TextView count = new TextView(dialogContext);
         count.setText(activity.getString(R.string.quick_transfer_items, files.size()));
         count.setTextSize(16);
-        count.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        count.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
         count.setTextColor(MaterialColors.getColor(count, com.google.android.material.R.attr.colorOnSurface));
         AppFont.applyTo(count);
         column.addView(count);
@@ -228,7 +228,7 @@ public final class QuickTransferDialog {
         TextView action = new TextView(dialogContext);
         action.setText(R.string.quick_transfer_send);
         action.setTextSize(13);
-        action.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        action.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
         action.setTextColor(MaterialColors.getColor(action,
                 com.google.android.material.R.attr.colorPrimary));
         AppFont.applyTo(action);

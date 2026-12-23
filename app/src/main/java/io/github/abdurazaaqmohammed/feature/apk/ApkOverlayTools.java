@@ -1477,7 +1477,7 @@ public class ApkOverlayTools {
             case "monospace" -> "Font: Mono";
             case "sans-serif" -> "Font: Sans";
             case "sans-serif-light" -> "Font: Light";
-            case "sans-serif-medium" -> "Font: Medium";
+            case "sans-serif" -> "Font: Medium";
             case "sans-serif-black" -> "Font: Black";
             case "sans-serif-condensed" -> "Font: Condensed";
             default -> "Font: Default";
@@ -1486,7 +1486,7 @@ public class ApkOverlayTools {
 
     private static final String[] FONT_LABELS = {"Default", "Sans", "Serif", "Mono", "Light", "Medium", "Black", "Condensed"};
     private static final String[] FONT_VALUES = {"", "sans-serif", "serif", "monospace", "sans-serif-light",
-            "sans-serif-medium", "sans-serif-black", "sans-serif-condensed"};
+            "sans-serif", "sans-serif-black", "sans-serif-condensed"};
 
     private interface FontPicked {
         void onFont(String path);
@@ -1762,7 +1762,7 @@ public class ApkOverlayTools {
             }
             TextView header = new TextView(context);
             header.setText(context.getString(R.string.selected_format, w.kind));
-            header.setTypeface(null, Typeface.BOLD);
+            header.setTypeface(null, Typeface.NORMAL);
             header.setTextSize(15);
             advProps.addView(header);
             io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar styleRow2 =
@@ -1967,8 +1967,8 @@ public class ApkOverlayTools {
                 EditText cornerInput = new EditText(context);
                 cornerInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
                 cornerInput.setText(w.btnCornerRadiusDp > 0 ? String.valueOf(w.btnCornerRadiusDp) : "");
-                cornerInput.setHint("Corner dp");
-                btnShapeRow.addView(UiFields.wrap(context, cornerInput, "Corner dp", 0),
+                cornerInput.setHint("פינות dp");
+                btnShapeRow.addView(UiFields.wrap(context, cornerInput, "פינות dp", 0),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 cornerInput.addTextChangedListener(new TextWatcher() {
                     public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -1988,7 +1988,7 @@ public class ApkOverlayTools {
                 EditText padInput = new EditText(context);
                 padInput.setInputType(InputType.TYPE_CLASS_NUMBER);
                 padInput.setText(w.btnPaddingDp > 0 ? String.valueOf(w.btnPaddingDp) : "");
-                padInput.setHint("Pad dp");
+                padInput.setHint("ריפוד dp");
                 btnShapeRow.addView(UiFields.wrap(context, padInput, "Padding dp", 0),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 padInput.addTextChangedListener(new TextWatcher() {
@@ -2012,8 +2012,8 @@ public class ApkOverlayTools {
                 EditText borderInput = new EditText(context);
                 borderInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
                 borderInput.setText(w.btnBorderWidthDp > 0 ? String.valueOf(w.btnBorderWidthDp) : "");
-                borderInput.setHint("Border dp");
-                btnBorderRow.addView(UiFields.wrap(context, borderInput, "Border dp", 0),
+                borderInput.setHint("מסגרת dp");
+                btnBorderRow.addView(UiFields.wrap(context, borderInput, "מסגרת dp", 0),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 borderInput.addTextChangedListener(new TextWatcher() {
                     public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -2116,7 +2116,7 @@ public class ApkOverlayTools {
                     EditText speedInput = new EditText(context);
                     speedInput.setInputType(InputType.TYPE_CLASS_NUMBER);
                     if (w.btnAnimSpeedMs > 0) speedInput.setText(String.valueOf(w.btnAnimSpeedMs));
-                    speedInput.setHint("Speed ms");
+                    speedInput.setHint("מהירות ms");
                     speedInput.addTextChangedListener(new TextWatcher() {
                         public void beforeTextChanged(CharSequence s, int a, int b, int c) {
                         }
@@ -2215,7 +2215,7 @@ public class ApkOverlayTools {
                     vw = btn;
                 } else {
                     TextView tv = new TextView(context);
-                    tv.setText(displayText(w.text == null || w.text.isEmpty() ? "Text" : w.text, richText));
+                    tv.setText(displayText(w.text == null || w.text.isEmpty() ? "טקסט" : w.text, richText));
                     tv.setTextSize(w.textSizeSp > 0 ? w.textSizeSp : 16f);
                     if (w.textColor != 0) tv.setTextColor(w.textColor);
                     applyWidgetTypeface(tv, w, form);
@@ -2432,10 +2432,10 @@ public class ApkOverlayTools {
                     Typeface dlgTf = loadTypeface(form.dlgFont, form.dlgFontPath);
                     try {
                         if (dlgTf != null) {
-                            dlgPreviewTitle.setTypeface(dlgTf, Typeface.BOLD);
+                            dlgPreviewTitle.setTypeface(dlgTf, Typeface.NORMAL);
                             dlgPreviewMsg.setTypeface(dlgTf);
                         } else {
-                            dlgPreviewTitle.setTypeface(null, Typeface.BOLD);
+                            dlgPreviewTitle.setTypeface(null, Typeface.NORMAL);
                             dlgPreviewMsg.setTypeface(null);
                         }
                     } catch (Exception ignored) {

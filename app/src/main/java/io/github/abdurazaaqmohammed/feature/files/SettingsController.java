@@ -2140,7 +2140,7 @@ public class SettingsController {
             @Override public void afterTextChanged(Editable s) {
                 String v = s == null ? "" : s.toString().trim();
                 if (!v.isEmpty() && !PackageGuards.isPackageNameValid(v)) {
-                    installerCustomPkgEt.setError("Invalid package name");
+                    installerCustomPkgEt.setError("שם חבילה לא תקין");
                     return;
                 }
                 settings.edit().putString("installer_custom_pkg", v).apply();

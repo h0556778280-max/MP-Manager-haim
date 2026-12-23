@@ -608,8 +608,7 @@
                         android:layout_marginBottom="@dimen/mp_space_xs"
                         android:paddingStart="@dimen/mp_space_md"
                         android:paddingEnd="@dimen/mp_space_md"
-                        android:textAppearance="@style/TextAppearance.MPManager.LabelMedium"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.MPManager.LabelMedium" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

@@ -13,8 +13,7 @@
         android:layout_height="wrap_content"
         android:text="@string/old_file_left"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/cmp_arsc_old_name"
@@ -42,8 +41,7 @@
         android:layout_height="wrap_content"
         android:text="@string/new_file_right"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/cmp_arsc_new_name"

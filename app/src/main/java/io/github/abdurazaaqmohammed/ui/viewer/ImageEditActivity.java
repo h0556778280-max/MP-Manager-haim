@@ -517,7 +517,7 @@ public class ImageEditActivity extends BaseActivity {
         TextView colon = new TextView(dialogContext);
         colon.setText(" : ");
         colon.setTextSize(16);
-        colon.setTypeface(colon.getTypeface(), Typeface.BOLD);
+        colon.setTypeface(colon.getTypeface(), Typeface.NORMAL);
         colon.setPadding(dp(8), 0, dp(8), 0);
         AppFont.applyTo(colon);
         inputRow.addView(colon);

@@ -136,7 +136,7 @@ public final class PrivacyAuditDialog {
         scoreTitle.setText(String.format(Locale.ROOT, "Invasiveness Risk Score: %d/100 (%s)",
                 report.overallScore, report.getRiskLevel().name()));
         scoreTitle.setTextSize(17);
-        scoreTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        scoreTitle.setTypeface(Typeface.DEFAULT);
         scoreTitle.setTextColor(riskColor);
         AppFont.applyTo(scoreTitle);
         scoreBox.addView(scoreTitle);
@@ -159,9 +159,9 @@ public final class PrivacyAuditDialog {
 
         // Mode Selection
         TextView modeHeader = new TextView(dialogContext);
-        modeHeader.setText("Sanitization Mode:");
+        modeHeader.setText("מצב ניקוי:");
         modeHeader.setTextSize(14);
-        modeHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        modeHeader.setTypeface(Typeface.DEFAULT);
         modeHeader.setPadding(0, padSmall, 0, padSmall / 2);
         AppFont.applyTo(modeHeader);
         root.addView(modeHeader);
@@ -231,7 +231,7 @@ public final class PrivacyAuditDialog {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
         threatsHeader.setText(String.format(Locale.ROOT, "Detected Threats & Invasiveness Capabilities (%d):", report.threats.size()));
         threatsHeader.setTextSize(14);
-        threatsHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        threatsHeader.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(threatsHeader);
         threatsHeaderRow.addView(threatsHeader);
 
@@ -417,7 +417,7 @@ public final class PrivacyAuditDialog {
 
             TextView title = new TextView(context);
             title.setTextSize(14);
-            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTypeface(Typeface.DEFAULT);
             AppFont.applyTo(title);
             textCol.addView(title);
 

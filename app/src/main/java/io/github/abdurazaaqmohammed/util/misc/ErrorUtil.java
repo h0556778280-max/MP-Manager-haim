@@ -1,5 +1,7 @@
 package io.github.abdurazaaqmohammed.util.misc;
 
+import io.github.abdurazaaqmohammed.ui.common.util.Bilingual;
+
 import static io.github.abdurazaaqmohammed.util.io.FileUtils.doesNotHaveStoragePerm;
 
 import android.app.Activity;
@@ -195,12 +197,7 @@ public class ErrorUtil {
     }
 
     private void showDialog(@StringRes int titleRes, String body) {
-        MaterialAlertDialogBuilder b = BaseDialog.builder(context)
-                .setTitle(titleRes)
-                .setMessage(body)
-                .setPositiveButton(android.R.string.ok, null)
-                .setNeutralButton(R.string.copy_log, (dialog, which) -> copyText(body));
-        AppExecutors.runOnUiIfAlive(context, () -> applyDialogChrome(DialogUtil.showHorizontal(b)));
+        Bilingual.show(context, titleRes, body);
     }
 
     private static void applyDialogChrome(AlertDialog dialog) {

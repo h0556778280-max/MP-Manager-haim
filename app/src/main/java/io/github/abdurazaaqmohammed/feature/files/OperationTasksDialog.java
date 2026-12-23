@@ -240,14 +240,14 @@ public final class OperationTasksDialog {
 
             operationLabel = new TextView(context);
             operationLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            operationLabel.setTypeface(operationLabel.getTypeface(), Typeface.BOLD);
+            operationLabel.setTypeface(operationLabel.getTypeface(), Typeface.NORMAL);
             operationLabel.setTextColor(primary);
             AppFont.applyTo(operationLabel);
             row.addView(operationLabel, lineParams());
 
             title = new TextView(context);
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            title.setTypeface(title.getTypeface(), Typeface.BOLD);
+            title.setTypeface(title.getTypeface(), Typeface.NORMAL);
             title.setTextColor(onSurface);
             title.setMaxLines(2);
             AppFont.applyTo(title);

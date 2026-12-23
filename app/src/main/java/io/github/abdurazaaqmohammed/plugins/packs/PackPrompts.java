@@ -60,7 +60,7 @@ public final class PackPrompts {
         PackDescriptor pack = PackCatalog.packForTool(catalog, toolId);
         if (pack == null) {
             TextView t = new TextView(activity);
-            t.setText("Unknown tool");
+            t.setText("כלי לא מוכר");
             box.addView(t);
             return false;
         }
@@ -110,9 +110,9 @@ public final class PackPrompts {
             if (!pack.hasChecksum()) {
                 AlertDialog confirmDialog = DialogUtil.showHorizontal(BaseDialog.builder(activity)
                         .setTitle(pack.title)
-                        .setMessage("No checksum is published for this pack build. Release builds refuse to install it, so only proceed on a debug build. Continue?")
+                        .setMessage("לא פורסם סכום ביקורת לחבילה. גרסאות רשמיות מסרבות להתקין אותה, המשיכו רק בגרסת ניפוי. להמשיך?")
                         .setNegativeButton(R.string.cancel, (d, w) -> action.setEnabled(true))
-                        .setPositiveButton("Download", (d, w) -> doDownload.run()));
+                        .setPositiveButton("הורדה", (d, w) -> doDownload.run()));
                 applyChrome(confirmDialog);
             } else {
                 doDownload.run();
@@ -189,7 +189,7 @@ public final class PackPrompts {
                 }
                 if (!ok) {
                     synchronized (PackPrompts.class) { DOWNLOADING.remove(pack.id); }
-                    Toast.makeText(appContext, "Download failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(appContext, "ההורדה נכשלה", Toast.LENGTH_SHORT).show();
                     View button = actionView.get();
                     if (button != null) button.setEnabled(true);
                     return;
@@ -230,7 +230,7 @@ public final class PackPrompts {
             synchronized (PackPrompts.class) { DOWNLOADING.remove(pack.id); }
             DownloadManager manager = (DownloadManager) appContext.getSystemService(Context.DOWNLOAD_SERVICE);
             if (manager != null) manager.remove(downloadId);
-            Toast.makeText(appContext, "Could not start pack download", Toast.LENGTH_LONG).show();
+            Toast.makeText(appContext, "לא ניתן להתחיל את הורדת החבילה", Toast.LENGTH_LONG).show();
             if (action != null) action.setEnabled(true);
         }
     }

@@ -1343,7 +1343,7 @@ public class DexTools {
         int pad = UiButtons.dp(dialogContext, 16);
         layout.setPadding(pad, pad, pad, pad);
         TextView desc = new TextView(dialogContext);
-        desc.setText("Scans and decrypts static encrypted strings (Base64, XOR, Caesar, or custom decryptor) and replaces them with plaintext const-strings.");
+        desc.setText("סורק ומפענח מחרוזות סטטיות מוצפנות (Base64, XOR, Caesar או מפענח מותאם) ומחליף אותן בטקסט גלוי.");
         desc.setTextColor(com.google.android.material.color.MaterialColors.getColor(
                 dialogContext, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
         AppFont.applyTo(desc);
@@ -1354,7 +1354,7 @@ public class DexTools {
         showDialog(builder
                 .setTitle(context.context().getString(R.string.dex_decrypt_strings))
                 .setView(layout)
-                .setPositiveButton("Decrypt", (d, w) -> {
+                .setPositiveButton("פענוח", (d, w) -> {
                     String custom = methodInput.getText().toString().trim();
                     runDexStringDecrypt(dexFile, zipFileOrNull, custom);
                 })
@@ -1387,7 +1387,7 @@ public class DexTools {
         showDialog(builder
                 .setTitle("Anti Confuse")
                 .setView(layout)
-                .setPositiveButton("Scan", (d, w) -> runDexAntiConfuse(dexFile, zipFileOrNull))
+                .setPositiveButton("סריקה", (d, w) -> runDexAntiConfuse(dexFile, zipFileOrNull))
                 .setNegativeButton(android.R.string.cancel, null));
     }
 

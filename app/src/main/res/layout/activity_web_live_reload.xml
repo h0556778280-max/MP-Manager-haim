@@ -642,8 +642,7 @@
                         android:paddingBottom="1dp"
                         android:text="HTML"
                         android:textAppearance="?attr/textAppearanceLabelSmall"
-                        android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold" />
+                        android:textColor="?attr/colorPrimary" />
 
                     <TextView
                         android:id="@+id/lr_footer_encoding"
@@ -661,7 +660,7 @@
                         android:id="@+id/lr_footer_cursor"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ln 1, Col 0"
+                        android:text="שורה 1, עמודה 0"
                         android:textAppearance="?attr/textAppearanceLabelSmall"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>

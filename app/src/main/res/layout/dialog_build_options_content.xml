@@ -16,7 +16,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/options"
-        android:textStyle="bold"
         android:textSize="16sp" />
 
     <TextView
@@ -25,8 +24,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="4dp"
         android:text="@string/set_extract_native_libs"
-        android:textColor="?attr/colorPrimary"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorPrimary" />
 
     <FrameLayout
         android:id="@+id/container_extract_native_libs"
@@ -47,8 +45,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="4dp"
         android:text="@string/dex_library_to_use"
-        android:textColor="?attr/colorPrimary"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorPrimary" />
 
     <FrameLayout
         android:id="@+id/container_dex_lib"
@@ -69,8 +66,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="4dp"
         android:text="@string/build_res_engine"
-        android:textColor="?attr/colorPrimary"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorPrimary" />
 
     <FrameLayout
         android:id="@+id/container_res_engine"
@@ -91,8 +87,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="4dp"
         android:text="@string/flags"
-        android:textColor="?attr/colorPrimary"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorPrimary" />
 
     <FrameLayout
         android:id="@+id/container_cb_vrd"

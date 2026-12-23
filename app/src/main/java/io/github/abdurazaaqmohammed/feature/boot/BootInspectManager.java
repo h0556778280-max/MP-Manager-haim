@@ -211,7 +211,7 @@ public class BootInspectManager {
 
         // Changes were made — ask the user before overwriting the boot image
         AlertDialog dialog = DialogUtil.showHorizontal(BaseDialog.builder(context)
-                .setTitle("Save Changes to Boot Image?")
+                .setTitle("לשמור את השינויים ב-Boot Image?")
                 .setMessage("Modifications were detected in the ramdisk. Do you want to repack and update '" + session.originalImg.getName() + "'?")
                 .setPositiveButton(R.string.yes, (d, which) -> {
                     executeRepack(context, session);

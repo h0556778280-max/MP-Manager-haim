@@ -369,7 +369,7 @@ public class ArscTreeAdapter extends RecyclerView.Adapter<ArscTreeAdapter.Holder
         holder.name.setText(node.label);
         if (node.checked && (!node.dir || node.tag instanceof TypeBlock)) {
             holder.name.setTextColor(0xFF4CAF50);
-            holder.name.setTypeface(null, Typeface.BOLD);
+            holder.name.setTypeface(null, Typeface.NORMAL);
         } else {
             holder.name.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0xFF000000));
             holder.name.setTypeface(null, Typeface.NORMAL);

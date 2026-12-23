@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"
-                    android:text="Long" />
+                    android:text="ארוך" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -525,8 +525,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@string/background"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/overlayBgSwitch"
@@ -581,8 +580,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/shape"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -646,8 +644,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/animated_border"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/overlayAnimSwitch"
@@ -713,8 +710,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/title"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -952,7 +948,6 @@
                     android:layout_height="wrap_content"
                     android:paddingBottom="6dp"
                     android:textSize="13sp"
-                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <TextView
@@ -961,15 +956,13 @@
                     android:layout_height="wrap_content"
                     android:paddingBottom="6dp"
                     android:textSize="13sp"
-                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/overlayDlgPreviewTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/overlayDlgPreviewMsg"
@@ -999,7 +992,6 @@
                         android:layout_marginStart="8dp"
                         android:text="3"
                         android:textSize="16sp"
-                        android:textStyle="bold"
                         tools:ignore="HardcodedText" />
                 </LinearLayout>
             </LinearLayout>
@@ -1063,7 +1055,7 @@
                     style="@style/Widget.MPManager.Button.Outlined"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Dialog font: Default" />
+                    android:text="גופן חלונות: ברירת מחדל" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/advFontApplyAllBtn"
@@ -1101,8 +1093,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/dialog_audio"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

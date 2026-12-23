@@ -110,7 +110,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         } catch (Exception ignored) {
             // Keep applySaved's defensive handling of external theme plugins.
         }
-        super.attachBaseContext(base);
+        super.attachBaseContext(SmallScreen.wrap(base));
         LanguagePacks.sync(this);
     }
 

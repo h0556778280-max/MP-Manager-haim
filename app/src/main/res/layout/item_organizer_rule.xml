@@ -55,7 +55,6 @@
                             android:paddingEnd="7dp"
                             android:paddingBottom="2dp"
                             android:textSize="11sp"
-                            android:textStyle="bold"
                             android:maxLines="1"
                             android:importantForAccessibility="no"
                             android:textColor="?attr/colorOnSurfaceVariant" />
@@ -68,7 +67,6 @@
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
                         android:textSize="16sp"
-                        android:textStyle="bold"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textColor="?attr/colorOnSurface" />

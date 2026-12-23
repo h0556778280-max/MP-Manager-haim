@@ -18,8 +18,7 @@
             android:layout_weight="1"
             android:text="@string/inspector"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textSize="22sp" />
 
         <CheckBox
             android:id="@+id/inspectorBigEndian"

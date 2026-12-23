@@ -154,7 +154,7 @@ public final class SignatureInfoDialog {
                 if (certs.size() > 1) {
                     TextView header = new TextView(context);
                     header.setText(context.getString(R.string.cert, i + 1));
-                    header.setTypeface(Typeface.DEFAULT_BOLD);
+                    header.setTypeface(Typeface.DEFAULT);
                     AppFont.applyTo(header);
                     header.setTextSize(14f);
                     block.addView(header);
@@ -340,7 +340,7 @@ public final class SignatureInfoDialog {
         valueView.setTextSize(13f);
         valueView.setTextIsSelectable(false);
         if (emphasize) {
-            valueView.setTypeface(Typeface.DEFAULT_BOLD);
+            valueView.setTypeface(Typeface.DEFAULT);
             AppFont.applyTo(valueView);
             valueView.setTextColor(errorColor(context));
         }

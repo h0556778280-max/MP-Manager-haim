@@ -34,8 +34,7 @@
             android:singleLine="true"
             android:text="@string/more"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
 
         <ImageButton
             android:id="@+id/apkMoreMenuEditButton"

@@ -152,8 +152,7 @@
                 android:layout_weight="1"
                 android:text="@string/shortcut_default"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="14sp" />
 
             <ImageView
                 android:id="@+id/shortcutDefaultCheck"

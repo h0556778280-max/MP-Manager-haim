@@ -40,7 +40,7 @@ final class PdfIconDrawable extends Drawable {
     PdfIconDrawable(float density) {
         this.density = density;
         textPaint.setColor(Color.WHITE);
-        textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         textPaint.setTextAlign(Paint.Align.CENTER);
     }
 

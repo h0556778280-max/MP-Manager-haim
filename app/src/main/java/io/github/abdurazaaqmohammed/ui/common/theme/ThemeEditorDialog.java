@@ -1827,7 +1827,7 @@ public final class ThemeEditorDialog {
         TextView header = new TextView(root.getContext());
         header.setText(textRes);
         header.setTextSize(14);
-        header.setTypeface(null, Typeface.BOLD);
+        header.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(header);
         int pad = dp(root.getContext(), 12);
         header.setPadding(pad, pad, pad, dp(root.getContext(), 4));

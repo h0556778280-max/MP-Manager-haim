@@ -38,7 +38,6 @@
 					android:gravity="center_horizontal|center_vertical"
 					android:text="@string/keystore_format_pk8_pem"
 					android:textSize="14sp"
-					android:textStyle="bold"
 					android:maxLines="1"
 					android:singleLine="true"
 					android:checked="true"
@@ -56,7 +55,6 @@
 					android:gravity="center_horizontal|center_vertical"
 					android:text="@string/keystore_format_jks"
 					android:textSize="14sp"
-					android:textStyle="bold"
 					android:maxLines="1"
 					android:singleLine="true"
 					tools:ignore="HardcodedText" />
@@ -73,7 +71,6 @@
 					android:gravity="center_horizontal|center_vertical"
 					android:text="@string/keystore_format_bks"
 					android:textSize="14sp"
-					android:textStyle="bold"
 					android:maxLines="1"
 					android:singleLine="true"
 					tools:ignore="HardcodedText" />
@@ -266,8 +263,7 @@
 			android:layout_marginEnd="20dp"
 			android:padding="8dp"
 			android:text="@string/more_options"
-			android:textSize="16sp"
-			android:textStyle="bold" />
+			android:textSize="16sp" />
 		<LinearLayout
 			android:id="@+id/linear_more"
 			android:layout_width="match_parent"

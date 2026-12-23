@@ -161,7 +161,7 @@ public class ArscTextActivity extends BaseActivity {
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.VERTICAL);
         toolbar = new MaterialToolbar(this);
-        toolbar.setTitle(title == null ? "Text" : title);
+        toolbar.setTitle(title == null ? "טקסט" : title);
         toolbar.setSubtitle(data.arscFile == null ? "" : data.arscFile.getName());
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> onBackPressed());

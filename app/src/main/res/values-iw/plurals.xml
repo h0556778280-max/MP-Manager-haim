@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="archive_integrity_more_failed">
+        <item quantity="other">…ועוד %1$d פריטים שנכשלו</item>
+        <item quantity="one">…ועוד פריט %1$d שנכשל</item>
+        <item quantity="two">…ועוד %1$d פריטים שנכשלו</item>
+        <item quantity="many">…ועוד %1$d פריטים שנכשלו</item>
+    </plurals>
+    <plurals name="archive_integrity_report_truncated">
+        <item quantity="other">"... הדוח קוצר: מוצגים %1$d מתוך %2$d פריטים (%3$d נכשלו).
+"</item>
+        <item quantity="one">"... הדוח קוצר: מוצג %1$d מתוך %2$d פריטים (%3$d נכשלו).
+"</item>
+        <item quantity="two">"... הדוח קוצר: מוצגים %1$d מתוך %2$d פריטים (%3$d נכשלו).
+"</item>
+        <item quantity="many">"... הדוח קוצר: מוצגים %1$d מתוך %2$d פריטים (%3$d נכשלו).
+"</item>
+    </plurals>
+    <plurals name="archive_integrity_summary_bad">
+        <item quantity="other">%1$d מתוך %2$d פריטים נכשלו, %3$s נקראו תוך %4$s</item>
+        <item quantity="one">%1$d מתוך %2$d פריטים נכשל, %3$s נקראו תוך %4$s</item>
+        <item quantity="two">%1$d מתוך %2$d פריטים נכשלו, %3$s נקראו תוך %4$s</item>
+        <item quantity="many">%1$d מתוך %2$d פריטים נכשלו, %3$s נקראו תוך %4$s</item>
+    </plurals>
+    <plurals name="archive_integrity_summary_cancelled">
+        <item quantity="other">הבדיקה בוטלה לאחר %1$d פריטים.</item>
+        <item quantity="one">הבדיקה בוטלה לאחר פריט %1$d.</item>
+        <item quantity="two">הבדיקה בוטלה לאחר %1$d פריטים.</item>
+        <item quantity="many">הבדיקה בוטלה לאחר %1$d פריטים.</item>
+    </plurals>
+    <plurals name="archive_integrity_summary_ok">
+        <item quantity="other">%1$d פריטים אומתו, %2$s נקראו תוך %3$s</item>
+        <item quantity="one">פריט %1$d אומת, %2$s נקראו תוך %3$s</item>
+        <item quantity="two">%1$d פריטים אומתו, %2$s נקראו תוך %3$s</item>
+        <item quantity="many">%1$d פריטים אומתו, %2$s נקראו תוך %3$s</item>
+    </plurals>
+    <plurals name="file_tools_selected">
+        <item quantity="other">%1$d קבצים נבחרו</item>
+        <item quantity="one">קובץ %1$d נבחר</item>
+        <item quantity="two">%1$d קבצים נבחרו</item>
+        <item quantity="many">%1$d קבצים נבחרו</item>
+    </plurals>
+    <plurals name="install_security_scan_high_perms">
+        <item quantity="other">מתבקשות %d הרשאות בסיכון גבוה</item>
+        <item quantity="one">מתבקשת הרשאה %d בסיכון גבוה</item>
+        <item quantity="two">מתבקשות %d הרשאות בסיכון גבוה</item>
+        <item quantity="many">מתבקשות %d הרשאות בסיכון גבוה</item>
+    </plurals>
+    <plurals name="install_security_scan_med_perms">
+        <item quantity="other">מתבקשות %d הרשאות בסיכון בינוני</item>
+        <item quantity="one">מתבקשת הרשאה %d בסיכון בינוני</item>
+        <item quantity="two">מתבקשות %d הרשאות בסיכון בינוני</item>
+        <item quantity="many">מתבקשות %d הרשאות בסיכון בינוני</item>
+    </plurals>
+    <plurals name="sqlite_filtered_info">
+        <item quantity="other">%1$d מתוך %2$d שורות · %3$d עמודות</item>
+        <item quantity="one">%1$d מתוך %2$d שורות · %3$d עמודות</item>
+        <item quantity="two">%1$d מתוך %2$d שורות · %3$d עמודות</item>
+        <item quantity="many">%1$d מתוך %2$d שורות · %3$d עמודות</item>
+    </plurals>
+    <plurals name="sqlite_record_count">
+        <item quantity="other">%1$d רשומות</item>
+        <item quantity="one">רשומה %1$d</item>
+        <item quantity="two">%1$d רשומות</item>
+        <item quantity="many">%1$d רשומות</item>
+    </plurals>
+    <plurals name="sqlite_rows_info">
+        <item quantity="other">%1$d שורות · %2$d עמודות</item>
+        <item quantity="one">שורה %1$d · %2$d עמודות</item>
+        <item quantity="two">%1$d שורות · %2$d עמודות</item>
+        <item quantity="many">%1$d שורות · %2$d עמודות</item>
+    </plurals>
+    <plurals name="sqlite_structure_summary">
+        <item quantity="other">%1$d שדות</item>
+        <item quantity="one">שדה %1$d</item>
+        <item quantity="two">%1$d שדות</item>
+        <item quantity="many">%1$d שדות</item>
+    </plurals>
+    <plurals name="deleted_undo_hint">
+        <item quantity="one">נמחק פריט %1$d</item>
+        <item quantity="two">נמחקו %1$d פריטים</item>
+        <item quantity="other">נמחקו %1$d פריטים</item>
+    </plurals>
+</resources>

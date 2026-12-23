@@ -52,7 +52,6 @@
                         android:ellipsize="middle"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.MPManager.TitleMedium"
-                        android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface"
                         android:textDirection="ltr"
                         android:contentDescription="@string/current_folder_path"/>
@@ -219,8 +218,7 @@
                                 android:paddingStart="4dp"
                                 android:paddingEnd="4dp"
                                 android:textColor="?attr/colorOnError"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
+                                android:textSize="10sp" />
                         </FrameLayout>
                     </FrameLayout>
                 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
@@ -320,8 +318,7 @@
                                 android:paddingStart="4dp"
                                 android:paddingEnd="4dp"
                                 android:textColor="?attr/colorOnError"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
+                                android:textSize="10sp" />
                         </FrameLayout>
                     </FrameLayout>
                 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
@@ -664,8 +661,7 @@
                 android:layout_marginStart="@dimen/mp_space_md"
                 android:text="@string/app_name"
                 android:textAppearance="@style/TextAppearance.MPManager.TitleLarge"
-                android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold" />
+                android:textColor="?attr/colorOnSurface" />
 
             <ImageButton
                 android:id="@+id/sidebarOrganizeButton"
@@ -827,8 +823,7 @@
                 android:layout_weight="1"
                 android:text="@string/more_options"
                 android:textAppearance="@style/TextAppearance.MPManager.TitleMedium"
-                android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold" />
+                android:textColor="?attr/colorOnSurface" />
 
             <ImageButton
                 android:id="@+id/rightMenuRefreshButton"

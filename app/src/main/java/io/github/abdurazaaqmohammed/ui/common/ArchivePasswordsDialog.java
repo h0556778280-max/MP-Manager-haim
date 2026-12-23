@@ -145,7 +145,7 @@ public final class ArchivePasswordsDialog {
 
         TextView label = new TextView(context);
         label.setText(entry.label);
-        label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
+        label.setTypeface(label.getTypeface(), android.graphics.Typeface.NORMAL);
         label.setTextSize(16);
         AppFont.applyTo(label);
         row.addView(label);

@@ -21,8 +21,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/aboutLibAuthor"
@@ -46,6 +45,5 @@
         android:paddingEnd="10dp"
         android:paddingBottom="4dp"
         android:textColor="?attr/colorOnSecondaryContainer"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:textSize="12sp" />
 </LinearLayout>

@@ -642,7 +642,7 @@ public final class UiAnalysisFlow {
         view.setText(text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
         view.setTextColor(MaterialColors.getColor(ctx, colorAttr, 0xFFE6E1E5));
-        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
         AppFont.applyTo(view);
         return view;
     }

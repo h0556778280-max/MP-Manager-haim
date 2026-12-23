@@ -196,7 +196,7 @@ public final class PayloadDialog {
                 TextView t1 = new TextView(dialogContext);
                 t1.setId(android.R.id.text1);
                 t1.setTextSize(14f);
-                t1.setTypeface(null, Typeface.BOLD);
+                t1.setTypeface(null, Typeface.NORMAL);
                 AppFont.applyTo(t1);
                 t1.setTextColor(MaterialColors.getColor(dialogContext,
                         com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK));
@@ -270,7 +270,7 @@ public final class PayloadDialog {
                 .setPositiveButton(R.string.payload_extract_all, (d, which) -> {
                     extractAllPartitions(context, payloadFile, info);
                 })
-                .setNeutralButton("Info", (d, which) -> {
+                .setNeutralButton("מידע", (d, which) -> {
                     showPayloadInfo(context, payloadFile, info);
                 }));
     }

@@ -69,7 +69,7 @@ public final class ColorSchemeDialog {
         TextView title = new TextView(ctx);
         title.setText(R.string.color_scheme_title);
         title.setTextSize(22);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(Typeface.DEFAULT);
         title.setTextColor(MaterialColors.getColor(ctx,
                 com.google.android.material.R.attr.colorOnSurface, 0));
         title.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_palette_wand, 0, 0, 0);

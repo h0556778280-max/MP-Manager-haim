@@ -269,7 +269,7 @@ public class CompareZipDialog {
         TextView summaryView = new TextView(dlgCtx);
         summaryView.setText(context.getString(R.string.zip_diff_summary, modCount, addCount, remCount));
         summaryView.setTextSize(13f);
-        summaryView.setTypeface(null, Typeface.BOLD);
+        summaryView.setTypeface(null, Typeface.NORMAL);
         summaryView.setPadding(0, Extensions.dp2px(dlgCtx, 4), 0, Extensions.dp2px(dlgCtx, 8));
         AppFont.applyTo(summaryView);
         root.addView(summaryView);
@@ -705,7 +705,7 @@ public class CompareZipDialog {
             badgeLp.setMarginEnd(Extensions.dp2px(context, 10));
             badge.setGravity(Gravity.CENTER);
             badge.setTextSize(12f);
-            badge.setTypeface(null, Typeface.BOLD);
+            badge.setTypeface(null, Typeface.NORMAL);
             AppFont.applyTo(badge);
             row.addView(badge, badgeLp);
 

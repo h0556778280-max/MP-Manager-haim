@@ -2458,7 +2458,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         titleView.setText(R.string.choose_syntax);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         titleView.setTypeface(android.graphics.Typeface.create(
-                "sans-serif-medium", android.graphics.Typeface.NORMAL));
+                "sans-serif", android.graphics.Typeface.NORMAL));
         AppFont.applyTo(titleView);
         titleView.setTextColor(resolveThemeColor(dialogContext, android.R.attr.textColorPrimary, 0xFF000000));
         headerRow.addView(titleView);
@@ -2490,7 +2490,7 @@ public class UnifiedEditorFragment extends Fragment implements SmaliMethodFieldL
         importLabel.setText(R.string.imports);
         importLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         importLabel.setTypeface(android.graphics.Typeface.create(
-                "sans-serif-medium", android.graphics.Typeface.NORMAL));
+                "sans-serif", android.graphics.Typeface.NORMAL));
         AppFont.applyTo(importLabel);
         importLabel.setTextColor(accentColor);
         importBtn.addView(importLabel);

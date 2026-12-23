@@ -195,7 +195,7 @@ public final class EditorLongPressHints {
             TextView target = new TextView(dialogContext);
             target.setText(activity.getString(item.targetRes));
             target.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            target.setTypeface(null, Typeface.BOLD);
+            target.setTypeface(null, Typeface.NORMAL);
             target.setTextColor(onSurface);
             AppFont.applyTo(target);
             row.addView(target);

@@ -3063,7 +3063,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
 
         TextView titleText = new TextView(dialogContext);
         titleText.setTextSize(18);
-        titleText.setTypeface(null, Typeface.BOLD);
+        titleText.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(titleText);
         titleText.setMaxLines(2);
         titleText.setEllipsize(TextUtils.TruncateAt.END);
@@ -3173,7 +3173,7 @@ public class MainActivity extends BaseActivity implements PaneNavigationControll
                 title.setLayoutParams(new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 title.setTextSize(14);
-                title.setTypeface(null, Typeface.BOLD);
+                title.setTypeface(null, Typeface.NORMAL);
                 AppFont.applyTo(title);
                 title.setSingleLine(false);
                 title.setMaxLines(3);

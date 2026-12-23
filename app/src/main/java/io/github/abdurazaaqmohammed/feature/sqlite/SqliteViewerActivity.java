@@ -640,7 +640,7 @@ public class SqliteViewerActivity extends BaseActivity {
         label.setText(R.string.sqlite_table_definition);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         label.setTextColor(textColor);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(label);
         definitionHead.addView(label, new LinearLayout.LayoutParams(0, wrap(), 1f));
         MaterialButton copy = UiButtons.create(this, getString(R.string.sqlite_copy_sql),
@@ -753,7 +753,7 @@ public class SqliteViewerActivity extends BaseActivity {
         view.setText(label);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         view.setTextColor(textColor);
-        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(view);
         view.setPadding(dp(6), dp(8), dp(6), dp(8));
         view.setLayoutParams(new TableRow.LayoutParams(0, wrap(), 1f));
@@ -1311,7 +1311,7 @@ public class SqliteViewerActivity extends BaseActivity {
             TextView title = new TextView(this);
             title.setText(name);
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTypeface(Typeface.DEFAULT);
             AppFont.applyTo(title);
             title.setTextColor(textColor);
             title.setSingleLine(true);
@@ -1348,7 +1348,7 @@ public class SqliteViewerActivity extends BaseActivity {
         index.setText("#");
         index.setGravity(Gravity.CENTER);
         index.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        index.setTypeface(Typeface.DEFAULT_BOLD);
+        index.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(index);
         index.setMinimumHeight(dp(48));
         index.setTextColor(textColor);
@@ -1380,7 +1380,7 @@ public class SqliteViewerActivity extends BaseActivity {
             index.setText(String.valueOf(baseRow + r + 1));
             index.setGravity(Gravity.CENTER);
             index.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            index.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            index.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             index.setMinimumHeight(dp(48));
             index.setTextColor(textColor);
             index.setContentDescription(getString(R.string.sqlite_row_actions));

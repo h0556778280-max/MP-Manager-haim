@@ -196,7 +196,7 @@ public final class UiTreeAdapter extends RecyclerView.Adapter<UiTreeAdapter.Hold
                             UiButtons.dp(context, 36), UiButtons.dp(context, 40)));
             title = itemView.findViewById(R.id.ui_node_title);
             subtitle = itemView.findViewById(R.id.ui_node_subtitle);
-            title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            title.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
             AppFont.applyTo(title);
             AppFont.applyTo(subtitle);
         }

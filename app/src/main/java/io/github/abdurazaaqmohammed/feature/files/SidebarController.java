@@ -376,7 +376,7 @@ public class SidebarController {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             countTv.setText(String.valueOf(items.size()));
             countTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            countTv.setTypeface(null, Typeface.BOLD);
+            countTv.setTypeface(null, Typeface.NORMAL);
             AppFont.applyTo(countTv);
             countTv.setTextColor(colorOnSurfaceVariant);
             countTv.setPadding((int) (8 * density), 0, (int) (4 * density), 0);
@@ -399,7 +399,7 @@ public class SidebarController {
         headerTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         headerTitle.setText(R.string.minimized_processes);
         headerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        headerTitle.setTypeface(null, Typeface.BOLD);
+        headerTitle.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(headerTitle);
         headerTitle.setTextColor(colorPrimary);
         header.addView(headerTitle);
@@ -1642,7 +1642,7 @@ public class SidebarController {
 
         TextView modeLabel = new TextView(dialogContext);
         modeLabel.setText(activity.getString(R.string.recycle_bin));
-        modeLabel.setTypeface(null, Typeface.BOLD);
+        modeLabel.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(modeLabel);
         modeLabel.setPadding(0, 0, 0, UiButtons.dp(dialogContext, 4));
         layout.addView(modeLabel);
@@ -1678,7 +1678,7 @@ public class SidebarController {
 
         TextView retentionLabel = new TextView(dialogContext);
         retentionLabel.setText(activity.getString(R.string.recycle_bin_retention));
-        retentionLabel.setTypeface(null, Typeface.BOLD);
+        retentionLabel.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(retentionLabel);
         retentionLabel.setPadding(0, UiButtons.dp(dialogContext, 12), 0, UiButtons.dp(dialogContext, 4));
         layout.addView(retentionLabel);

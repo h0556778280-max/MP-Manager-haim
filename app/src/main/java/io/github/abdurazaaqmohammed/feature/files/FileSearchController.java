@@ -443,6 +443,7 @@ public class FileSearchController {
                 if (dialog.getWindow() != null) {
                     dialog.getWindow().setSoftInputMode(
                             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                                     | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
                 }
                 if (hostDecor != null && imeRelayoutListener != null) {
@@ -1046,7 +1047,7 @@ public class FileSearchController {
         TextView countView = new TextView(dialogContext);
         countView.setText(activity.getString(R.string.search_found_count, 0));
         countView.setTextSize(14);
-        countView.setTypeface(null, Typeface.BOLD);
+        countView.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(countView);
         layout.addView(countView);
 
@@ -1356,7 +1357,7 @@ public class FileSearchController {
         TextView titleText = new TextView(dialogContext);
         titleText.setText(activity.getString(R.string.search_results_count, filteredResults.size()));
         titleText.setTextSize(18);
-        titleText.setTypeface(null, Typeface.BOLD);
+        titleText.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(titleText);
         titleText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
         header.addView(titleText);
@@ -1474,7 +1475,7 @@ public class FileSearchController {
 
                 TextView title = new TextView(dialogContext);
                 title.setTextSize(14);
-                title.setTypeface(null, Typeface.BOLD);
+                title.setTypeface(null, Typeface.NORMAL);
                 AppFont.applyTo(title);
                 title.setSingleLine(true);
                 title.setEllipsize(TextUtils.TruncateAt.END);
@@ -2093,7 +2094,7 @@ public class FileSearchController {
         TextView titleText = new TextView(dialogContext);
         titleText.setText(activity.getString(R.string.search_results_count, filteredResults.size()));
         titleText.setTextSize(18);
-        titleText.setTypeface(null, Typeface.BOLD);
+        titleText.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(titleText);
         titleText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
         header.addView(titleText);
@@ -2198,7 +2199,7 @@ public class FileSearchController {
 
                 TextView title = new TextView(dialogContext);
                 title.setTextSize(14);
-                title.setTypeface(null, Typeface.BOLD);
+                title.setTypeface(null, Typeface.NORMAL);
                 AppFont.applyTo(title);
                 title.setSingleLine(true);
                 title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -2729,7 +2730,7 @@ public class FileSearchController {
         TextView titleText = new TextView(dialogContext);
         titleText.setText(activity.getString(R.string.search_results_count, filteredGroups.size()));
         titleText.setTextSize(18);
-        titleText.setTypeface(null, Typeface.BOLD);
+        titleText.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(titleText);
         titleText.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
         header.addView(titleText);
@@ -2832,7 +2833,7 @@ public class FileSearchController {
 
                 TextView title = new TextView(dialogContext);
                 title.setTextSize(14);
-                title.setTypeface(null, Typeface.BOLD);
+                title.setTypeface(null, Typeface.NORMAL);
                 AppFont.applyTo(title);
                 title.setSingleLine(true);
                 title.setEllipsize(TextUtils.TruncateAt.MIDDLE);

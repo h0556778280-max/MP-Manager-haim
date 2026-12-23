@@ -238,7 +238,7 @@ public final class BottomBarShortcutPickerDialog {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 tv.setPadding((int) (8 * d), (int) (12 * d), (int) (8 * d), (int) (4 * d));
                 tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                tv.setTypeface(null, Typeface.BOLD);
+                tv.setTypeface(null, Typeface.NORMAL);
                 TypedValue color = new TypedValue();
                 activity.getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimary, color, true);
                 tv.setTextColor(color.data);

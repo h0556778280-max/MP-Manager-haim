@@ -1,5 +1,7 @@
 package io.github.abdurazaaqmohammed.ui.common.components;
 
+import io.github.abdurazaaqmohammed.ui.common.util.Bilingual;
+
 import android.app.Activity;
 import android.view.View;
 import android.widget.Toast;
@@ -41,31 +43,8 @@ public final class MpFeedback {
     public static void show(@NonNull Activity activity,
                             @NonNull CharSequence message,
                             @Nullable View bottomBarAnchor) {
-        // A hidden (GONE/INVISIBLE) or detached bar is not a usable anchor;
-        // treat it the same as "no bottom bar" and fall through to the
-        // keyboard check instead of pinning feedback to an invisible view.
-        View anchor = bottomBarAnchor != null && bottomBarAnchor.isShown() ? bottomBarAnchor : null;
-        if (anchor == null && !imeVisible(activity)) {
-            Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        View decor = activity.getWindow().getDecorView();
-        if (anchor != null) {
-            View content = activity.findViewById(android.R.id.content);
-            Snackbar snackbar = Snackbar.make(
-                    content != null ? content : decor, message, Snackbar.LENGTH_SHORT);
-            snackbar.setAnchorView(anchor);
-            snackbar.show();
-            return;
-        }
-
-        // No bottom bar: Material applies the keyboard/system-bar bottom inset
-        // to the Snackbar itself. The decor is outside BaseActivity's padded
-        // content, so that inset lands once. Inside the padded content the same
-        // inset is applied a second time and lifts the message far above the
-        // keyboard.
-        Snackbar.make(decor, message, Snackbar.LENGTH_SHORT).show();
+        // A Snackbar stays below dialog windows. A Toast stays above them.
+        Toast.makeText(activity, Bilingual.hebrew(activity, message), Toast.LENGTH_SHORT).show();
     }
 
     /**

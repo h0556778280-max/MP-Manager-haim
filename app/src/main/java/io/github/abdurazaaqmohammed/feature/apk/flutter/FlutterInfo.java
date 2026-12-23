@@ -197,7 +197,7 @@ public final class FlutterInfo {
         }
 
         if (hash != null || features != null) {
-            return new String[]{hash != null ? hash : "Unknown", features != null ? features : ""};
+            return new String[]{hash != null ? hash : "לא ידוע", features != null ? features : ""};
         }
         return null;
     }

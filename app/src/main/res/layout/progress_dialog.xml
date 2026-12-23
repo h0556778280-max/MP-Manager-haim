@@ -38,7 +38,6 @@
             android:maxLines="1"
             android:textColor="?attr/colorPrimary"
             android:textSize="11sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
@@ -67,8 +66,7 @@
         android:paddingTop="2dp"
         android:text="@string/loading"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        android:textSize="17sp" />
 
     <TextView
         android:id="@+id/currentFile"
@@ -115,8 +113,7 @@
                 android:minWidth="36dp"
                 android:text="@string/progress_from"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/fromPath"
@@ -144,8 +141,7 @@
                 android:minWidth="36dp"
                 android:text="@string/progress_to"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/toPath"
@@ -197,7 +193,6 @@
         android:paddingBottom="2dp"
         android:textColor="?attr/colorPrimary"
         android:textSize="13sp"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <!-- Pause / cancel controls. Hidden until the operation opts in, because
@@ -218,7 +213,6 @@
             android:text="@string/progress_paused"
             android:textColor="?attr/colorPrimary"
             android:textSize="12sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
         <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar

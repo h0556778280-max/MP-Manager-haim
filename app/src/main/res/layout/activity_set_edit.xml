@@ -54,7 +54,6 @@
                         android:layout_height="wrap_content"
                         android:text="@string/favorites"
                         android:textSize="11.5sp"
-                        android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface" />
 
                     <TextView
@@ -63,8 +62,7 @@
                         android:layout_height="wrap_content"
                         android:text="0"
                         android:textSize="10.5sp"
-                        android:textColor="?attr/colorTertiary"
-                        android:textStyle="bold" />
+                        android:textColor="?attr/colorTertiary" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -155,28 +153,28 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Global" />
+                    android:text="כללי" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipSecure"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Secure" />
+                    android:text="מאובטח" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipSystem"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="System" />
+                    android:text="מערכת" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipProps"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Properties" />
+                    android:text="מאפיינים" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipFavorites"
@@ -217,7 +215,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="32dp"
-            android:text="No settings found"
+            android:text="לא נמצאו הגדרות"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp"
             android:visibility="gone" />

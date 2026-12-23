@@ -15,7 +15,7 @@
         style="@style/Widget.MPManager.Toolbar.SurfaceContainer"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title="Hex Editor" />
+        app:title="עורך Hex" />
 
     <include
         android:id="@+id/searchPanel"

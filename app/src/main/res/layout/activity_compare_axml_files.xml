@@ -21,8 +21,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="2dp"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/axml_summary_detail"

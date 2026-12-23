@@ -54,7 +54,6 @@
             android:layout_height="wrap_content"
             android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
-            android:textStyle="bold"
             android:contentDescription="@string/filename"/>
 
         <TextView

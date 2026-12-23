@@ -158,7 +158,7 @@ public final class FileToolsDialog {
         TextView heading = new TextView(context);
         heading.setText(label);
         heading.setTextSize(12);
-        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        heading.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
         heading.setAllCaps(true);
         heading.setLetterSpacing(0.06f);
         heading.setTextColor(MaterialColors.getColor(heading, com.google.android.material.R.attr.colorPrimary));

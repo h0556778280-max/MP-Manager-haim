@@ -4375,7 +4375,7 @@ public class DexEditorActivity extends BaseActivity {
 
         TextView helpBtn = new TextView(dialogContext);
         helpBtn.setText("?");
-        helpBtn.setTypeface(null, Typeface.BOLD);
+        helpBtn.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(helpBtn);
         helpBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         helpBtn.setTextColor(onSurfaceColor());

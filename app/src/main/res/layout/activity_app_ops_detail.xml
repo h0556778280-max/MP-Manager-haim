@@ -32,7 +32,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/baseline_refresh_24"
                     app:tint="?attr/colorOnSurface"
-                    android:contentDescription="Refresh Permissions" />
+                    android:contentDescription="רענון הרשאות" />
 
                 <ImageView
                     android:id="@+id/detail_btn_open_settings"
@@ -43,7 +43,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/baseline_open_in_new_24"
                     app:tint="?attr/colorOnSurface"
-                    android:contentDescription="Open System App Info" />
+                    android:contentDescription="פתיחת פרטי האפליקציה במערכת" />
             </LinearLayout>
         </com.google.android.material.appbar.MaterialToolbar>
 
@@ -167,7 +167,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_battery"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -214,7 +213,7 @@
                                     android:id="@+id/tv_standby_bucket_value"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Active"
+                                    android:text="פעיל"
                                     android:textSize="12.5sp"
                                     android:textColor="?attr/colorPrimary" />
                             </LinearLayout>
@@ -257,7 +256,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_network"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -311,7 +309,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_system_perms"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -339,7 +336,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_runtime_perms"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -367,7 +363,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_app_ops"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -395,7 +390,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_actions"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -473,7 +467,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/app_ops_sec_info"
                     android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="8dp" />
 
@@ -506,6 +499,6 @@
             android:layout_margin="16dp"
             android:src="@drawable/arrow_drop_up_24px"
             app:fabSize="mini"
-            android:contentDescription="Scroll to top" />
+            android:contentDescription="גלילה לראש" />
     </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

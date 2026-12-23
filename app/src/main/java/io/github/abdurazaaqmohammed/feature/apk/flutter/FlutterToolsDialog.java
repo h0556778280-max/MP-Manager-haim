@@ -152,7 +152,7 @@ public final class FlutterToolsDialog {
         TextView title = new TextView(dialogContext);
         title.setText(fileName + " (" + FileSize.getHumanReadableFileSize(apkFile.length()) + ")");
         title.setTextSize(15f);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(title);
         title.setTextColor(MaterialColors.getColor(dialogContext,
                 com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
@@ -225,7 +225,7 @@ public final class FlutterToolsDialog {
         TextView title = new TextView(dialogContext);
         title.setText(fileName + " (" + FileSize.getHumanReadableFileSize(libFile.length()) + ")");
         title.setTextSize(15f);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(title);
         title.setTextColor(MaterialColors.getColor(dialogContext,
                 com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
@@ -492,7 +492,7 @@ public final class FlutterToolsDialog {
         showDialog(builder
                 .setTitle(R.string.flutter_extract_strings)
                 .setView(KeyboardUtil.boundedScroll(dialogContext, root))
-                .setNeutralButton("Export .txt", (dialog, which) -> {
+                .setNeutralButton("ייצוא ‎.txt", (dialog, which) -> {
                     File out = new File(targetFile.getParentFile(), targetFile.getName() + "_strings.txt");
                     try {
                         DartStringsExtractor.exportToFile(filtered, out);

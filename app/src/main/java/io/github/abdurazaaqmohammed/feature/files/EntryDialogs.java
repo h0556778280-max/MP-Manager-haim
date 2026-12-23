@@ -293,7 +293,7 @@ public class EntryDialogs {
             if (imm != null) imm.showSoftInput(renameInput, InputMethodManager.SHOW_IMPLICIT);
         });
         try {
-            if (ad.getWindow() != null) ad.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            if (ad.getWindow() != null) ad.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         } catch (Exception ignored) {}
         dialogUtil.styleAlertDialog(ad);
         android.widget.Button pasteBtn = ad.getButton(AlertDialog.BUTTON_NEUTRAL);
@@ -975,7 +975,7 @@ public class EntryDialogs {
         });
         if (ad.getWindow() != null) {
             try {
-                ad.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+                ad.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             } catch (Exception ignored) {}
         }
         dialogUtil.styleAlertDialog(ad);

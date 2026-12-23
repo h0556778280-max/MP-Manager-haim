@@ -109,18 +109,9 @@ public final class KeyboardUtil {
         int cap = Math.round(scroll.getResources().getDisplayMetrics().heightPixels
                 * screenFraction);
         int maxHeight = cap;
-        int windowHeight = availableWindowHeight(scroll.getContext());
-        if (windowHeight > 0) {
-            maxHeight = Math.min(maxHeight,
-                    Math.max(0, windowHeight - chromeHeight(scroll)));
-        } else if (View.MeasureSpec.getMode(heightMeasureSpec) != View.MeasureSpec.UNSPECIFIED) {
-            int available = View.MeasureSpec.getSize(heightMeasureSpec);
-            View buttons = scroll.getRootView().findViewById(androidx.appcompat.R.id.buttonPanel);
-            if (buttons != null && buttons.getVisibility() != View.GONE) {
-                // AlertDialogLayout initially reserves only the footer minimum.
-                available -= Math.max(0, buttons.getMeasuredHeight() - minimumHeight(buttons));
-            }
-            maxHeight = Math.min(maxHeight, Math.max(0, available));
+        // The window already shrinks for the keyboard. Use the size from the parent.
+        if (View.MeasureSpec.getMode(heightMeasureSpec) != View.MeasureSpec.UNSPECIFIED) {
+            maxHeight = Math.min(maxHeight, View.MeasureSpec.getSize(heightMeasureSpec));
         }
         int minViewport = Math.min(dp(scroll.getContext(), 48), Math.max(1, cap));
         maxHeight = Math.max(maxHeight, minViewport);

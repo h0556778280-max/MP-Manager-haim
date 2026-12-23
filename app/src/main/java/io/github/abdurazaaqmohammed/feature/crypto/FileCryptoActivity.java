@@ -499,7 +499,7 @@ public class FileCryptoActivity extends BaseActivity {
         TextView t = new TextView(this);
         t.setText(text);
         t.setTextSize(16f);
-        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.NORMAL);
         t.setTextColor(color(com.google.android.material.R.attr.colorOnSurface));
         t.setPadding(0, 0, 0, dp(6));
         return t;

@@ -30,7 +30,7 @@ android {
         // The APK ships English resources only. Every other locale loads
         // from a downloadable language pack in app-private storage. Prune
         // library locale resources too, because no other locale is bundled.
-        resourceConfigurations += ['en']
+        resourceConfigurations += ['en', 'iw']
         // Sentinel CMake arguments: part of AGP's native configuration hash,
         // so adding/removing the arm64 prebuilts forces a CMake reconfigure
         // instead of silently reusing a stale .cxx cache built the other way.

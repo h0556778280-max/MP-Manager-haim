@@ -15,7 +15,6 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:textSize="13sp"
-        android:textStyle="bold"
         android:textColor="?attr/colorPrimary" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator

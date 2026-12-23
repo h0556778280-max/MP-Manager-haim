@@ -129,6 +129,7 @@ public final class FrameworkExtractor {
         }
         int clamped = FrameworkFiles.clampApiLevel(apiLevel);
         File out = new File(frameworks, FrameworkFiles.entryNameForApi(clamped));
+        BundledFrameworks.copy(app, clamped, out);
         if (out.isFile() && out.length() > 0) {
             if (isFileWithHash(out, FrameworkFiles.sha256ForApi(clamped))) {
                 return out;

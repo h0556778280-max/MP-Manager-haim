@@ -159,6 +159,11 @@
     </style>
 
     <style name="ThemeOverlay.MPManager.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowMinWidthMajor">96%</item>
+        <item name="android:windowMinWidthMinor">96%</item>
+        <item name="dialogPreferredPadding">12dp</item>
+        <item name="materialAlertDialogStyle">@style/Widget.MPManager.WideDialog</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
@@ -166,10 +171,19 @@
     </style>
 
     <style name="ThemeOverlay.MPManager.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowMinWidthMajor">96%</item>
+        <item name="android:windowMinWidthMinor">96%</item>
+        <item name="dialogPreferredPadding">12dp</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
+    </style>
+
+    <style name="Widget.MPManager.WideDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetStart">8dp</item>
+        <item name="backgroundInsetEnd">8dp</item>
     </style>
 
     <style name="ThemeOverlay.MPManager.Defaults" parent="android:ThemeOverlay">

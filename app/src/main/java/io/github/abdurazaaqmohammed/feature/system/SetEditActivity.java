@@ -566,7 +566,7 @@ public class SetEditActivity extends BaseActivity {
         TextView tvBadge = new TextView(dialogContext);
         tvBadge.setText(entry.type.displayName);
         tvBadge.setTextSize(11);
-        tvBadge.setTypeface(null, Typeface.BOLD);
+        tvBadge.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(tvBadge);
         tvBadge.setPadding(UiButtons.dp(dialogContext, 8), UiButtons.dp(dialogContext, 3),
                 UiButtons.dp(dialogContext, 8), UiButtons.dp(dialogContext, 3));
@@ -579,7 +579,7 @@ public class SetEditActivity extends BaseActivity {
 
         TextView tvKey = new TextView(dialogContext);
         tvKey.setText(" " + entry.key);
-        tvKey.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvKey.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         tvKey.setTextSize(14f);
         tvKey.setTextColor(MaterialColors.getColor(tvKey, com.google.android.material.R.attr.colorOnSurface));
         tvKey.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -633,7 +633,7 @@ public class SetEditActivity extends BaseActivity {
         layout.addView(valueField);
 
         builder.setView(scrollDialogBody(layout));
-        builder.setTitle(isAr() ? "تعديل الإعداد" : "Edit Setting");
+        builder.setTitle(isAr() ? "تعديل الإعداد" : "עריכת הגדרה");
 
         // Save
         builder.setPositiveButton(R.string.save, (d, w) -> {
@@ -886,7 +886,7 @@ public class SetEditActivity extends BaseActivity {
             SettingEntry item = items.get(actualPos);
             vh.tvKey.setText(item.key);
             if (item.value.isEmpty()) {
-                vh.tvValue.setText("(empty)");
+                vh.tvValue.setText("(ריק)");
                 vh.tvValue.setTypeface(Typeface.MONOSPACE, Typeface.ITALIC);
                 vh.tvValue.setAlpha(0.5f);
             } else {

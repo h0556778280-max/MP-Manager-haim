@@ -1858,7 +1858,7 @@ public class CommandShellActivity extends BaseActivity {
         public void onBindViewHolder(@NonNull VH holder, int position) {
             String item = items.get(position);
             holder.title.setText(item);
-            holder.summary.setText("Click to select, long-press to remove");
+            holder.summary.setText("לחיצה לבחירה, לחיצה ארוכה להסרה");
             holder.itemView.setOnClickListener(v -> listener.onSelect(item));
             holder.itemView.setOnLongClickListener(v -> {
                 listener.onDelete(item);

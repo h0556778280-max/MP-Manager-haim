@@ -503,7 +503,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         // 2. Toolbar (Row 2 - Clean and Spacious)
         toolbar = new Toolbar(this);
         toolbar.setTitle(new File(originalPath).getName());
-        toolbar.setSubtitle("Native Disassembler");
+        toolbar.setSubtitle("מפרק קוד Native");
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> {
             if (saveState.isSaving()) return;
@@ -541,7 +541,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         tvStatusInfo.setPadding(dp(12), dp(4), dp(12), dp(4));
         tvStatusInfo.setTypeface(Typeface.MONOSPACE);
         tvStatusInfo.setTextColor(secondaryLabelColor());
-        tvStatusInfo.setText("Loading ELF metadata...");
+        tvStatusInfo.setText("טוען נתוני ELF...");
         root.addView(tvStatusInfo);
 
         // Progress Bar
@@ -594,7 +594,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         etSearch = new EditText(this);
-        etSearch.setHint("Search functions (e.g. check, root, license)...");
+        etSearch.setHint("חיפוש פונקציות (למשל check, root)...");
         etSearch.setTextSize(14);
         etSearch.setSingleLine(true);
         etSearch.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -652,7 +652,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         tvDisasmHeader = new TextView(this);
         tvDisasmHeader.setTextSize(13);
-        tvDisasmHeader.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvDisasmHeader.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         tvDisasmHeader.setSingleLine(true);
         tvDisasmHeader.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         tvDisasmHeader.setPadding(dp(10), 0, dp(4), 0);
@@ -713,7 +713,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         stringsTopBar.setPadding(dp(10), dp(6), dp(10), dp(6));
 
         etStringsSearch = new EditText(this);
-        etStringsSearch.setHint("Search strings (e.g. http, token, root)...");
+        etStringsSearch.setHint("חיפוש מחרוזות (למשל http, token)...");
         etStringsSearch.setTextSize(14);
         etStringsSearch.setSingleLine(true);
         etStringsSearch.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -776,7 +776,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         hexSearchBox.setBackground(hexSearchBg);
 
         etHexSearch = new EditText(this);
-        etHexSearch.setHint("Search text or hex (aa bb cc)");
+        etHexSearch.setHint("חיפוש טקסט או Hex‏ (aa bb cc)");
         etHexSearch.setHintTextColor(secondaryLabelColor());
         etHexSearch.setTextSize(13);
         etHexSearch.setSingleLine(true);
@@ -838,7 +838,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         btnPatchModeToggle = compactOutlinedButton("PATCH: OFF");
         btnPatchModeToggle.setOnClickListener(v -> {
             isPatchMode = !isPatchMode;
-            btnPatchModeToggle.setText(isPatchMode ? "PATCH: ON" : "PATCH: OFF");
+            btnPatchModeToggle.setText(isPatchMode ? "PATCH: ON" : "תיקון: כבוי");
             btnPatchModeToggle.setTextColor(isPatchMode ? 0xFF22C55E
                     : MaterialColors.getColor(btnPatchModeToggle, com.google.android.material.R.attr.colorOnSurface, 0xFF888888));
             feedback(getString(isPatchMode ? R.string.arm64_patch_mode_enabled : R.string.arm64_patch_mode_disabled));
@@ -893,7 +893,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         tvHexColHeader = new TextView(this);
         tvHexColHeader.setTextSize(11);
-        tvHexColHeader.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvHexColHeader.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         tvHexColHeader.setTextColor(secondaryLabelColor());
         tvHexColHeader.setBackgroundColor(secondaryLabelColorWithAlpha(0x20));
         tvHexColHeader.setSingleLine(true);
@@ -957,7 +957,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         treeContainer.addView(statsBar);
 
         etTreeSearch = new EditText(this);
-        etTreeSearch.setHint("Search name or address (0x...)...");
+        etTreeSearch.setHint("חיפוש שם או כתובת (0x...)...");
         etTreeSearch.setTextSize(14);
         etTreeSearch.setSingleLine(true);
         etTreeSearch.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -989,7 +989,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         countBar.setPadding(dp(12), dp(2), dp(12), dp(4));
 
         tvTreeItemsCount = new TextView(this);
-        tvTreeItemsCount.setText("0 items");
+        tvTreeItemsCount.setText("0 פריטים");
         tvTreeItemsCount.setTextSize(12);
         tvTreeItemsCount.setTypeface(Typeface.MONOSPACE);
         tvTreeItemsCount.setTextColor(secondaryLabelColor());
@@ -1593,12 +1593,12 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         String archName = ElfParser.machineName(machine);
         String bitStr = is64 ? "64-bit" : "32-bit";
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Unsupported Architecture")
+                .setTitle("ארכיטקטורה לא נתמכת")
                 .setMessage(String.format(Locale.ROOT,
                         "This library is %s %s (Machine: 0x%X).\n\nThe Native Disassembler currently supports 64-bit ARM64 (AArch64) and 32-bit ARM32 (ARMv7 / Thumb-2) binaries.\n\nYou can still inspect the raw file in the Hex Editor.",
                         bitStr, archName, machine))
-                .setPositiveButton("Open Hex Editor", (d, w) -> openHexFallback())
-                .setNegativeButton("Close", (d, w) -> finish())
+                .setPositiveButton("פתיחת עורך Hex", (d, w) -> openHexFallback())
+                .setNegativeButton("סגירה", (d, w) -> finish())
                 .setCancelable(false)));
     }
 
@@ -1606,9 +1606,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
                 .setTitle(title)
                 .setMessage(message)
-                .setNeutralButton("Copy Error", (d, w) -> copyToClipboard(message, "ELF Error"))
-                .setPositiveButton("Open Hex Editor", (d, w) -> openHexFallback())
-                .setNegativeButton("Close", (d, w) -> finish())
+                .setNeutralButton("העתקת השגיאה", (d, w) -> copyToClipboard(message, "ELF Error"))
+                .setPositiveButton("פתיחת עורך Hex", (d, w) -> openHexFallback())
+                .setNegativeButton("סגירה", (d, w) -> finish())
                 .setCancelable(false)));
     }
 
@@ -1898,7 +1898,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         boolean show = !isArm64 && isDisassemblyMode && currentFunction != null
                 && (tabLayout == null || tabLayout.getSelectedTabPosition() == 0);
         if (show) {
-            btnArchMode.setText(currentFunction.isThumb ? "Mode: Thumb" : "Mode: A32");
+            btnArchMode.setText(currentFunction.isThumb ? "Mode: Thumb" : "מצב: A32");
             btnArchMode.setVisibility(View.VISIBLE);
         } else {
             btnArchMode.setVisibility(View.GONE);
@@ -1909,7 +1909,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(this);
         android.content.Context dialogContext = builder.getContext();
         EditText input = new EditText(dialogContext);
-        input.setHint("Hex Address or Offset (e.g. 1A400 or 0x1A400)");
+        input.setHint("כתובת או היסט Hex (למשל 0x1A400)");
         input.setTextSize(14);
         input.setSingleLine(true);
         input.setTypeface(Typeface.MONOSPACE);
@@ -1921,10 +1921,10 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         }
 
         builder
-                .setTitle("Go to Address / Offset")
+                .setTitle("מעבר לכתובת / היסט")
                 .setMessage(msg)
                 .setView(wrapDialogView(input))
-                .setPositiveButton("Go", (d, w) -> {
+                .setPositiveButton("מעבר", (d, w) -> {
                     String text = input.getText().toString().trim().replace("0x", "").replace("0X", "");
                     if (TextUtils.isEmpty(text)) return;
                     try {
@@ -1937,7 +1937,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                 .setNegativeButton(android.R.string.cancel, null);
 
         if (textSecSize > 0) {
-            builder.setNeutralButton("Jump to .text", (d, w) -> jumpToAddressOrOffset(textSecAddr));
+            builder.setNeutralButton("מעבר ל-‎.text", (d, w) -> jumpToAddressOrOffset(textSecAddr));
         }
 
         AlertDialog gotoDialog = builder.show();
@@ -2160,7 +2160,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             tvFuncExit.setText("Function Return (" + exitDesc + ") - [Needs more bytes]:");
             tvFuncExit.setTextColor(secondaryLabelColor());
         }
-        tvFuncExit.setTypeface(Typeface.DEFAULT_BOLD);
+        tvFuncExit.setTypeface(Typeface.DEFAULT);
         tvFuncExit.setPadding(0, dp(12), 0, dp(4));
         layout.addView(tvFuncExit);
 
@@ -2178,8 +2178,8 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         // Preset Section 2: Single Instruction Presets
         TextView tvPresets = new TextView(this);
-        tvPresets.setText("Single Instruction Presets:");
-        tvPresets.setTypeface(Typeface.DEFAULT_BOLD);
+        tvPresets.setText("הוראות מוכנות:");
+        tvPresets.setTypeface(Typeface.DEFAULT);
         tvPresets.setPadding(0, dp(10), 0, dp(4));
         layout.addView(tvPresets);
 
@@ -2190,14 +2190,14 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         TextView tvCustom = new TextView(this);
         tvCustom.setText("Custom Hex (" + slotBytes + " Bytes, Little-Endian):");
-        tvCustom.setTypeface(Typeface.DEFAULT_BOLD);
+        tvCustom.setTypeface(Typeface.DEFAULT);
         tvCustom.setPadding(0, dp(14), 0, dp(4));
 
         EditText etHex = new EditText(this);
         etHex.setText(inst.getHexBytes().replace(" ", ""));
         etHex.setHint(thumb && slotBytes == 2
                 ? "e.g. 0120 or 00BF"
-                : (isArm64 ? "e.g. 20008052 or 1F2003D5" : "e.g. 0100A0E3 or 1EFF2FE1"));
+                : (isArm64 ? "e.g. 20008052 or 1F2003D5" : "למשל 0100A0E3 או 1EFF2FE1"));
         etHex.setTypeface(Typeface.MONOSPACE);
         etHex.setTextSize(14);
         etHex.setFilters(new android.text.InputFilter[] {
@@ -2257,9 +2257,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         btnFuncFalse.setOnClickListener(v -> applyReturnFunctionPatch(inst, position, false, dialogRef[0]));
 
         MaterialAlertDialogBuilder builder = BaseDialog.builder(this)
-                .setTitle("Patch Instruction")
+                .setTitle("תיקון הוראה")
                 .setView(layout)
-                .setPositiveButton("Apply", (d, w) -> {
+                .setPositiveButton("החלה", (d, w) -> {
                     byte[] parsed = Elf32DisasmSupport.parseHexInput(etHex.getText().toString(), slotBytes);
                     if (parsed == null) {
                         feedback(getString(R.string.arm64_invalid_hex_bytes, expectedHexLen));
@@ -2270,7 +2270,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                 .setNegativeButton(android.R.string.cancel, null);
 
         if (inst.isModified) {
-            builder.setNeutralButton("Revert", (d, w) -> revertInstructionPatch(inst, position));
+            builder.setNeutralButton("שחזור", (d, w) -> revertInstructionPatch(inst, position));
         }
 
         dialogRef[0] = builder.show();
@@ -2427,7 +2427,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         TextView tvHeader = new TextView(this);
         tvHeader.setText(String.format(Locale.ROOT, "Total Pending Patches: %d", pendingPatches.size()));
-        tvHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        tvHeader.setTypeface(Typeface.DEFAULT);
         tvHeader.setTextSize(14);
         tvHeader.setPadding(0, 0, 0, dp(10));
         content.addView(tvHeader);
@@ -2467,7 +2467,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             item.setLayoutParams(itemLp);
 
             TextView tvTitle = new TextView(this);
-            tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvTitle.setTextSize(13);
             tvTitle.setTextColor(0xFF4FC3F7);
             tvTitle.setText(String.format(Locale.ROOT, "Offset: 0x%08X  |  Addr: 0x%08X", fileOff, addr));
@@ -2519,10 +2519,10 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         scroll.addView(content);
 
         reviewDialog[0] = DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Review Pending Patches")
+                .setTitle("סקירת תיקונים ממתינים")
                 .setView(scroll)
-                .setPositiveButton("Save All", (d, w) -> saveAllPatches())
-                .setNeutralButton("Discard All", (d, w) -> {
+                .setPositiveButton("שמירת הכל", (d, w) -> saveAllPatches())
+                .setNeutralButton("ביטול כל השינויים", (d, w) -> {
                     for (Arm64Instruction i : currentInstructions) {
                         if (i.isModified) {
                             i.rawBytes = i.originalBytes.clone();
@@ -2544,7 +2544,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             "Export Patched Library (.so) to Download"
         };
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Export Options")
+                .setTitle("אפשרויות ייצוא")
                 .setItems(options, (dialog, which) -> {
                     if (which == 0) {
                         exportCurrentFunctionDisassembly();
@@ -2692,12 +2692,12 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
     private void showSaveFailedDialog(Exception ex) {
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Save Failed")
+                .setTitle("השמירה נכשלה")
                 .setMessage("Could not save changes directly to the binary:\n" + ex.getMessage() +
                         "\n\nTarget path:\n" + (originalPath != null ? originalPath : soPath) +
                         "\n\nWould you like to export a patched copy of this library to your Download folder so your patches are not lost?")
-                .setPositiveButton("Export to Download", (d, w) -> exportPatchedSoToDownload())
-                .setNeutralButton("Copy Error", (d, w) -> copyToClipboard(ex.getMessage(), "Save Error"))
+                .setPositiveButton("ייצוא לתיקיית Download", (d, w) -> exportPatchedSoToDownload())
+                .setNeutralButton("העתקת השגיאה", (d, w) -> copyToClipboard(ex.getMessage(), "Save Error"))
                 .setNegativeButton(android.R.string.cancel, null)));
     }
 
@@ -2729,7 +2729,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                 AppExecutors.runOnUiIfAlive(Arm64DisassemblerActivity.this, () -> {
                     progressBar.setVisibility(View.GONE);
                     applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                            .setTitle("Patched Library Exported")
+                            .setTitle("הספרייה המתוקנת יוצאה")
                             .setMessage("Successfully saved patched ELF to:\n" + finalOut.getAbsolutePath())
                             .setPositiveButton(android.R.string.ok, null)));
                 });
@@ -2745,14 +2745,14 @@ public class Arm64DisassemblerActivity extends BaseActivity {
     private void showDiscardConfirmDialog() {
         if (saveState.isSaving()) return;
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Discard Changes?")
+                .setTitle("לבטל את השינויים?")
                 .setMessage("You have " + pendingPatches.size() + " unsaved patch(es). Exit without saving?")
-                .setPositiveButton("Discard", (d, w) -> {
+                .setPositiveButton("ביטול שינויים", (d, w) -> {
                     pendingPatches.clear();
                     finish();
                 })
-                .setNegativeButton("Cancel", null)
-                .setNeutralButton("Save First", (d, w) -> saveAllPatches(null, true))));
+                .setNegativeButton("ביטול", null)
+                .setNeutralButton("שמרו תחילה", (d, w) -> saveAllPatches(null, true))));
     }
 
     private boolean isThumbForPatch(Arm64Instruction inst, long fileOff, byte[] bytes) {
@@ -2868,7 +2868,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             TextView tvName = new TextView(parent.getContext());
             tvName.setId(android.R.id.text1);
             tvName.setTextSize(14);
-            tvName.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvName.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvName.setSingleLine(true);
             tvName.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             item.addView(tvName);
@@ -2968,7 +2968,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
             TextView tvMnemonic = new TextView(parent.getContext());
             tvMnemonic.setTextSize(13);
-            tvMnemonic.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvMnemonic.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvMnemonic.setSingleLine(true);
             tvMnemonic.setMinimumWidth(dp(65));
             tvMnemonic.setPadding(0, 0, dp(6), 0);
@@ -3078,7 +3078,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             TextView tvTag = new TextView(Arm64DisassemblerActivity.this);
             tvTag.setText("str");
             tvTag.setTextSize(10);
-            tvTag.setTypeface(Typeface.DEFAULT_BOLD);
+            tvTag.setTypeface(Typeface.DEFAULT);
             tvTag.setTextColor(0xFF22C55E);
             GradientDrawable tagBg = new GradientDrawable();
             tagBg.setColor(0x2222C55E);
@@ -3326,7 +3326,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
             TextView tvTag = new TextView(Arm64DisassemblerActivity.this);
             tvTag.setTextSize(11);
-            tvTag.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvTag.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvTag.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams pTag = new LinearLayout.LayoutParams(dp(22), dp(22));
             tvTag.setLayoutParams(pTag);
@@ -3334,7 +3334,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
             TextView tvTitle = new TextView(Arm64DisassemblerActivity.this);
             tvTitle.setTextSize(12);
-            tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvTitle.setSingleLine(true);
             tvTitle.setEllipsize(TextUtils.TruncateAt.END);
             tvTitle.setTextColor(MaterialColors.getColor(row, android.R.attr.textColorPrimary, 0xFFFFFFFF));
@@ -3353,7 +3353,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
             TextView tvPerm = new TextView(Arm64DisassemblerActivity.this);
             tvPerm.setTextSize(10);
-            tvPerm.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            tvPerm.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
             tvPerm.setSingleLine(true);
             rightSide.addView(tvPerm);
 
@@ -3564,7 +3564,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(12);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(Typeface.DEFAULT);
         tv.setTextColor(color);
         tv.setPadding(dp(12), dp(5), dp(12), dp(5));
         GradientDrawable bg = new GradientDrawable();
@@ -3608,7 +3608,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(10);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(Typeface.DEFAULT);
         tv.setTextColor(secondaryLabelColor());
         tv.setPadding(dp(8), dp(3), dp(8), dp(3));
         GradientDrawable bg = new GradientDrawable();
@@ -3969,7 +3969,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         // Checkbox: Backup original file once (.bak)
         com.google.android.material.checkbox.MaterialCheckBox cbBackup =
                 new com.google.android.material.checkbox.MaterialCheckBox(this);
-        cbBackup.setText("Backup original file once (.bak)");
+        cbBackup.setText("גיבוי חד-פעמי של המקור (.bak)");
         cbBackup.setChecked(true);
         cbBackup.setTextSize(12);
         cbBackup.setTextColor(MaterialColors.getColor(
@@ -3980,7 +3980,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
                 .setTitle(String.format(Locale.ROOT, "Patch @ 0x%X", displayAddr))
                 .setView(wrapDialogView(rootLayout))
-                .setPositiveButton("APPLY", (d, w) -> {
+                .setPositiveButton("החלה", (d, w) -> {
                     if (saveState.isSaving()) return;
                     String editorText = etEditor.getText() == null ? "" : etEditor.getText().toString();
                     if (isHexMode[0]) {
@@ -4013,7 +4013,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                     if (instructionsAdapter != null) instructionsAdapter.notifyDataSetChanged();
                     feedback(getString(R.string.arm64_patched_bytes, patchedCount, Long.toHexString(displayAddr)));
                 })
-                .setNegativeButton("CANCEL", null)));
+                .setNegativeButton("ביטול", null)));
     }
 
     private void undoLastPatch() {
@@ -4039,15 +4039,15 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(this);
         android.content.Context dialogContext = builder.getContext();
         EditText input = new EditText(dialogContext);
-        input.setHint("e.g. 0x1000 or 1000");
+        input.setHint("למשל 0x1000 או 1000");
         input.setTypeface(Typeface.MONOSPACE);
         input.setSingleLine(true);
         input.setPadding(dp(16), dp(10), dp(16), dp(10));
 
         applyDialogChrome(DialogUtil.showHorizontal(builder
-                .setTitle("Go to File Offset")
+                .setTitle("מעבר להיסט בקובץ")
                 .setView(wrapDialogView(input))
-                .setPositiveButton("Go", (d, w) -> {
+                .setPositiveButton("מעבר", (d, w) -> {
                     String text = input.getText().toString().trim();
                     if (text.startsWith("0x") || text.startsWith("0X")) text = text.substring(2);
                     try {
@@ -4057,7 +4057,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                         feedback(getString(R.string.arm64_invalid_offset, text));
                     }
                 })
-                .setNegativeButton("Cancel", null)));
+                .setNegativeButton("ביטול", null)));
     }
 
     private void performHexSearchAsync(String query) {
@@ -4257,7 +4257,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         tvIcon.setText("⋮");
         tvIcon.setTextSize(22);
         tvIcon.setTextColor(0xFF22C55E);
-        tvIcon.setTypeface(Typeface.DEFAULT_BOLD);
+        tvIcon.setTypeface(Typeface.DEFAULT);
         tvIcon.setPadding(0, 0, dp(10), 0);
         header.addView(tvIcon);
 
@@ -4265,10 +4265,10 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         headerText.setOrientation(LinearLayout.VERTICAL);
 
         TextView tvTitle = new TextView(this);
-        tvTitle.setText("Function tools");
+        tvTitle.setText("כלי פונקציה");
         tvTitle.setTextColor(0xFFFFFFFF);
         tvTitle.setTextSize(17);
-        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTitle.setTypeface(Typeface.DEFAULT);
         headerText.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
@@ -4291,7 +4291,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         itemsList.setOrientation(LinearLayout.VERTICAL);
         itemsList.setPadding(0, dp(8), 0, 0);
 
-        itemsList.addView(createFunctionToolRow("🔍", "Search", "Find strings, addresses, calls and instructions", v -> {
+        itemsList.addView(createFunctionToolRow("🔍", "חיפוש", "Find strings, addresses, calls and instructions", v -> {
             dialog.dismiss();
             showDisasmSearchDialog();
         }));
@@ -4324,7 +4324,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             dialog.dismiss();
             isPatchMode = !isPatchMode;
             if (btnPatchModeToggle != null) {
-                btnPatchModeToggle.setText(isPatchMode ? "PATCH: ON" : "PATCH: OFF");
+                btnPatchModeToggle.setText(isPatchMode ? "PATCH: ON" : "תיקון: כבוי");
                 btnPatchModeToggle.setTextColor(isPatchMode ? 0xFF22C55E : secondaryLabelColor());
             }
             feedback(getString(isPatchMode ? R.string.arm64_patch_mode_on : R.string.arm64_patch_mode_off));
@@ -4336,7 +4336,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             copyCurrentFunctionView();
         }));
 
-        itemsList.addView(createFunctionToolRow("✕", "Close", "Return to the function list", v -> {
+        itemsList.addView(createFunctionToolRow("✕", "סגירה", "Return to the function list", v -> {
             dialog.dismiss();
             showFunctionsViewUi();
         }));
@@ -4378,7 +4378,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         tvTitle.setText(title);
         tvTitle.setTextSize(14);
         tvTitle.setTextColor(0xFFFFFFFF);
-        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTitle.setTypeface(Typeface.DEFAULT);
         textLayout.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
@@ -4417,15 +4417,15 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(this);
         android.content.Context dialogContext = builder.getContext();
         EditText input = new EditText(dialogContext);
-        input.setHint("Address (e.g. 0x1000) or text");
+        input.setHint("כתובת (למשל 0x1000) או טקסט");
         input.setTypeface(Typeface.MONOSPACE);
         input.setSingleLine(true);
         input.setPadding(dp(16), dp(10), dp(16), dp(10));
 
         applyDialogChrome(DialogUtil.showHorizontal(builder
-                .setTitle("Search in Function")
+                .setTitle("חיפוש בפונקציה")
                 .setView(wrapDialogView(input))
-                .setPositiveButton("Search", (d, w) -> {
+                .setPositiveButton("חיפוש", (d, w) -> {
                     String text = input.getText().toString().trim();
                     if (TextUtils.isEmpty(text)) return;
                     if (text.startsWith("0x") || text.startsWith("0X")) {
@@ -4456,7 +4456,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
                     }
                     feedback(getString(R.string.arm64_no_match_found, text));
                 })
-                .setNegativeButton("Cancel", null)));
+                .setNegativeButton("ביטול", null)));
     }
 
     private void showAiDecompileDialog() {
@@ -4474,9 +4474,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         }
         copyToClipboard(sb.toString(), "AI Prompt");
         applyDialogChrome(DialogUtil.showHorizontal(BaseDialog.builder(this)
-                .setTitle("Assembly prompt")
+                .setTitle("הנחיית Assembly")
                 .setMessage("Function assembly copied to the clipboard. Paste it into any external assistant or decompiler prompt.\n\nFunction: " + currentFunction.getDisplayName() + " (" + currentInstructions.size() + " instructions)")
-                .setPositiveButton("OK", null)));
+                .setPositiveButton("אישור", null)));
     }
 
     /** Snapshot of the decoded instruction list in the shared analysis model. */
@@ -4515,8 +4515,8 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         applyDialogChrome(DialogUtil.showHorizontal(builder
                 .setTitle("Pseudocode · " + currentFunction.getDisplayName())
                 .setView(scroll)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Copy", (d, w) -> copyToClipboard(text, "Pseudocode"))));
+                .setPositiveButton("סגירה", null)
+                .setNeutralButton("העתקה", (d, w) -> copyToClipboard(text, "Pseudocode"))));
     }
 
     private void showGraphViewDialog() {
@@ -4541,8 +4541,8 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         androidx.appcompat.app.AlertDialog dialog = builder
                 .setTitle("Decompile · " + currentFunction.getDisplayName())
                 .setView(scroll)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Copy", (d, w) -> {
+                .setPositiveButton("סגירה", null)
+                .setNeutralButton("העתקה", (d, w) -> {
                     if (output[0] != null) copyToClipboard(output[0], "Decompiled function");
                 })
                 .create();
@@ -4699,9 +4699,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         addInfoRow(layout, "Build ID", elfBuildId);
 
         TextView tvHashHeader = new TextView(this);
-        tvHashHeader.setText("Hashes");
+        tvHashHeader.setText("גיבובים");
         tvHashHeader.setTextSize(14);
-        tvHashHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        tvHashHeader.setTypeface(Typeface.DEFAULT);
         tvHashHeader.setTextColor(0xFF22C55E);
         tvHashHeader.setPadding(0, dp(10), 0, dp(4));
         layout.addView(tvHashHeader);
@@ -4715,10 +4715,10 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         sv.addView(layout);
 
         applyDialogChrome(DialogUtil.showHorizontal(builder
-                .setTitle("File Information")
+                .setTitle("פרטי קובץ")
                 .setView(sv)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Copy All", (d, w) -> {
+                .setPositiveButton("סגירה", null)
+                .setNeutralButton("העתקת הכל", (d, w) -> {
                     String allInfo = "Lib Name: " + new File(originalPath).getName() + "\n"
                             + "Size: " + soFile.length() + " bytes\n"
                             + "Architecture: " + Elf32DisasmSupport.archBadge(isArm64) + "\n"
@@ -4747,9 +4747,9 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         // Header Title
         TextView tvDialogTitle = new TextView(this);
-        tvDialogTitle.setText(defaultDecrypt ? "Text Decryption" : "Text Encryption");
+        tvDialogTitle.setText(defaultDecrypt ? "Text Decryption" : "הצפנת טקסט");
         tvDialogTitle.setTextSize(18);
-        tvDialogTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvDialogTitle.setTypeface(Typeface.DEFAULT);
         tvDialogTitle.setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF));
         tvDialogTitle.setPadding(0, 0, 0, dp(12));
         layout.addView(tvDialogTitle);
@@ -4773,7 +4773,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
             btnDecrypt.setTextColor(isDecryptMode[0] ? activeFg : idleFg);
             btnEncrypt.setBackgroundTintList(ColorStateList.valueOf(isDecryptMode[0] ? idleBg : activeBg));
             btnEncrypt.setTextColor(isDecryptMode[0] ? idleFg : activeFg);
-            tvDialogTitle.setText(isDecryptMode[0] ? "Text Decryption" : "Text Encryption");
+            tvDialogTitle.setText(isDecryptMode[0] ? "Text Decryption" : "הצפנת טקסט");
         };
 
         modeBar.addView(btnEncrypt);
@@ -4820,7 +4820,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         llKey.addView(createFieldLabel("Key"));
 
         EditText etKey = new EditText(this);
-        etKey.setHint(defaultDecrypt ? "Input the decrypt key" : "Input the encrypt key");
+        etKey.setHint(defaultDecrypt ? "הזינו מפתח פענוח" : "הזינו מפתח הצפנה");
         etKey.setTextSize(13);
         etKey.setSingleLine(true);
         llKey.addView(etKey);
@@ -4849,7 +4849,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         llIv.addView(createFieldLabel("IV (16 bytes for AES, 8 bytes for DES)"));
 
         EditText etIv = new EditText(this);
-        etIv.setHint("Input IV...");
+        etIv.setHint("הזינו IV...");
         etIv.setTextSize(13);
         etIv.setSingleLine(true);
         llIv.addView(etIv);
@@ -4869,7 +4869,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         layout.addView(createFieldLabel("Data"));
 
         EditText etData = new EditText(this);
-        etData.setHint("Input the data");
+        etData.setHint("הזינו את הנתונים");
         etData.setTextSize(13);
         etData.setMinLines(3);
         etData.setMaxLines(6);
@@ -4906,7 +4906,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         etResult.setMinLines(3);
         etResult.setMaxLines(8);
         etResult.setGravity(Gravity.TOP | Gravity.START);
-        etResult.setHint("Result will appear here...");
+        etResult.setHint("התוצאה תופיע כאן...");
         GradientDrawable resultBg = new GradientDrawable();
         resultBg.setColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceVariant, 0x18FFFFFF));
         resultBg.setCornerRadius(dp(8));
@@ -4938,14 +4938,14 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         btnEncrypt.setOnClickListener(v -> {
             isDecryptMode[0] = false;
             updateModeColors.run();
-            etKey.setHint("Input the encrypt key");
+            etKey.setHint("הזינו מפתח הצפנה");
             spInputEncode.setSelection(1); // Text
             spOutputEncode.setSelection(0); // Text
         });
         btnDecrypt.setOnClickListener(v -> {
             isDecryptMode[0] = true;
             updateModeColors.run();
-            etKey.setHint("Input the decrypt key");
+            etKey.setHint("הזינו מפתח פענוח");
             spInputEncode.setSelection(0); // Base64
             spOutputEncode.setSelection(0); // Text
         });
@@ -4963,7 +4963,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         // RUN Button
         MaterialButton btnRun = UiButtons.create(this, "▶  RUN", UiButtons.Variant.PRIMARY);
-        btnRun.setTypeface(Typeface.DEFAULT_BOLD);
+        btnRun.setTypeface(Typeface.DEFAULT);
         btnRun.setMinHeight(dp(48));
         LinearLayout.LayoutParams pRun = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -4991,14 +4991,14 @@ public class Arm64DisassemblerActivity extends BaseActivity {
 
         applyDialogChrome(DialogUtil.showHorizontal(builder
                 .setView(sv)
-                .setPositiveButton("Close", null)));
+                .setPositiveButton("סגירה", null)));
     }
 
     private TextView createFieldLabel(String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(12);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(Typeface.DEFAULT);
         tv.setTextColor(0xFF22C55E);
         tv.setPadding(0, dp(6), 0, dp(2));
         return tv;
@@ -5012,7 +5012,7 @@ public class Arm64DisassemblerActivity extends BaseActivity {
         TextView tvLbl = new TextView(this);
         tvLbl.setText(label + ":");
         tvLbl.setTextSize(12);
-        tvLbl.setTypeface(Typeface.DEFAULT_BOLD);
+        tvLbl.setTypeface(Typeface.DEFAULT);
         tvLbl.setTextColor(secondaryLabelColor());
         tvLbl.setLayoutParams(new LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT));
         row.addView(tvLbl);

@@ -53,6 +53,10 @@ public class ApkToolsHandler {
         info.showDecompileOptionsDialog(file, fileName);
     }
 
+    public void showBundleMenu(File bundle, boolean pane1) {
+        info.showBundleMenu(bundle, pane1);
+    }
+
     public void showApkInfoDialog(File file, String fileName) {
         info.showApkInfoDialog(file, fileName);
     }

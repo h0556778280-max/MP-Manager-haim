@@ -483,7 +483,7 @@ public class FileOpener {
         titleView.setLayoutParams(titleLp);
         titleView.setText(context.rss.getString(R.string.open_with) + ": " + fileName);
         titleView.setTextSize(16);
-        titleView.setTypeface(titleView.getTypeface(), Typeface.BOLD);
+        titleView.setTypeface(titleView.getTypeface(), Typeface.NORMAL);
         AppFont.applyTo(titleView);
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -3451,7 +3451,8 @@ public class FileOpener {
                 context.rss.getString(R.string.install),
                 context.rss.getString(R.string.view),
                 context.rss.getString(R.string.apk_info),
-                context.rss.getString(R.string.antisplit_merge_to_apk)
+                context.rss.getString(R.string.antisplit_merge_to_apk),
+                context.rss.getString(R.string.split_all_tools)
         };
         dialogUtil.styleAlertDialog(
                 dialogUtil.getDialogBuilder().setSingleChoiceItems(items, -1, (dialog, which) -> {
@@ -3541,6 +3542,9 @@ public class FileOpener {
                                 break;
                             case 3:
                                 MergeUtil.showAntisplitDialog(readable, context);
+                                break;
+                            case 4:
+                                if (apkTools != null) apkTools.showBundleMenu(readable, pane1);
                                 break;
                         }
                     } catch (Exception e) {

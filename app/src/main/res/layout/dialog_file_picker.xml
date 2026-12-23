@@ -22,8 +22,7 @@
             android:layout_weight="1"
             android:ellipsize="middle"
             android:singleLine="true"
-            android:textSize="13sp"
-            android:textStyle="bold"/>
+            android:textSize="13sp"/>
 
         <ImageButton
             android:id="@+id/file_picker_refresh"

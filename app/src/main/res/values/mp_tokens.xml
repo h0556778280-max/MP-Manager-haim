@@ -13,14 +13,14 @@
     <dimen name="mp_space_xl">32dp</dimen>
 
     <!-- Layout and component gutters -->
-    <dimen name="mp_screen_padding_horizontal">@dimen/mp_space_md</dimen>
-    <dimen name="mp_screen_padding_vertical">@dimen/mp_space_md_sm</dimen>
-    <dimen name="mp_card_padding">@dimen/mp_space_md</dimen>
-    <dimen name="mp_card_padding_compact">@dimen/mp_space_md_sm</dimen>
-    <dimen name="mp_dialog_padding_horizontal">@dimen/mp_space_lg</dimen>
-    <dimen name="mp_dialog_padding_vertical">@dimen/mp_space_md</dimen>
-    <dimen name="mp_section_gap">@dimen/mp_space_md</dimen>
-    <dimen name="mp_item_gap">@dimen/mp_space_sm</dimen>
+    <dimen name="mp_screen_padding_horizontal">8dp</dimen>
+    <dimen name="mp_screen_padding_vertical">6dp</dimen>
+    <dimen name="mp_card_padding">8dp</dimen>
+    <dimen name="mp_card_padding_compact">6dp</dimen>
+    <dimen name="mp_dialog_padding_horizontal">12dp</dimen>
+    <dimen name="mp_dialog_padding_vertical">8dp</dimen>
+    <dimen name="mp_section_gap">8dp</dimen>
+    <dimen name="mp_item_gap">4dp</dimen>
 
     <!-- Corner radius scale -->
     <dimen name="mp_radius_xs">4dp</dimen>
@@ -34,8 +34,8 @@
     <dimen name="mp_touch_target">48dp</dimen>
     <dimen name="mp_list_row_min_height">56dp</dimen>
     <dimen name="mp_list_row_compact_height">48dp</dimen>
-    <dimen name="mp_list_row_vertical_padding">10dp</dimen>
-    <dimen name="mp_top_bar_height">56dp</dimen>
+    <dimen name="mp_list_row_vertical_padding">6dp</dimen>
+    <dimen name="mp_top_bar_height">48dp</dimen>
     <dimen name="mp_bottom_bar_height">64dp</dimen>
     <dimen name="mp_icon_xs">16dp</dimen>
     <dimen name="mp_icon_sm">18dp</dimen>

@@ -223,7 +223,7 @@ public final class LiveCodeEditor {
             try {
                 editor.setText("");
                 editorTitle.setText(R.string.wp_lc_code_editor_title);
-                footerLang.setText("TEXT");
+                footerLang.setText("טקסט");
                 footerCursor.setText(context.getString(R.string.wp_lc_cursor_pos, 1, 0));
             } finally {
                 suppressTextCallbacks = false;
@@ -745,7 +745,7 @@ public final class LiveCodeEditor {
         tv.setText(label);
         tv.setTextColor(textColor);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tv.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         tv.setPadding(padH, 0, padH, 0);
         tv.setGravity(android.view.Gravity.CENTER);
         tv.setMinHeight((int) (48 * context.getResources().getDisplayMetrics().density));
@@ -986,7 +986,7 @@ public final class LiveCodeEditor {
             if (active) {
                 holder.root.setBackgroundColor(resolveThemeColor(com.google.android.material.R.attr.colorPrimaryContainer));
                 holder.title.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnPrimaryContainer));
-                holder.title.setTypeface(null, Typeface.BOLD);
+                holder.title.setTypeface(null, Typeface.NORMAL);
             } else {
                 holder.root.setBackgroundColor(Color.TRANSPARENT);
                 holder.title.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));

@@ -93,7 +93,7 @@ public class ApkBatchTools {
         TextView pairHeader = new TextView(dlgCtx);
         pairHeader.setText(f1.getName() + "  ⟷  " + f2.getName());
         pairHeader.setTextSize(12.5f);
-        pairHeader.setTypeface(null, Typeface.BOLD);
+        pairHeader.setTypeface(null, Typeface.NORMAL);
         pairHeader.setSingleLine(true);
         pairHeader.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         pairHeader.setTextColor(MaterialColors.getColor(

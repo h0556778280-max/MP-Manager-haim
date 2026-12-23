@@ -61,7 +61,7 @@ public final class CfgDialog {
         heading.setText(title == null
                 ? dialogContext.getString(R.string.native_re_cfg_title_fallback) : title);
         heading.setTextSize(15);
-        heading.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        heading.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         heading.setTextColor(MaterialColors.getColor(heading, android.R.attr.textColorPrimary,
                 0xFFFFFFFF));
         root.addView(heading);

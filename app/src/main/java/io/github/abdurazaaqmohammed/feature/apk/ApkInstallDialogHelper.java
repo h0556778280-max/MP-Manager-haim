@@ -118,7 +118,7 @@ public class ApkInstallDialogHelper {
 
         TextView intro = new TextView(dlgCtx);
         intro.setText(activity.getString(R.string.batch_install_confirm_msg, valid.size()));
-        intro.setTypeface(null, Typeface.BOLD);
+        intro.setTypeface(null, Typeface.NORMAL);
         intro.setPadding(0, 0, 0, dp(8));
         AppFont.applyTo(intro);
         root.addView(intro);

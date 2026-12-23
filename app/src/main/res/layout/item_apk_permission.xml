@@ -27,8 +27,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/permRiskBadge"
@@ -39,8 +38,7 @@
             android:paddingEnd="8dp"
             android:paddingBottom="2dp"
             android:textAllCaps="true"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <TextView

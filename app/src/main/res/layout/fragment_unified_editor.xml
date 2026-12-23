@@ -281,7 +281,6 @@
             tools:text="LF"
             android:textColor="?attr/colorPrimary"
             android:textSize="11sp"
-            android:textStyle="bold"
             tools:ignore="HardcodedText" />
 
         <TextView
@@ -301,7 +300,6 @@
             android:visibility="gone"
             android:textColor="?attr/colorPrimary"
             android:textSize="11sp"
-            android:textStyle="bold"
             tools:ignore="HardcodedText" />
     </LinearLayout>
 

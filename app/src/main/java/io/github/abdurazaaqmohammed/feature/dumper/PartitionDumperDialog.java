@@ -210,7 +210,7 @@ public final class PartitionDumperDialog {
         pill.setText(label);
         pill.setTextSize(11.5f);
         pill.setTextColor(textColor);
-        pill.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        pill.setTypeface(bold ? Typeface.DEFAULT : Typeface.DEFAULT);
         AppFont.applyTo(pill);
         pill.setMaxLines(1);
         pill.setEllipsize(TextUtils.TruncateAt.END);
@@ -267,7 +267,7 @@ public final class PartitionDumperDialog {
         TextView modelView = new TextView(context);
         modelView.setText(Build.MODEL);
         modelView.setTextSize(14f);
-        modelView.setTypeface(Typeface.DEFAULT_BOLD);
+        modelView.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(modelView);
         modelView.setTextColor(onSurface);
         modelView.setMaxLines(1);
@@ -343,7 +343,7 @@ public final class PartitionDumperDialog {
         TextView count = new TextView(dialogContext);
         count.setText(activity.getString(R.string.partition_count_summary, partitions.size()));
         count.setTextSize(12f);
-        count.setTypeface(Typeface.DEFAULT_BOLD);
+        count.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(count);
         count.setTextColor(onSurfaceVariant);
         count.setPaddingRelative(Extensions.dp2px(activity, 4), Extensions.dp2px(activity, 10),
@@ -400,7 +400,7 @@ public final class PartitionDumperDialog {
                 TextView title = new TextView(dialogContext);
                 title.setId(android.R.id.text1);
                 title.setTextSize(15f);
-                title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+                title.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
                 title.setTextColor(onSurface);
                 title.setMaxLines(1);
                 title.setEllipsize(TextUtils.TruncateAt.END);

@@ -128,7 +128,7 @@ public class ChecksumDialogs {
         TextView header = new TextView(context);
         header.setText(fileName);
         header.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
-        header.setTypeface(null, Typeface.BOLD);
+        header.setTypeface(null, Typeface.NORMAL);
         header.setTextColor(MaterialColors.getColor(context, android.R.attr.colorPrimary, Color.WHITE));
         header.setPadding(0, dp(10), 0, dp(4));
         container.addView(header);
@@ -538,7 +538,7 @@ public class ChecksumDialogs {
         TextView nameView = new TextView(context);
         nameView.setText(r.fileName);
         nameView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-        nameView.setTypeface(null, Typeface.BOLD);
+        nameView.setTypeface(null, Typeface.NORMAL);
         info.addView(nameView);
 
         if (r.valid) {
@@ -732,7 +732,7 @@ public class ChecksumDialogs {
             TextView summary = new TextView(context);
             summary.setText(context.getString(R.string.checksum_verify_summary, valid, changed, other));
             summary.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-            summary.setTypeface(null, Typeface.BOLD);
+            summary.setTypeface(null, Typeface.NORMAL);
             summary.setPadding(0, dp(8), 0, dp(2));
             container.addView(summary);
         }
@@ -789,7 +789,7 @@ public class ChecksumDialogs {
                         TextView algoView = new TextView(context);
                         algoView.setText(algo + " · " + (same ? context.getString(R.string.hash_equal) : context.getString(R.string.hash_not_equal)));
                         algoView.setTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-                        algoView.setTypeface(null, Typeface.BOLD);
+                        algoView.setTypeface(null, Typeface.NORMAL);
                         algoView.setTextColor(color);
                         info.addView(algoView);
 

@@ -546,7 +546,7 @@ public class SmaliMethodFieldListFragment extends DialogFragment {
     private void addNavSectionHeader(LinearLayout root, String title) {
         TextView tv = new TextView(root.getContext());
         tv.setText(title);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(Typeface.DEFAULT);
         tv.setTextSize(15);
         AppFont.applyTo(tv);
         int primary = themeColor(com.google.android.material.R.attr.colorPrimary, 0xFF3860AF);

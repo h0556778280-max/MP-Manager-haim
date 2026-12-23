@@ -330,7 +330,7 @@ public class MergeUtil {
             TextView warningView = new TextView(dialogContext);
             warningView.setText(context.getString(R.string.protected_banner, protectionSummary));
             warningView.setTextColor(0xFFFF9800);
-            warningView.setTypeface(null, Typeface.BOLD);
+            warningView.setTypeface(null, Typeface.NORMAL);
             AppFont.applyTo(warningView);
             warningView.setPadding(0, 0, 0, (int) (8 * density));
             root.addView(warningView);
@@ -338,7 +338,7 @@ public class MergeUtil {
 
         TextView splitsTitle = new TextView(dialogContext);
         splitsTitle.setText(context.getString(R.string.antisplit_splits, splits.size()));
-        splitsTitle.setTypeface(null, Typeface.BOLD);
+        splitsTitle.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(splitsTitle);
         root.addView(splitsTitle);
 

@@ -40,8 +40,7 @@
                     android:scrollHorizontally="true"
                     android:singleLine="true"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="17sp" />
 
                 <ImageButton
                     android:id="@+id/btnSettings"
@@ -57,7 +56,7 @@
                     style="@style/Widget.MPManager.IconButton"
                     android:layout_width="@dimen/mp_touch_target"
                     android:layout_height="@dimen/mp_touch_target"
-                    android:contentDescription="Dark Mode"
+                    android:contentDescription="מצב כהה"
                     android:src="@drawable/ic_night_mode"
                     app:tint="?attr/colorOnSurface" />
 
@@ -75,7 +74,7 @@
                     style="@style/Widget.MPManager.IconButton"
                     android:layout_width="@dimen/mp_touch_target"
                     android:layout_height="@dimen/mp_touch_target"
-                    android:contentDescription="Fullscreen"
+                    android:contentDescription="מסך מלא"
                     android:src="@drawable/fullscreen_24px"
                     app:tint="?attr/colorOnSurface" />
 
@@ -150,10 +149,9 @@
                     android:paddingEnd="22dp"
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
-                    android:text="Eye protection on"
+                    android:text="הגנת עיניים פעילה"
                     android:textColor="?attr/colorOnSurfaceInverse"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textSize="14sp" />
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -200,8 +198,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="end"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp" />
 
                 </LinearLayout>
 

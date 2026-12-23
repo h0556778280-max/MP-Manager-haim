@@ -133,10 +133,25 @@ public class InternalFrameworks extends FrameworkManager {
             return resourcePaths;
         }
     }
+    /** Writes a framework file that is not on the disk. */
+    public interface MissingHandler {
+        void provide(int version, String path);
+    }
+
+    private static volatile MissingHandler missingHandler;
+
+    public static void setMissingHandler(MissingHandler handler) {
+        missingHandler = handler;
+    }
+
     private FrameworkApk loadResource(int version) throws IOException {
         String path = getResourcePaths().get(version);
         if (path == null) {
             throw new IOException("No resource found for version: " + version);
+        }
+        MissingHandler handler = missingHandler;
+        if (handler != null && !new java.io.File(path).isFile()) {
+            handler.provide(version, path);
         }
         String simpleName = toSimpleName(path);
         try(InputStream is = new FileInputStream(path)) {

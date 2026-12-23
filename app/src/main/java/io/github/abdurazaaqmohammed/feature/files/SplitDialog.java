@@ -261,7 +261,7 @@ public final class SplitDialog {
         TextView fileInfo = new TextView(context);
         fileInfo.setText(fileName + " (" + FileSize.getHumanReadableFileSize(totalLength) + ")");
         fileInfo.setTextSize(15f);
-        fileInfo.setTypeface(null, Typeface.BOLD);
+        fileInfo.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(fileInfo);
         root.addView(fileInfo);
 
@@ -532,7 +532,7 @@ public final class SplitDialog {
 
         TextView partsInfo = new TextView(context);
         partsInfo.setText(context.getString(R.string.merge_split_files) + ": " + parts.size() + " (" + FileSize.getHumanReadableFileSize(totalSize) + ")");
-        partsInfo.setTypeface(null, Typeface.BOLD);
+        partsInfo.setTypeface(null, Typeface.NORMAL);
         AppFont.applyTo(partsInfo);
         root.addView(partsInfo);
 

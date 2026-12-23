@@ -445,7 +445,7 @@ public class KeyValueViewerActivity extends BaseActivity {
         TableRow header = new TableRow(this);
         TextView keyHeader = new TextView(this);
         keyHeader.setText(R.string.database_key);
-        keyHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        keyHeader.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(keyHeader);
         keyHeader.setTextColor(color(android.R.attr.textColorPrimary, Color.WHITE));
         keyHeader.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -453,7 +453,7 @@ public class KeyValueViewerActivity extends BaseActivity {
         header.addView(keyHeader, new TableRow.LayoutParams(dp(220), wrap()));
         TextView valueHeader = new TextView(this);
         valueHeader.setText(R.string.database_value);
-        valueHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        valueHeader.setTypeface(Typeface.DEFAULT);
         AppFont.applyTo(valueHeader);
         valueHeader.setTextColor(color(android.R.attr.textColorPrimary, Color.WHITE));
         valueHeader.setPadding(dp(12), dp(10), dp(12), dp(10));

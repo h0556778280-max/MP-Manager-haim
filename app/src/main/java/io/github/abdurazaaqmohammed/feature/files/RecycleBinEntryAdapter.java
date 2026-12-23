@@ -115,7 +115,7 @@ final class RecycleBinEntryAdapter extends RecyclerView.Adapter<RecycleBinEntryA
         TextView title = new TextView(context);
         TextViewCompat.setTextAppearance(
                 title, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-        title.setTypeface(title.getTypeface(), Typeface.BOLD);
+        title.setTypeface(title.getTypeface(), Typeface.NORMAL);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         AppFont.applyTo(title);

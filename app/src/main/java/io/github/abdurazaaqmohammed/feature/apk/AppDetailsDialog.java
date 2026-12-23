@@ -100,7 +100,7 @@ public final class AppDetailsDialog {
         TextView nameView = new TextView(dialogContext);
         nameView.setText(ai.name);
         nameView.setTextSize(19);
-        nameView.setTypeface(nameView.getTypeface(), Typeface.BOLD);
+        nameView.setTypeface(nameView.getTypeface(), Typeface.NORMAL);
         AppFont.applyTo(nameView);
         titles.addView(nameView);
         TextView pkgView = new TextView(dialogContext);
@@ -518,7 +518,7 @@ public final class AppDetailsDialog {
         TextView info = new TextView(dialogContext);
         info.setText(R.string.edit_app_details);
         info.setTextSize(14);
-        info.setTypeface(info.getTypeface(), Typeface.BOLD);
+        info.setTypeface(info.getTypeface(), Typeface.NORMAL);
         AppFont.applyTo(info);
         info.setPadding(0, 0, 0, UiButtons.dp(dialogContext, 8));
         TypedValue primaryColor = new TypedValue();

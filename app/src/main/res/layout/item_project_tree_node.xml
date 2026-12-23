@@ -47,7 +47,6 @@
         android:text="HTML"
         android:textColor="@android:color/white"
         android:textSize="9sp"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <TextView

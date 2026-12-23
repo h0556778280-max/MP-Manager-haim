@@ -51,7 +51,6 @@
             android:paddingBottom="12dp"
             android:textColor="@android:color/white"
             android:textSize="24sp"
-            android:textStyle="bold"
             android:visibility="gone" />
         <TextView
             android:id="@+id/errorMessage"
@@ -72,7 +71,6 @@
             android:layout_marginBottom="96dp"
             android:gravity="center"
             android:textSize="18sp"
-            android:textStyle="bold"
             android:textColor="@android:color/white"
             android:shadowColor="@android:color/black"
             android:shadowDx="1"
@@ -104,8 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@android:color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="20sp" />
 
             <!-- Intentional caption color over dark video scrim (UI_STANDARD.md §8). -->
             <TextView
@@ -144,7 +141,6 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:textSize="20sp"
-            android:textStyle="bold"
             android:text="@android:string/unknownName" />
 
         <TextView

@@ -346,7 +346,7 @@ public class MainSettingsActivity extends BaseActivity {
         header.setText(tabTitle(pageIndex));
         header.setTextAppearance(R.style.TextAppearance_MPManager_TitleMedium);
         header.setTextSize(18f);
-        header.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        header.setTypeface(android.graphics.Typeface.DEFAULT);
         int color = MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOnSurface, header.getCurrentTextColor());
         header.setTextColor(color);

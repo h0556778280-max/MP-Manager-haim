@@ -30,8 +30,7 @@
             android:paddingBottom="4dp"
             android:text="@android:string/unknownName"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <io.github.abdurazaaqmohammed.ui.common.views.ResponsiveButtonBar
             android:id="@+id/recordingActions"
@@ -70,8 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <FrameLayout
@@ -88,8 +86,7 @@
             android:paddingEnd="8dp"
             android:text="@string/ui_analysis_activity_recording_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
         <TextView
             android:layout_width="match_parent"

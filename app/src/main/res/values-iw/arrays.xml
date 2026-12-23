@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="font_styles">
+        <item>רגיל</item>
+        <item>ברוחב קבוע</item>
+    </string-array>
+    <string-array name="install_locations">
+        <item>אוטומטי</item>
+        <item>פנימי בלבד</item>
+        <item>העדפת חיצוני</item>
+        <item>ברירת מחדל</item>
+    </string-array>
+    <string-array name="network_sftp_auth_options">
+        <item>סיסמה</item>
+        <item>מפתח פרטי</item>
+    </string-array>
+    <string-array name="pref_capture_range_entries">
+        <item>גדול</item>
+        <item>בינוני</item>
+        <item>קטן</item>
+    </string-array>
+    <string-array name="pref_capture_speed_entries">
+        <item>מהירה</item>
+        <item>רגילה</item>
+        <item>איטית</item>
+    </string-array>
+    <string-array name="pref_magnifier_size_entries">
+        <item>גדול</item>
+        <item>בינוני</item>
+        <item>קטן</item>
+    </string-array>
+</resources>

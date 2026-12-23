@@ -108,6 +108,7 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        io.github.abdurazaaqmohammed.feature.apk.BundledFrameworks.install(this);
         instance = this;
         LanguagePacks.sync(this);
         io.github.abdurazaaqmohammed.util.misc.SettingsAutoBackupManager.init(this);

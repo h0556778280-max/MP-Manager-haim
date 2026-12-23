@@ -13,8 +13,7 @@
         android:layout_marginBottom="16dp"
         android:text="@string/choose_action"
         android:textSize="20sp"
-        android:textColor="?attr/colorOnSurface"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorOnSurface" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/extractOptionsGrid"

@@ -753,7 +753,7 @@ public final class FileIconArt {
         c.drawRoundRect(banner, 6f, 6f, strokePaint(0x55FFFFFF, 1.3f));
 
         Paint textPaint = fillPaint(Color.WHITE);
-        textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         textPaint.setTextSize(17.5f);
         textPaint.setTextAlign(Paint.Align.CENTER);
         c.drawText("PDF", 44f, 51.5f, textPaint);
@@ -789,7 +789,7 @@ public final class FileIconArt {
         drawRoundedTile3D(c, badge, 8f, badgeTop, mid, badgeBot, dark);
 
         Paint text = fillPaint(textColor);
-        text.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        text.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
         text.setTextSize(textSize);
         text.setTextAlign(Paint.Align.CENTER);
         Paint.FontMetrics fm = text.getFontMetrics();
@@ -812,7 +812,7 @@ public final class FileIconArt {
         drawRoundedTile3D(c, badge, 9f, 0xFF64B5F6, 0xFF1E88E5, 0xFF0D47A1, dark);
 
         Paint wPaint = fillPaint(Color.WHITE);
-        wPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        wPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
         wPaint.setTextSize(23f);
         wPaint.setTextAlign(Paint.Align.CENTER);
         c.drawText("W", 29f, 53f, wPaint);
@@ -871,7 +871,7 @@ public final class FileIconArt {
                 withAlpha(accent, 0x80), dark);
 
         Paint brace = fillPaint(Color.WHITE);
-        brace.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        brace.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
         brace.setTextSize(29f);
         brace.setTextAlign(Paint.Align.CENTER);
         c.drawText("{ }", 50f, 62f, brace);
@@ -982,7 +982,7 @@ public final class FileIconArt {
 
         c.drawRoundRect(new RectF(24f, 24f, 76f, 76f), 8f, 8f, strokePaint(0x5069F0AE, 1.8f));
         Paint label = fillPaint(0xFF69F0AE);
-        label.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        label.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
         label.setTextSize(20f);
         label.setTextAlign(Paint.Align.CENTER);
         c.drawText("ELF", 50f, 57f, label);
@@ -1024,7 +1024,7 @@ public final class FileIconArt {
                 0xFF9F2808, dark);
 
         Paint text = fillPaint(0x45501000);
-        text.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        text.setTypeface(Typeface.create(Typeface.SERIF, Typeface.NORMAL));
         text.setTextSize(37f);
         text.setTextAlign(Paint.Align.CENTER);
         c.drawText("Aa", 50f, 65.5f, text);

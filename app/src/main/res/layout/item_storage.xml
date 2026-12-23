@@ -28,8 +28,7 @@
             android:layout_height="wrap_content"
             android:text="@string/storage"
             android:textAppearance="@style/TextAppearance.MPManager.BodyLarge"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold" />
+            android:textColor="?attr/colorOnSurface" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -54,8 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/mp_space_sm"
                 android:textAppearance="@style/TextAppearance.MPManager.LabelMedium"
-                android:textColor="?attr/colorOnSurface"
-                android:textStyle="bold" />
+                android:textColor="?attr/colorOnSurface" />
         </LinearLayout>
 
         <TextView

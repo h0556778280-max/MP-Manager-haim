@@ -159,7 +159,7 @@ public class UpdateUtil {
                                     prefs.edit().putLong(PREF_DOWNLOAD_ID, downloadId).apply();
                                 }
                             })
-                            .setNegativeButton("Go to GitHub Release", (dialog, which) -> context
+                            .setNegativeButton("מעבר לגרסה ב-GitHub", (dialog, which) -> context
                                     .startActivity(new Intent(Intent.ACTION_VIEW).setData(Uri.parse(
                                             "https://github.com/AbdurazaaqMohammed/MP-Manager/releases/tag/" + release.version))))
                             .setNeutralButton(rss.getString(android.R.string.cancel), null).create();

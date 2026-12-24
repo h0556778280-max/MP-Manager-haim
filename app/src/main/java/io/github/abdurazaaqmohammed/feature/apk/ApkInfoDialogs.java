@@ -772,6 +772,8 @@ public class ApkInfoDialogs {
             SplitBundleTools.cloneAll(context, session);
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             SplitBundleTools.trustUserCertificatesAll(context, session);
+        } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
+            ApkTranslateDialog.show(context, session.current(session.baseIndex()), session);
         } else {
             showBundleApkChooser(session, actionId, pane1);
         }
@@ -1159,6 +1161,8 @@ public class ApkInfoDialogs {
             MultiActionDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             UserCertDialog.show(context, file);
+        } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
+            ApkTranslateDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {
             overlay.showAddToastDialog(file, filePath);
         } else if (ApkMoreMenuOrder.REMOVE_TOASTS.equals(actionId)) {

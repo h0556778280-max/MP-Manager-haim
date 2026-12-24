@@ -4445,4 +4445,12 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="multi_step_refactor">Repair resource names</string>
     <string name="multi_step_certs">User certificates: simple edit</string>
     <string name="multi_step_certs_deep">User certificates: deep edit</string>
+    <string name="apk_translate">Translate APK</string>
+    <string name="apk_translate_from">Translate from</string>
+    <string name="apk_translate_to">Translate to</string>
+    <string name="apk_translate_default_language">App default (usually English)</string>
+    <string name="apk_translate_missing_only">Translate only missing strings</string>
+    <string name="apk_translate_same_language">Select two different languages</string>
+    <string name="apk_translate_nothing">No string was translated</string>
+    <string name="apk_translate_done">Translated %1$d, kept %2$d in the source language. Saved %3$s</string>
 </resources>

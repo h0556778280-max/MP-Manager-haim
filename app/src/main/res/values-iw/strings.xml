@@ -5579,4 +5579,12 @@ abcdefghijklmnopqrstuvwxyz
     <string name="multi_step_refactor">תיקון שמות משאבים</string>
     <string name="multi_step_certs">תעודות משתמש: עריכה פשוטה</string>
     <string name="multi_step_certs_deep">תעודות משתמש: עריכה עמוקה</string>
+    <string name="apk_translate">תרגום APK</string>
+    <string name="apk_translate_from">תרגם משפה</string>
+    <string name="apk_translate_to">תרגם לשפה</string>
+    <string name="apk_translate_default_language">ברירת המחדל של האפליקציה (לרוב אנגלית)</string>
+    <string name="apk_translate_missing_only">תרגם רק מחרוזות חסרות</string>
+    <string name="apk_translate_same_language">בחר שתי שפות שונות</string>
+    <string name="apk_translate_nothing">לא תורגמה אף מחרוזת</string>
+    <string name="apk_translate_done">תורגמו %1$d, נשארו %2$d בשפת המקור. נשמר %3$s</string>
 </resources>

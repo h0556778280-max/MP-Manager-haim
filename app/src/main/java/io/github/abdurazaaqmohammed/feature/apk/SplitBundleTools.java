@@ -229,6 +229,24 @@ public final class SplitBundleTools {
         });
     }
 
+    /** Makes all APK files trust user certificates, then writes a new bundle. */
+    public static void trustUserCertificatesAll(MainActivity context, Session session) {
+        UserCertDialog.ask(context, (deep, debuggable) ->
+                SignWrapper.requireAuth(context, signer -> runAll(context, session, "_usercert", (s, pm) -> {
+                    for (int i = 0; i < s.entries.size(); i++) {
+                        pm.control().checkpoint();
+                        pm.setText(s.originals.get(i).getName());
+                        File source = s.current(i);
+                        File output = new File(source.getParentFile(), "usercert.apk");
+                        if (UserCertPatcher.patch(source, output, deep, debuggable, pm.getLogger())) {
+                            //noinspection ResultOfMethodCallIgnored
+                            output.setLastModified(Math.max(System.currentTimeMillis(),
+                                    source.lastModified() + 1000));
+                        }
+                    }
+                }, signer, null)));
+    }
+
     /** Signs all current APK files and writes a new bundle. */
     public static void repack(MainActivity context, Session session, Runnable afterSuccess) {
         SignWrapper.requireAuth(context, signer ->

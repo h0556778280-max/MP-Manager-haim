@@ -768,6 +768,8 @@ public class ApkInfoDialogs {
             SplitBundleTools.optimizeAll(context, session);
         } else if (ApkMoreMenuOrder.CLONE.equals(actionId)) {
             SplitBundleTools.cloneAll(context, session);
+        } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
+            SplitBundleTools.trustUserCertificatesAll(context, session);
         } else {
             showBundleApkChooser(session, actionId, pane1);
         }
@@ -1151,6 +1153,8 @@ public class ApkInfoDialogs {
             KeyboardUtil.resizeForIme(cloneDialog);
             cloneDialog.show();
             applyChrome(cloneDialog);
+        } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
+            UserCertDialog.show(context, file);
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {
             overlay.showAddToastDialog(file, filePath);
         } else if (ApkMoreMenuOrder.REMOVE_TOASTS.equals(actionId)) {

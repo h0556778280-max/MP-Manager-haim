@@ -4433,4 +4433,8 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="split_repack">Repack</string>
     <string name="split_another">Another APK</string>
     <string name="split_no_change">No APK file changed.</string>
+    <string name="user_certs_title">Trust user certificates</string>
+    <string name="user_certs_message">The app trusts the certificates that you installed on the device, for example the certificate of an internet filter.</string>
+    <string name="user_certs_deep">Deep edit: also disable certificate checks in the code. This is less secure.</string>
+    <string name="user_certs_debuggable">Make the app debuggable</string>
 </resources>

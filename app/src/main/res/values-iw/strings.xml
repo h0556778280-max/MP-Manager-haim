@@ -5567,4 +5567,8 @@ abcdefghijklmnopqrstuvwxyz
     <string name="wp_eruda_back_to_editor">חזור לעורך הקוד</string>
     <string name="wp_eruda_close">סגור את Eruda</string>
     <string name="wp_eruda_load_failed">לא ניתן להפעיל את כלי המפתחים Eruda בעמוד זה.</string>
+    <string name="user_certs_title">תמיכה בתעודות משתמש</string>
+    <string name="user_certs_message">האפליקציה תסמוך על התעודות שהתקנת במכשיר, למשל תעודה של סינון אינטרנט.</string>
+    <string name="user_certs_deep">עריכה עמוקה: ביטול בדיקות התעודות גם בקוד. פחות מאובטח.</string>
+    <string name="user_certs_debuggable">אפשרות ניפוי באגים (debuggable)</string>
 </resources>

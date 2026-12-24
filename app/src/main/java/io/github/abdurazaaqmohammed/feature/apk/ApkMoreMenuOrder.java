@@ -25,6 +25,7 @@ public final class ApkMoreMenuOrder {
     public static final String REFACTOR = "refactor";
     public static final String PROTECT = "protect";
     public static final String CLONE = "clone";
+    public static final String USER_CERTS = "user_certs";
     public static final String ADD_TOAST = "add_toast";
     public static final String REMOVE_TOASTS = "remove_toasts";
     public static final String LOG_INJECT = "log_inject";
@@ -48,6 +49,7 @@ public final class ApkMoreMenuOrder {
     // naming it are filtered out by load()'s valid-id check.
     public static final String[] DEFAULT_ORDER = {
             SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
+            USER_CERTS,
             ADD_TOAST, REMOVE_TOASTS, LOG_INJECT, SIG_HEALTH,
             QUICK_EDIT, MANIFEST_TOGGLES, HARDEN, PERMISSIONS, XPOSED_PATCH, MULTIPLEX,
             IL2CPP, PATCH_LIBS, FLUTTER, FRIDA, JIAGU, PRIVACY
@@ -138,6 +140,7 @@ public final class ApkMoreMenuOrder {
             case REFACTOR: return context.getString(R.string.refactor_obfuscated_resource_names);
             case PROTECT: return context.getString(R.string.protect_reandroid_apkeditor);
             case CLONE: return context.getString(R.string.clone_apk);
+            case USER_CERTS: return context.getString(R.string.user_certs_title);
             case ADD_TOAST: return context.getString(R.string.add_toast_dialog);
             case REMOVE_TOASTS: return context.getString(R.string.remove_all_toasts);
             case LOG_INJECT: return context.getString(R.string.log_inject_title);
@@ -181,6 +184,7 @@ public final class ApkMoreMenuOrder {
             case REFACTOR: return R.drawable.baseline_drive_file_rename_outline_24;
             case PROTECT: return R.drawable.lock_24px;
             case CLONE: return R.drawable.control_point_duplicate_24px;
+            case USER_CERTS: return R.drawable.ic_shield_24;
             case ADD_TOAST: return R.drawable.add_24px;
             case REMOVE_TOASTS: return R.drawable.baseline_remove_circle_24;
             case LOG_INJECT: return R.drawable.code_24px;

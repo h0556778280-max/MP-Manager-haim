@@ -80,6 +80,7 @@
         <application
             android:fullBackupContent="@xml/network_backup_rules"
             android:dataExtractionRules="@xml/network_data_extraction_rules"
+            android:networkSecurityConfig="@xml/network_security_config"
             android:usesCleartextTraffic="true"
             android:localeConfig="@xml/locales_config"
             android:requestLegacyExternalStorage="true"

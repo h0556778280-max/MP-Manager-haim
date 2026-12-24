@@ -5571,4 +5571,12 @@ abcdefghijklmnopqrstuvwxyz
     <string name="user_certs_message">האפליקציה תסמוך על התעודות שהתקנת במכשיר, למשל תעודה של סינון אינטרנט.</string>
     <string name="user_certs_deep">עריכה עמוקה: ביטול בדיקות התעודות גם בקוד. פחות מאובטח.</string>
     <string name="user_certs_debuggable">אפשרות ניפוי באגים (debuggable)</string>
+    <string name="multi_actions">כמה פעולות ביחד</string>
+    <string name="multi_order_title">סדר הפעולות (החתימה בסוף)</string>
+    <string name="multi_run">ביצוע</string>
+    <string name="multi_move_up">העברה למעלה</string>
+    <string name="multi_move_down">העברה למטה</string>
+    <string name="multi_step_refactor">תיקון שמות משאבים</string>
+    <string name="multi_step_certs">תעודות משתמש: עריכה פשוטה</string>
+    <string name="multi_step_certs_deep">תעודות משתמש: עריכה עמוקה</string>
 </resources>

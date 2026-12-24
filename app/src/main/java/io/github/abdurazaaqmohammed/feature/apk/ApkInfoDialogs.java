@@ -761,7 +761,9 @@ public class ApkInfoDialogs {
     }
 
     private void dispatchBundleAction(SplitBundleTools.Session session, String actionId, boolean pane1) {
-        if (ApkMoreMenuOrder.SIGN.equals(actionId)) {
+        if (ApkMoreMenuOrder.MULTI.equals(actionId)) {
+            MultiActionDialog.show(context, session.current(session.baseIndex()), session);
+        } else if (ApkMoreMenuOrder.SIGN.equals(actionId)) {
             com.reandroid.apkeditor.Util.deleteDir(session.workDir);
             SignatureKeyDialog.show(context, session.bundle, true);
         } else if (ApkMoreMenuOrder.OPT.equals(actionId)) {
@@ -1153,6 +1155,8 @@ public class ApkInfoDialogs {
             KeyboardUtil.resizeForIme(cloneDialog);
             cloneDialog.show();
             applyChrome(cloneDialog);
+        } else if (ApkMoreMenuOrder.MULTI.equals(actionId)) {
+            MultiActionDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             UserCertDialog.show(context, file);
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {

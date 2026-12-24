@@ -26,6 +26,7 @@ public final class ApkMoreMenuOrder {
     public static final String PROTECT = "protect";
     public static final String CLONE = "clone";
     public static final String USER_CERTS = "user_certs";
+    public static final String MULTI = "multi_actions";
     public static final String ADD_TOAST = "add_toast";
     public static final String REMOVE_TOASTS = "remove_toasts";
     public static final String LOG_INJECT = "log_inject";
@@ -48,7 +49,7 @@ public final class ApkMoreMenuOrder {
     // signature strip entry was removed altogether; stored user orders
     // naming it are filtered out by load()'s valid-id check.
     public static final String[] DEFAULT_ORDER = {
-            SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
+            MULTI, SIGN, OPT, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
             USER_CERTS,
             ADD_TOAST, REMOVE_TOASTS, LOG_INJECT, SIG_HEALTH,
             QUICK_EDIT, MANIFEST_TOGGLES, HARDEN, PERMISSIONS, XPOSED_PATCH, MULTIPLEX,
@@ -132,6 +133,7 @@ public final class ApkMoreMenuOrder {
     public static String labelFor(Context context, String id) {
         if (id == null) return "";
         switch (id) {
+            case MULTI: return context.getString(R.string.multi_actions);
             case SIGN: return context.getString(R.string.sign_apk);
             case OPT: return context.getString(R.string.optimize_apk);
             case AAPT2_OPT: return context.getString(R.string.aapt2_optimize);
@@ -176,6 +178,7 @@ public final class ApkMoreMenuOrder {
     public static int iconFor(String id) {
         if (id == null) return R.drawable.baseline_info_24;
         switch (id) {
+            case MULTI: return R.drawable.stacks_24px;
             case SIGN: return R.drawable.baseline_check_circle_24;
             case OPT: return R.drawable.gavel_24px;
             case AAPT2_OPT: return R.drawable.gavel_24px;

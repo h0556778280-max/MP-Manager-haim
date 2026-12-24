@@ -1,0 +1,351 @@
+package io.github.abdurazaaqmohammed.feature.apk;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.preference.PreferenceManager;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
+import com.reandroid.apk.APKLogger;
+import com.reandroid.apk.ApkModule;
+import com.reandroid.apkeditor.refactor.RefactorOptions;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Future;
+
+import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
+import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
+import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
+import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
+import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
+import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.ui.main.MainActivity;
+import io.github.abdurazaaqmohammed.util.io.FileUtils;
+import io.github.abdurazaaqmohammed.util.io.ProgressManager;
+import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
+import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
+import io.github.abdurazaaqmohammed.util.misc.ToastInjectorUtil;
+import mt.modder.hub.apkCloner.util.ApkCloner;
+
+/**
+ * Runs several APK actions in a selected order and writes one signed result.
+ * Each step reads the output of the step before it.
+ */
+final class MultiActionDialog {
+
+    private enum Step {
+        OPTIMIZE(R.string.optimize_apk, "opt"),
+        REFACTOR(R.string.multi_step_refactor, "refactor"),
+        REMOVE_TOASTS(R.string.remove_all_toasts, "notoast"),
+        CERTS(R.string.multi_step_certs, "usercert"),
+        CERTS_DEEP(R.string.multi_step_certs_deep, "usercert"),
+        CLONE(R.string.clone_apk, "clone");
+
+        final int label;
+        final String suffix;
+
+        Step(int label, String suffix) {
+            this.label = label;
+            this.suffix = suffix;
+        }
+    }
+
+    private MultiActionDialog() {
+    }
+
+    /** Selects the actions. The session is null for a single APK. */
+    static void show(MainActivity context, File apk, SplitBundleTools.Session session) {
+        List<Step> available = new ArrayList<>();
+        for (Step step : Step.values()) {
+            // A resource rename in one part of a split set breaks the other parts.
+            if (session == null || step != Step.REFACTOR) available.add(step);
+        }
+        CharSequence[] names = new CharSequence[available.size()];
+        boolean[] checked = new boolean[available.size()];
+        for (int i = 0; i < names.length; i++) names[i] = context.getString(available.get(i).label);
+        AlertDialog dialog = DialogUtil.showHorizontal(BaseDialog.builder(context)
+                .setTitle(R.string.multi_actions)
+                .setMultiChoiceItems(names, checked, (d, which, value) -> checked[which] = value)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, null));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            List<Step> selected = new ArrayList<>();
+            for (int i = 0; i < checked.length; i++) {
+                if (checked[i]) selected.add(available.get(i));
+            }
+            if (selected.isEmpty()) return;
+            // The deep edit includes the simple edit.
+            if (selected.contains(Step.CERTS_DEEP)) selected.remove(Step.CERTS);
+            dialog.dismiss();
+            showOrder(context, apk, session, selected);
+        });
+    }
+
+    /** Shows the order of the actions and lets the user change it. */
+    private static void showOrder(MainActivity context, File apk, SplitBundleTools.Session session,
+                                  List<Step> steps) {
+        String oldPackage;
+        try (ApkModule module = ApkModule.loadApkFile(apk)) {
+            oldPackage = module.getAndroidManifest().getPackageName();
+        } catch (Exception e) {
+            new ErrorUtil(context).showError(e);
+            return;
+        }
+        MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
+        Context dialogContext = builder.getContext();
+        float density = dialogContext.getResources().getDisplayMetrics().density;
+        int pad = Math.round(12 * density);
+        LinearLayout column = new LinearLayout(dialogContext);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setPadding(pad, 0, pad, 0);
+        LinearLayout list = new LinearLayout(dialogContext);
+        list.setOrientation(LinearLayout.VERTICAL);
+        column.addView(list);
+        fillList(dialogContext, list, steps);
+
+        EditText input = null;
+        TextInputLayout field = null;
+        if (steps.contains(Step.CLONE)) {
+            field = MpFields.outlinedText(dialogContext,
+                    context.getString(R.string.clone_apk), null, false);
+            input = field.getEditText();
+            input.setText(ApkCloner.changeEndCharacter(oldPackage));
+            column.addView(field);
+        }
+        TextInputLayout packageField = field;
+        EditText packageInput = input;
+
+        AlertDialog dialog = DialogUtil.showHorizontal(builder
+                .setTitle(R.string.multi_order_title)
+                .setView(KeyboardUtil.boundedScroll(dialogContext, column))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.multi_run, null));
+        KeyboardUtil.resizeForIme(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String newPackage = null;
+            if (packageInput != null) {
+                newPackage = packageInput.getText().toString().trim();
+                if (!ApkCoexistenceCloner.isValidPackageName(newPackage)
+                        || newPackage.equals(oldPackage)) {
+                    packageField.setError(context.getString(R.string.invalid_pkg_name));
+                    return;
+                }
+            }
+            dialog.dismiss();
+            String target = newPackage;
+            SignWrapper.requireAuth(context, signer -> {
+                if (session == null) {
+                    runSingle(context, apk, steps, target, signer);
+                } else {
+                    runBundle(context, session, steps, target, signer);
+                }
+            });
+        });
+    }
+
+    private static void fillList(Context context, LinearLayout list, List<Step> steps) {
+        list.removeAllViews();
+        int min = Math.round(48 * context.getResources().getDisplayMetrics().density);
+        for (int i = 0; i < steps.size(); i++) {
+            int index = i;
+            LinearLayout row = new LinearLayout(context);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView name = new TextView(context);
+            name.setText((i + 1) + ". " + context.getString(steps.get(i).label));
+            AppFont.applyTo(name);
+            row.addView(name, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            row.addView(arrow(context, "\u2191", R.string.multi_move_up, i > 0, () -> {
+                Collections.swap(steps, index, index - 1);
+                fillList(context, list, steps);
+            }), new LinearLayout.LayoutParams(min, min));
+            row.addView(arrow(context, "\u2193", R.string.multi_move_down, i < steps.size() - 1, () -> {
+                Collections.swap(steps, index, index + 1);
+                fillList(context, list, steps);
+            }), new LinearLayout.LayoutParams(min, min));
+            list.addView(row);
+        }
+    }
+
+    private static MaterialButton arrow(Context context, String symbol, int description,
+                                        boolean enabled, Runnable action) {
+        MaterialButton button = new MaterialButton(context, null,
+                com.google.android.material.R.attr.borderlessButtonStyle);
+        button.setText(symbol);
+        button.setContentDescription(context.getString(description));
+        button.setPadding(0, 0, 0, 0);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setEnabled(enabled);
+        button.setOnClickListener(v -> action.run());
+        return button;
+    }
+
+    private static boolean hasDex(File apk) throws IOException {
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(apk)) {
+            return zip.getEntry("classes.dex") != null;
+        }
+    }
+
+    /** Runs one step. Returns the input if the step has nothing to change. */
+    private static File apply(MainActivity context, Step step, File input, String newPackage,
+                              ProgressManager pm) throws Exception {
+        APKLogger logger = pm.getLogger();
+        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
+        File folder = input.getParentFile();
+        switch (step) {
+            case OPTIMIZE:
+                return ApkOptimizer.optimize(context, input,
+                        settings.getBoolean("delFiles", true), settings, logger);
+            case REMOVE_TOASTS:
+                if (!hasDex(input)) return input;
+                try {
+                    return ToastInjectorUtil.removeAllToasts(context, input, logger);
+                } catch (IOException e) {
+                    if ("No Toast calls found".equals(e.getMessage())) return input;
+                    throw e;
+                }
+            case CERTS:
+            case CERTS_DEEP: {
+                File output = FileUtils.getUnusedFile(new File(folder, "usercert.apk"));
+                boolean changed = UserCertPatcher.patch(input, output,
+                        step == Step.CERTS_DEEP, false, logger);
+                return changed ? output : input;
+            }
+            case REFACTOR: {
+                RefactorOptions options = new RefactorOptions();
+                options.inputFile = input;
+                options.outputFile = FileUtils.getUnusedFile(new File(folder, "refactor.apk"));
+                options.cleanMeta = settings.getBoolean("cleanMeta", true);
+                options.fixTypeNames = settings.getBoolean("fixTypes", true);
+                options.force = true;
+                options.newCommandExecutor(logger).runCommand();
+                return options.outputFile;
+            }
+            case CLONE: {
+                String oldPackage;
+                try (ApkModule module = ApkModule.loadApkFile(input)) {
+                    oldPackage = module.getAndroidManifest().getPackageName();
+                }
+                ApkCloner cloner = new ApkCloner(context, new ApkCloner.ApkClonerCallBack() {
+                    @Override public void onMessage(String message) {
+                        logger.logMessage(message);
+                    }
+                    @Override public void onProgress(int done, int total) {
+                        pm.control().checkpoint();
+                    }
+                });
+                cloner.setPath(input.getPath(), oldPackage, newPackage);
+                cloner.processApk();
+                return new File(cloner.getOutApk());
+            }
+            default:
+                return input;
+        }
+    }
+
+    private static File chain(MainActivity context, List<Step> steps, File input, String newPackage,
+                              ProgressManager pm) throws Exception {
+        File current = input;
+        for (int i = 0; i < steps.size(); i++) {
+            pm.control().checkpoint();
+            String label = context.getString(steps.get(i).label);
+            pm.getLogger().logMessage((i + 1) + "/" + steps.size() + " " + label);
+            pm.setText(label);
+            current = apply(context, steps.get(i), current, newPackage, pm);
+        }
+        return current;
+    }
+
+    private static String suffix(List<Step> steps) {
+        StringBuilder result = new StringBuilder();
+        for (Step step : steps) result.append('_').append(step.suffix);
+        return result.toString();
+    }
+
+    private static void runBundle(MainActivity context, SplitBundleTools.Session session,
+                                  List<Step> steps, String newPackage, SignWrapper signer) {
+        String[] rename = null;
+        if (newPackage != null) {
+            try (ApkModule module = ApkModule.loadApkFile(session.current(session.baseIndex()))) {
+                rename = new String[]{module.getAndroidManifest().getPackageName(), newPackage};
+            } catch (Exception e) {
+                new ErrorUtil(context).showError(e);
+                return;
+            }
+        }
+        SplitBundleTools.runAll(context, session, suffix(steps), (s, pm) -> {
+            for (int i = 0; i < s.entries.size(); i++) {
+                File source = s.current(i);
+                File result = chain(context, steps, source, newPackage, pm);
+                if (!result.equals(source)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    result.setLastModified(Math.max(System.currentTimeMillis(),
+                            source.lastModified() + 1000));
+                }
+            }
+        }, signer, rename);
+    }
+
+    private static void runSingle(MainActivity context, File apk, List<Step> steps,
+                                  String newPackage, SignWrapper signer) {
+        ProgressManager pm = new ProgressManager(context, false)
+                .setOperation(R.string.multi_actions)
+                .setFile(apk.getName())
+                .setProgress(0, 100)
+                .setCancellable(true)
+                .setHideable(true)
+                .show();
+        Future<?> future = AppExecutors.io().submit(() -> {
+            // The steps work in a private folder. Only the last result goes to the user.
+            File work = new File(context.getCacheDir(), "multi_" + System.currentTimeMillis());
+            File output = null;
+            try {
+                if (!work.mkdirs()) throw new IOException(work.getPath());
+                File start = new File(work, "input.apk");
+                FileUtils.copyFile(apk, start);
+                File result = chain(context, steps, start, newPackage, pm);
+                pm.control().checkpoint();
+                String stem = apk.getName().replaceFirst("(?i)\\.apk$", "");
+                output = FileUtils.getUnusedFile(
+                        new File(apk.getParentFile(), stem + suffix(steps) + ".apk"));
+                signer.setControl(pm.control());
+                signer.signApk(result, output, pm, 80, 100);
+                File saved = output;
+                AppExecutors.runOnUiIfAlive(context, () -> {
+                    MpFeedback.show(context, context.getString(R.string.saved) + " " + saved.getName(),
+                            context.findViewById(R.id.bottomBar));
+                    context.refreshAllPanes();
+                });
+            } catch (OutOfMemoryError oom) {
+                if (output != null) //noinspection ResultOfMethodCallIgnored
+                    output.delete();
+                AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(
+                        new OutOfMemoryError(context.getString(R.string.out_of_memory_operation))));
+            } catch (Exception e) {
+                if (output != null) //noinspection ResultOfMethodCallIgnored
+                    output.delete();
+                if (!pm.isCancelling()) {
+                    AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+                }
+            } finally {
+                com.reandroid.apkeditor.Util.deleteDir(work);
+                pm.onFinished();
+                pm.dismiss();
+            }
+        });
+        pm.bindFuture(future);
+    }
+}

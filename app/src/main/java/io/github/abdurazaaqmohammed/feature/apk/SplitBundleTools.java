@@ -108,7 +108,7 @@ public final class SplitBundleTools {
         void accept(Session session, File base);
     }
 
-    private interface BundleWork {
+    interface BundleWork {
         void run(Session session, ProgressManager pm) throws Exception;
     }
 
@@ -253,8 +253,8 @@ public final class SplitBundleTools {
                 runAll(context, session, "_modified", (s, pm) -> syncVersion(s), signer, null, afterSuccess));
     }
 
-    private static void runAll(MainActivity context, Session session, String suffix,
-                               BundleWork work, SignWrapper signer, String[] rename) {
+    static void runAll(MainActivity context, Session session, String suffix,
+                       BundleWork work, SignWrapper signer, String[] rename) {
         runAll(context, session, suffix, work, signer, rename, null);
     }
 

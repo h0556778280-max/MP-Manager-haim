@@ -4437,4 +4437,12 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="user_certs_message">The app trusts the certificates that you installed on the device, for example the certificate of an internet filter.</string>
     <string name="user_certs_deep">Deep edit: also disable certificate checks in the code. This is less secure.</string>
     <string name="user_certs_debuggable">Make the app debuggable</string>
+    <string name="multi_actions">Several actions together</string>
+    <string name="multi_order_title">Action order (signing is last)</string>
+    <string name="multi_run">Run</string>
+    <string name="multi_move_up">Move up</string>
+    <string name="multi_move_down">Move down</string>
+    <string name="multi_step_refactor">Repair resource names</string>
+    <string name="multi_step_certs">User certificates: simple edit</string>
+    <string name="multi_step_certs_deep">User certificates: deep edit</string>
 </resources>

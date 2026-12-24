@@ -794,7 +794,7 @@ public class ApkInfoDialogs {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         chooser.show();
-        applyDialogChrome(chooser);
+        applyChrome(chooser);
     }
 
     private void showBundlePanel(SplitBundleTools.Session session, String actionId, boolean pane1) {
@@ -816,7 +816,7 @@ public class ApkInfoDialogs {
             panel.dismiss();
             showBundleApkChooser(session, actionId, pane1);
         });
-        applyDialogChrome(panel);
+        applyChrome(panel);
     }
 
     private void showApkMoreDialog(File file, String fileName, String filePath, boolean pane1) {

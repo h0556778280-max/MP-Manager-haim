@@ -1477,7 +1477,7 @@ public class ApkOverlayTools {
             case "monospace" -> "Font: Mono";
             case "sans-serif" -> "Font: Sans";
             case "sans-serif-light" -> "Font: Light";
-            case "sans-serif" -> "Font: Medium";
+            case "sans-serif-medium" -> "Font: Medium";
             case "sans-serif-black" -> "Font: Black";
             case "sans-serif-condensed" -> "Font: Condensed";
             default -> "Font: Default";
@@ -1486,7 +1486,7 @@ public class ApkOverlayTools {
 
     private static final String[] FONT_LABELS = {"Default", "Sans", "Serif", "Mono", "Light", "Medium", "Black", "Condensed"};
     private static final String[] FONT_VALUES = {"", "sans-serif", "serif", "monospace", "sans-serif-light",
-            "sans-serif", "sans-serif-black", "sans-serif-condensed"};
+            "sans-serif-medium", "sans-serif-black", "sans-serif-condensed"};
 
     private interface FontPicked {
         void onFont(String path);

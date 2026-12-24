@@ -163,7 +163,7 @@
         <item name="android:windowMinWidthMajor">96%</item>
         <item name="android:windowMinWidthMinor">96%</item>
         <item name="dialogPreferredPadding">12dp</item>
-        <item name="materialAlertDialogStyle">@style/Widget.MPManager.WideDialog</item>
+        <item name="alertDialogStyle">@style/Widget.MPManager.WideDialog</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.MPManager.Dialog.PositiveButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MPManager.Dialog.SecondaryButton</item>

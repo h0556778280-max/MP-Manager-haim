@@ -4,6 +4,9 @@ name: Build MP-Manager APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - claude/hebrew-small-screen
 
 permissions:
   contents: write

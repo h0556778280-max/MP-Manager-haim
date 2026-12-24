@@ -164,6 +164,14 @@ jobs:
           path: app/build/outputs/named-apk/*.apk
           if-no-files-found: error
 
+      - name: Save a private draft of the test build
+        if: env.SIGNING_MODE != 'release'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-apk/*.apk \
+            --draft --title "Test build" --notes "Draft test build. Delete it after download."
+
       - name: Publish Release
         if: env.SIGNING_MODE == 'release'
         env:

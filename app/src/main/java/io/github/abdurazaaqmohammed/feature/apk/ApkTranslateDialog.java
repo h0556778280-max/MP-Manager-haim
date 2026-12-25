@@ -266,7 +266,6 @@ final class ApkTranslateDialog {
                 return;
             }
             int p = request.provider;
-            int p = request.provider;
             SharedPreferences.Editor editor = prefs.edit()
                     .putString("apk_translate_target", request.target)
                     .putInt("apk_translate_engine", p)

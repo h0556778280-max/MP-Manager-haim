@@ -4461,4 +4461,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apk_translate_build">Build APK</string>
     <string name="apk_translate_cancelled">Translation cancelled</string>
     <string name="apk_translate_bad_tokens">The placeholders or tags do not match the source</string>
+    <string name="apk_translate_device">On the phone (add-on, ML Kit by Google)</string>
+    <string name="apk_translate_addon_missing">Install the add-on MP-Translate-Addon first</string>
+    <string name="apk_translate_device_wait">Translating on the phone. The first use downloads a language model.</string>
 </resources>

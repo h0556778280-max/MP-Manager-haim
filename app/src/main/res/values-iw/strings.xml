@@ -5595,4 +5595,7 @@ abcdefghijklmnopqrstuvwxyz
     <string name="apk_translate_build">בנה APK</string>
     <string name="apk_translate_cancelled">התרגום בוטל</string>
     <string name="apk_translate_bad_tokens">המשתנים או התגיות לא תואמים למקור</string>
+    <string name="apk_translate_device">מודל מקומי בטלפון (תוסף, ML Kit של Google)</string>
+    <string name="apk_translate_addon_missing">צריך להתקין קודם את התוסף MP-Translate-Addon</string>
+    <string name="apk_translate_device_wait">מתרגם בטלפון. בפעם הראשונה יורד מודל שפה.</string>
 </resources>

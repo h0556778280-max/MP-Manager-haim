@@ -49,6 +49,8 @@
 
     <!-- External plugin discovery (out-of-process plugins expose these actions). -->
     <queries>
+        <!-- Optional on-device translation add-on -->
+        <package android:name="io.github.abdurazaaqmohammed.MPManager.mlkit" />
         <intent>
             <action android:name="io.github.abdurazaaqmohammed.MPManager.action.SIDEBAR_OPEN" />
         </intent>

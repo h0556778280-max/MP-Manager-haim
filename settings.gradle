@@ -30,6 +30,7 @@ def explicitModules = [
         ':samples:plugin-sample',
         ':samples:theme-sample',
         ':apkkit',
+        ':mlkit-addon',
         ':zero-symbol-input-view-v2',
 ]
 for (path in explicitModules) {

@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Optional add-on: on-device translation with Google ML Kit. It is a separate APK,
+// so the size of the main app does not change.
+android {
+    namespace 'io.github.abdurazaaqmohammed.MPManager.mlkit'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'io.github.abdurazaaqmohammed.MPManager.mlkit'
+        minSdk 23
+        targetSdk 37
+        versionCode 1
+        versionName '1.0'
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv("RELEASE_STORE_FILE")
+            if (keystorePath && file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds = false
+    }
+}
+
+dependencies {
+    implementation 'com.google.mlkit:translate:17.0.3'
+}

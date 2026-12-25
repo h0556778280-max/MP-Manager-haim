@@ -2,6 +2,8 @@ package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -67,7 +69,10 @@ final class ApkTranslateDialog {
     private static final String PREFS = "translation_prefs";
     private static final int GEMINI = -1;
     private static final int LOCAL = -2;
+    private static final int DEVICE = -3;
+    private static final String ADDON = "io.github.abdurazaaqmohammed.MPManager.mlkit";
     private static final int[] ENGINES = {
+            DEVICE,
             GEMINI,
             LOCAL,
             AutoTranslateClient.PROVIDER_GOOGLE_WEB,
@@ -88,6 +93,8 @@ final class ApkTranslateDialog {
 
     static final class Request {
         String sourceQualifiers;
+        String sourceLanguage;
+        Context context;
         String target;
         int provider;
         String endpoint;
@@ -166,9 +173,10 @@ final class ApkTranslateDialog {
         for (int i = 0; i < TARGETS.length; i++) targetNames[i] = displayName(TARGETS[i]);
         String[] engineNames = new String[ENGINES.length];
         int engine = 0;
-        int saved = prefs.getInt("apk_translate_engine", GEMINI);
+        int saved = prefs.getInt("apk_translate_engine", addonInstalled(context) ? DEVICE : GEMINI);
         for (int i = 0; i < ENGINES.length; i++) {
-            engineNames[i] = ENGINES[i] == GEMINI ? "Gemini"
+            engineNames[i] = ENGINES[i] == DEVICE ? context.getString(R.string.apk_translate_device)
+                    : ENGINES[i] == GEMINI ? "Gemini"
                     : ENGINES[i] == LOCAL ? "LM Studio / OpenAI"
                     : AutoTranslateClient.PROVIDER_NAMES[ENGINES[i]];
             if (ENGINES[i] == saved) engine = i;
@@ -197,7 +205,7 @@ final class ApkTranslateDialog {
         keep.getEditText().setText(prefs.getString("apk_translate_keep", ""));
         Runnable sync = () -> {
             int p = ENGINES[selected[2]];
-            boolean web = p == AutoTranslateClient.PROVIDER_GOOGLE_WEB;
+            boolean web = p == AutoTranslateClient.PROVIDER_GOOGLE_WEB || p == DEVICE;
             boolean ai = p == GEMINI || p == LOCAL;
             key.setVisibility(web ? View.GONE : View.VISIBLE);
             endpoint.setVisibility(web || p == GEMINI ? View.GONE : View.VISIBLE);
@@ -210,7 +218,7 @@ final class ApkTranslateDialog {
             key.getEditText().setText(prefs.getString("tr_key_" + p,
                     shared ? prefs.getString("at_key", "") : ""));
             endpoint.getEditText().setText(prefs.getString("tr_endpoint_" + p,
-                    defaultEndpoint(p)));
+                    p == DEVICE ? "" : defaultEndpoint(p)));
             model.getEditText().setText(prefs.getString("tr_model_" + p,
                     p == GEMINI ? AiTranslator.GEMINI_MODEL : ""));
         };
@@ -248,11 +256,19 @@ final class ApkTranslateDialog {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             Request request = new Request();
             request.sourceQualifiers = sources.get(selected[0]);
+            String language = request.sourceQualifiers.isEmpty() ? "en"
+                    : ArscTranslationEngine.toTranslationLanguageCode(request.sourceQualifiers);
+            request.sourceLanguage = language.equals("iw") ? "he" : language;
+            request.context = context.getApplicationContext();
             request.target = TARGETS[selected[1]];
             request.provider = ENGINES[selected[2]];
             request.key = text(key.getEditText());
             request.endpoint = text(endpoint.getEditText());
-            if (request.endpoint.isEmpty()) {
+            if (request.provider == DEVICE && !addonInstalled(context)) {
+                MpFeedback.show(context, context.getString(R.string.apk_translate_addon_missing), column);
+                return;
+            }
+            if (request.endpoint.isEmpty() && request.provider != DEVICE) {
                 request.endpoint = defaultEndpoint(request.provider);
             }
             request.model = text(model.getEditText());
@@ -285,6 +301,25 @@ final class ApkTranslateDialog {
             dialog.dismiss();
             ready.accept(request);
         });
+    }
+
+    /** The add-on must have the same signature as this app. */
+    private static boolean addonInstalled(Context context) {
+        return context.getPackageManager().checkSignatures(context.getPackageName(), ADDON)
+                == android.content.pm.PackageManager.SIGNATURE_MATCH;
+    }
+
+    private static List<String> sendToAddon(List<String> chunk, Request request) throws Exception {
+        Bundle extras = new Bundle();
+        extras.putString("source", request.sourceLanguage);
+        extras.putString("target", request.target);
+        extras.putStringArray("texts", chunk.toArray(new String[0]));
+        Bundle result = request.context.getContentResolver().call(
+                Uri.parse("content://" + ADDON), "translate", null, extras);
+        if (result == null || result.getString("error") != null) {
+            throw new java.io.IOException(result == null ? ADDON : result.getString("error"));
+        }
+        return Arrays.asList(result.getStringArray("texts"));
     }
 
     private static String defaultEndpoint(int provider) {
@@ -410,6 +445,9 @@ final class ApkTranslateDialog {
                                             ProgressManager pm) throws Exception {
         List<String> texts = new ArrayList<>();
         for (ResourceStrings.Unit unit : units) texts.add(unit.source);
+        if (request.provider == DEVICE) {
+            pm.setText(request.context.getString(R.string.apk_translate_device_wait));
+        }
         Map<String, String> results = request(texts, request, pm);
         for (ResourceStrings.Unit unit : units) {
             unit.result = check(unit.source, results.get(unit.source));
@@ -498,7 +536,7 @@ final class ApkTranslateDialog {
         for (String text : texts) {
             if (!CACHE.containsKey(prefix + text) && !missing.contains(text)) missing.add(text);
         }
-        int size = AutoTranslateClient.batchSize(request.provider);
+        int size = request.provider == DEVICE ? 25 : AutoTranslateClient.batchSize(request.provider);
         // The web engine sends one text in each request, so it uses more connections.
         int threads = request.provider == AutoTranslateClient.PROVIDER_GOOGLE_WEB ? 4 : 1;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
@@ -536,6 +574,7 @@ final class ApkTranslateDialog {
 
     private static List<String> sendWithRetry(List<String> chunk, Request request, ProgressManager pm)
             throws Exception {
+        if (request.provider == DEVICE) return sendToAddon(chunk, request);
         String target = request.target;
         // The Google services use the old code for Hebrew.
         if (target.equals("he") && (request.provider == AutoTranslateClient.PROVIDER_GOOGLE_WEB

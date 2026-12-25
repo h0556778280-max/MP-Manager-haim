@@ -1,0 +1,14 @@
+name: Publish Release
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh run download 51783734058 -n MP-Manager-APK -D apk
+      - run: gh release create v1.0-hebrew $(find apk -name '*.apk') --target claude/hebrew-small-screen --title "MP-Manager v1.0 Hebrew" --notes "Build from run 51783734058"

@@ -19,19 +19,26 @@ import com.reandroid.arsc.chunk.TableBlock;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.feature.apk.translate.AiTranslator;
+import io.github.abdurazaaqmohammed.feature.apk.translate.ContextIndex;
+import io.github.abdurazaaqmohammed.feature.apk.translate.ResourceStrings;
+import io.github.abdurazaaqmohammed.feature.apk.translate.TokenProtector;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
 import io.github.abdurazaaqmohammed.re.translation.ArscTranslationEngine;
 import io.github.abdurazaaqmohammed.re.translation.TranslationPlaceholderChecker;
@@ -50,16 +57,20 @@ import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
 import modder.hub.dexeditor.utils.AutoTranslateClient;
 
 /**
- * Translates the string resources of an APK or a split bundle.
- * The translation engines are those of the translation mode ({@link AutoTranslateClient}).
- * Only {@code string} resources are translated. Plurals and arrays do not change.
+ * Translates the strings, string arrays, and plurals of an APK or a split bundle.
+ * The language model pipeline (protected tokens, context, app profile, glossary, repair,
+ * review) follows the method of APK-Translator-AI by A.M.D. (menachem-dadon). The other
+ * engines are those of the translation mode ({@link AutoTranslateClient}).
  */
 final class ApkTranslateDialog {
 
     private static final String PREFS = "translation_prefs";
+    private static final int GEMINI = -1;
+    private static final int LOCAL = -2;
     private static final int[] ENGINES = {
+            GEMINI,
+            LOCAL,
             AutoTranslateClient.PROVIDER_GOOGLE_WEB,
-            AutoTranslateClient.PROVIDER_OPENAI,
             AutoTranslateClient.PROVIDER_GOOGLE,
             AutoTranslateClient.PROVIDER_DEEPL_FREE,
             AutoTranslateClient.PROVIDER_DEEPL_PRO,
@@ -75,7 +86,7 @@ final class ApkTranslateDialog {
     /** Keeps results while the app runs, so a second try does not send the same text again. */
     private static final Map<String, String> CACHE = new ConcurrentHashMap<>();
 
-    private static final class Request {
+    static final class Request {
         String sourceQualifiers;
         String target;
         int provider;
@@ -83,9 +94,16 @@ final class ApkTranslateDialog {
         String key;
         String model;
         boolean missingOnly;
+        boolean review;
+        String glossary = "";
+        String keep = "";
+
+        boolean ai() {
+            return provider == GEMINI || provider == LOCAL;
+        }
     }
 
-    private static final class Stats {
+    static final class Stats {
         int applied;
         int kept;
     }
@@ -93,8 +111,13 @@ final class ApkTranslateDialog {
     private ApkTranslateDialog() {
     }
 
-    /** Reads the languages of the APK, then shows the options. */
+    /** Reads the languages of the APK, shows the options, then translates. */
     static void show(MainActivity context, File file, SplitBundleTools.Session session) {
+        askOptions(context, file, request -> start(context, file, session, request));
+    }
+
+    /** Reads the languages of the APK and asks for the options. */
+    static void askOptions(MainActivity context, File file, Consumer<Request> ready) {
         AppExecutors.io().execute(() -> {
             try (ApkModule module = load(file)) {
                 TableBlock table = module.getTableBlock();
@@ -110,7 +133,7 @@ final class ApkTranslateDialog {
                 if (sources.isEmpty()) {
                     throw new IllegalStateException(context.getString(R.string.arsc_translation_no_strings));
                 }
-                AppExecutors.runOnUiIfAlive(context, () -> options(context, file, session, sources));
+                AppExecutors.runOnUiIfAlive(context, () -> options(context, sources, ready));
             } catch (Exception e) {
                 AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
             }
@@ -123,8 +146,8 @@ final class ApkTranslateDialog {
         return module;
     }
 
-    private static void options(MainActivity context, File file, SplitBundleTools.Session session,
-                                List<String> sources) {
+    private static void options(MainActivity context, List<String> sources,
+                                Consumer<Request> ready) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, 0);
         MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
         Context dialogContext = builder.getContext();
@@ -143,9 +166,11 @@ final class ApkTranslateDialog {
         for (int i = 0; i < TARGETS.length; i++) targetNames[i] = displayName(TARGETS[i]);
         String[] engineNames = new String[ENGINES.length];
         int engine = 0;
-        int saved = prefs.getInt("at_provider", AutoTranslateClient.DEFAULT_PROVIDER);
+        int saved = prefs.getInt("apk_translate_engine", GEMINI);
         for (int i = 0; i < ENGINES.length; i++) {
-            engineNames[i] = AutoTranslateClient.PROVIDER_NAMES[ENGINES[i]];
+            engineNames[i] = ENGINES[i] == GEMINI ? "Gemini"
+                    : ENGINES[i] == LOCAL ? "LM Studio / OpenAI"
+                    : AutoTranslateClient.PROVIDER_NAMES[ENGINES[i]];
             if (ENGINES[i] == saved) engine = i;
         }
         int target = Math.max(0, java.util.Arrays.asList(TARGETS)
@@ -162,21 +187,32 @@ final class ApkTranslateDialog {
                 | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         TextInputLayout endpoint = field(dialogContext, context.getString(R.string.translation_endpoint));
         TextInputLayout model = field(dialogContext, context.getString(R.string.translation_model));
+        TextInputLayout glossary = field(dialogContext,
+                context.getString(R.string.apk_translate_glossary));
+        glossary.getEditText().setSingleLine(false);
+        glossary.getEditText().setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        glossary.getEditText().setText(prefs.getString("apk_translate_glossary", ""));
+        TextInputLayout keep = field(dialogContext, context.getString(R.string.apk_translate_keep));
+        keep.getEditText().setText(prefs.getString("apk_translate_keep", ""));
         Runnable sync = () -> {
             int p = ENGINES[selected[2]];
             boolean web = p == AutoTranslateClient.PROVIDER_GOOGLE_WEB;
+            boolean ai = p == GEMINI || p == LOCAL;
             key.setVisibility(web ? View.GONE : View.VISIBLE);
-            endpoint.setVisibility(web ? View.GONE : View.VISIBLE);
-            model.setVisibility(p == AutoTranslateClient.PROVIDER_OPENAI
+            endpoint.setVisibility(web || p == GEMINI ? View.GONE : View.VISIBLE);
+            glossary.setVisibility(ai ? View.VISIBLE : View.GONE);
+            keep.setVisibility(ai ? View.VISIBLE : View.GONE);
+            model.setVisibility(ai
                     || p == AutoTranslateClient.PROVIDER_YANDEX
                     || p == AutoTranslateClient.PROVIDER_BAIDU ? View.VISIBLE : View.GONE);
             boolean shared = p == prefs.getInt("at_provider", -1);
             key.getEditText().setText(prefs.getString("tr_key_" + p,
                     shared ? prefs.getString("at_key", "") : ""));
             endpoint.getEditText().setText(prefs.getString("tr_endpoint_" + p,
-                    AutoTranslateClient.defaultEndpoint(p)));
+                    defaultEndpoint(p)));
             model.getEditText().setText(prefs.getString("tr_model_" + p,
-                    p == AutoTranslateClient.PROVIDER_OPENAI ? "gpt-4o-mini" : ""));
+                    p == GEMINI ? AiTranslator.GEMINI_MODEL : ""));
         };
         add(column, MpFields.exposedSelect(dialogContext,
                 context.getString(R.string.translation_provider), engineNames, engine, i -> {
@@ -186,6 +222,8 @@ final class ApkTranslateDialog {
         add(column, key);
         add(column, endpoint);
         add(column, model);
+        add(column, glossary);
+        add(column, keep);
         sync.run();
 
         MaterialCheckBox missingOnly = new MaterialCheckBox(dialogContext);
@@ -193,6 +231,11 @@ final class ApkTranslateDialog {
         missingOnly.setChecked(true);
         AppFont.applyTo(missingOnly);
         column.addView(missingOnly);
+        MaterialCheckBox review = new MaterialCheckBox(dialogContext);
+        review.setText(R.string.apk_translate_review);
+        review.setChecked(prefs.getBoolean("apk_translate_review", true));
+        AppFont.applyTo(review);
+        column.addView(review);
 
         ScrollView scroll = new ScrollView(dialogContext);
         scroll.addView(column);
@@ -210,29 +253,45 @@ final class ApkTranslateDialog {
             request.key = text(key.getEditText());
             request.endpoint = text(endpoint.getEditText());
             if (request.endpoint.isEmpty()) {
-                request.endpoint = AutoTranslateClient.defaultEndpoint(request.provider);
+                request.endpoint = defaultEndpoint(request.provider);
             }
             request.model = text(model.getEditText());
             request.missingOnly = missingOnly.isChecked();
+            request.review = review.isChecked();
+            request.glossary = text(glossary.getEditText());
+            request.keep = text(keep.getEditText());
             if (ArscTranslationEngine.normalizeRawQualifiers(request.sourceQualifiers)
                     .equals(targetQualifiers(request.target))) {
                 MpFeedback.show(context, context.getString(R.string.apk_translate_same_language), column);
                 return;
             }
             int p = request.provider;
-            prefs.edit()
+            int p = request.provider;
+            SharedPreferences.Editor editor = prefs.edit()
                     .putString("apk_translate_target", request.target)
-                    .putInt("at_provider", p)
-                    .putString("at_key", request.key)
-                    .putString("at_endpoint", request.endpoint)
-                    .putString("at_model", request.model)
+                    .putInt("apk_translate_engine", p)
+                    .putString("apk_translate_glossary", request.glossary)
+                    .putString("apk_translate_keep", request.keep)
+                    .putBoolean("apk_translate_review", request.review)
                     .putString("tr_key_" + p, request.key)
                     .putString("tr_endpoint_" + p, request.endpoint)
-                    .putString("tr_model_" + p, request.model)
-                    .apply();
+                    .putString("tr_model_" + p, request.model);
+            if (!request.ai()) {
+                editor.putInt("at_provider", p)
+                        .putString("at_key", request.key)
+                        .putString("at_endpoint", request.endpoint)
+                        .putString("at_model", request.model);
+            }
+            editor.apply();
             dialog.dismiss();
-            start(context, file, session, request);
+            ready.accept(request);
         });
+    }
+
+    private static String defaultEndpoint(int provider) {
+        if (provider == GEMINI) return AiTranslator.GEMINI_ENDPOINT;
+        if (provider == LOCAL) return AiTranslator.LOCAL_ENDPOINT;
+        return AutoTranslateClient.defaultEndpoint(provider);
     }
 
     private static void start(MainActivity context, File file, SplitBundleTools.Session session,
@@ -245,7 +304,7 @@ final class ApkTranslateDialog {
                             pm.control().checkpoint();
                             File source = s.current(i);
                             File output = new File(source.getParentFile(), "translated.apk");
-                            if (translate(source, output, request, pm, stats)) {
+                            if (translate(context, source, output, request, pm, stats)) {
                                 //noinspection ResultOfMethodCallIgnored
                                 output.setLastModified(Math.max(System.currentTimeMillis(),
                                         source.lastModified() + 1000));
@@ -277,7 +336,7 @@ final class ApkTranslateDialog {
                     new File(file.getParentFile(), stem + "_" + request.target + ".apk"));
             try {
                 Stats stats = new Stats();
-                if (!translate(file, output, request, pm, stats)) {
+                if (!translate(context, file, output, request, pm, stats)) {
                     throw new IllegalStateException(context.getString(R.string.apk_translate_nothing));
                 }
                 pm.control().checkpoint();
@@ -296,7 +355,7 @@ final class ApkTranslateDialog {
             } catch (Exception e) {
                 //noinspection ResultOfMethodCallIgnored
                 output.delete();
-                if (!pm.isCancelling()) {
+                if (!pm.isCancelling() && !(e instanceof CancellationException)) {
                     AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
                 }
             } finally {
@@ -308,48 +367,32 @@ final class ApkTranslateDialog {
     }
 
     /** Writes a translated copy. Returns false if this APK has nothing to translate. */
-    private static boolean translate(File input, File output, Request request, ProgressManager pm,
-                                     Stats stats) throws Exception {
+    static boolean translate(MainActivity context, File input, File output, Request request,
+                             ProgressManager pm, Stats stats) throws Exception {
         pm.setText(input.getName());
         String targetQualifiers = targetQualifiers(request.target);
         try (ApkModule module = load(input)) {
             TableBlock table = module.getTableBlock();
             if (table == null) return false;
-            List<String> packages = new ArrayList<>();
-            for (ArscTranslationEngine.ConfigEntry config
-                    : ArscTranslationEngine.listStringConfigs(table)) {
-                // A language split has no default strings. Do not change it.
-                if (config.qualifiers.isEmpty() && !packages.contains(config.packageName)) {
-                    packages.add(config.packageName);
-                }
+            // A language split has no default strings, so collect() returns nothing for it.
+            List<ResourceStrings.Unit> units = new ArrayList<>(ResourceStrings.collect(table,
+                    request.sourceQualifiers, targetQualifiers, request.missingOnly,
+                    request.ai() && request.target.equals("he")));
+            units.removeIf(unit -> !translatable(unit.source));
+            if (units.isEmpty()) return false;
+            if (request.ai()) translateWithModel(module, units, request, pm);
+            else translateWithEngine(units, request, pm);
+            pm.control().checkpoint();
+            if (request.review && !TranslationReviewDialog.review(context, units, pm)) {
+                throw new CancellationException(context.getString(R.string.apk_translate_cancelled));
             }
-            int applied = 0;
-            for (String name : packages) {
-                ArscTranslationEngine.ConfigStrings source = ArscTranslationEngine
-                        .loadStringsForConfig(table, name, request.sourceQualifiers);
-                Map<String, String> existing = ArscTranslationEngine
-                        .loadStringsForConfig(table, name, targetQualifiers).existingTranslations;
-                // Key: default text (the key of applyTranslations). Value: text to translate.
-                Map<String, String> wanted = new LinkedHashMap<>();
-                for (String base : source.sources) {
-                    if (request.missingOnly && existing.containsKey(base)) continue;
-                    String from = source.existingTranslations.get(base);
-                    if (from == null) from = base;
-                    if (translatable(from)) wanted.put(base, from);
-                }
-                if (wanted.isEmpty()) continue;
-                Map<String, String> results = request(new ArrayList<>(wanted.values()), request, pm);
-                Map<String, String> changes = new LinkedHashMap<>();
-                for (Map.Entry<String, String> item : wanted.entrySet()) {
-                    String checked = check(item.getValue(), results.get(item.getValue()));
-                    if (checked == null) stats.kept++;
-                    else changes.put(item.getKey(), checked);
-                }
-                applied += ArscTranslationEngine.applyTranslations(
-                        table, name, targetQualifiers, changes);
-            }
+            int applied = ResourceStrings.apply(table, units, request.sourceQualifiers,
+                    targetQualifiers);
             if (applied == 0) return false;
             stats.applied += applied;
+            for (ResourceStrings.Unit unit : units) {
+                if (unit.result == null) stats.kept++;
+            }
 
             // The copy has no signature. Remove the old signature data.
             module.getZipEntryMap().removeIf(
@@ -361,6 +404,91 @@ final class ApkTranslateDialog {
             module.writeApk(output);
         }
         ApkZipAlignUtil.ensureInstallable(output);
+        return true;
+    }
+
+    private static void translateWithEngine(List<ResourceStrings.Unit> units, Request request,
+                                            ProgressManager pm) throws Exception {
+        List<String> texts = new ArrayList<>();
+        for (ResourceStrings.Unit unit : units) texts.add(unit.source);
+        Map<String, String> results = request(texts, request, pm);
+        for (ResourceStrings.Unit unit : units) {
+            unit.result = check(unit.source, results.get(unit.source));
+            unit.failed = unit.result == null;
+        }
+    }
+
+    private static void translateWithModel(ApkModule module, List<ResourceStrings.Unit> units,
+                                           Request request, ProgressManager pm) throws Exception {
+        String language = Locale.forLanguageTag(request.target).getDisplayLanguage(Locale.ENGLISH);
+        AiTranslator ai = new AiTranslator(request.provider == GEMINI, request.endpoint,
+                request.key, request.model, pm.control());
+        List<String> terms = new ArrayList<>(Arrays.asList(request.keep.split("[,\n]")));
+        String appName = module.getPackageName();
+
+        List<String> samples = new ArrayList<>();
+        for (ResourceStrings.Unit unit : units) {
+            if (samples.size() >= 80) break;
+            if (unit.source.length() < 120 && !samples.contains(unit.source)) samples.add(unit.source);
+        }
+        pm.setText(String.valueOf(appName));
+        String profile = ai.analyze(appName, language, samples);
+        if (!request.glossary.isEmpty()) {
+            profile += "\nGlossary that you must use:\n" + request.glossary;
+        }
+
+        Map<Integer, String> uses = ContextIndex.build(module);
+        List<AiTranslator.Item> items = new ArrayList<>();
+        List<TokenProtector> protectors = new ArrayList<>();
+        List<String> cacheKeys = new ArrayList<>();
+        // Position in units of each item that the cache does not have.
+        List<Integer> pending = new ArrayList<>();
+        for (int i = 0; i < units.size(); i++) {
+            ResourceStrings.Unit unit = units.get(i);
+            String quantity = unit.quantity();
+            String cacheKey = request.provider + "|" + request.model + "|" + request.target + "|"
+                    + unit.type + "|" + unit.name + "|" + quantity + "|" + unit.source;
+            String cached = CACHE.get(cacheKey);
+            if (cached != null) {
+                unit.result = cached;
+                continue;
+            }
+            TokenProtector protector = TokenProtector.protect(unit.source, terms);
+            String context = "name=" + unit.name + "; type=" + unit.type
+                    + (quantity == null ? "" : "; quantity=" + quantity)
+                    + (uses.containsKey(unit.resourceId)
+                    ? "; shown in " + uses.get(unit.resourceId) : "");
+            items.add(new AiTranslator.Item(protector.protectedText, context));
+            protectors.add(protector);
+            cacheKeys.add(cacheKey);
+            pending.add(i);
+        }
+
+        Map<Integer, String> replies = ai.translate(items, language, profile, (done, total) -> {
+            pm.setProgress(done * 90 / total, 100);
+            pm.setText(done + " / " + total);
+        });
+        List<Integer> invalid = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            if (!accept(units.get(pending.get(i)), protectors.get(i), replies.get(i),
+                    cacheKeys.get(i))) {
+                invalid.add(i);
+            }
+        }
+        if (invalid.isEmpty()) return;
+        Map<Integer, String> repaired = ai.repair(items, invalid, language, profile);
+        for (int i : invalid) {
+            ResourceStrings.Unit unit = units.get(pending.get(i));
+            unit.failed = !accept(unit, protectors.get(i), repaired.get(i), cacheKeys.get(i));
+        }
+    }
+
+    private static boolean accept(ResourceStrings.Unit unit, TokenProtector protector, String reply,
+                                  String cacheKey) {
+        String restored = protector.restore(reply);
+        if (restored == null || restored.trim().isEmpty()) return false;
+        unit.result = restored;
+        CACHE.put(cacheKey, restored);
         return true;
     }
 
@@ -432,7 +560,7 @@ final class ApkTranslateDialog {
     }
 
     /** Returns a safe translation, or null if the source text must stay. */
-    private static String check(String source, String translation) {
+    static String check(String source, String translation) {
         if (translation == null || translation.trim().isEmpty() || translation.equals(source)) return null;
         TranslationPlaceholderChecker.Issue issue =
                 TranslationPlaceholderChecker.inspect(source, translation);

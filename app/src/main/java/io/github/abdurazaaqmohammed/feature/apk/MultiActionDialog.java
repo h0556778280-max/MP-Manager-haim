@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
@@ -51,7 +52,8 @@ final class MultiActionDialog {
         REMOVE_TOASTS(R.string.remove_all_toasts, "notoast"),
         CERTS(R.string.multi_step_certs, "usercert"),
         CERTS_DEEP(R.string.multi_step_certs_deep, "usercert"),
-        CLONE(R.string.clone_apk, "clone");
+        CLONE(R.string.clone_apk, "clone"),
+        TRANSLATE(R.string.apk_translate, "tr");
 
         final int label;
         final String suffix;
@@ -145,13 +147,19 @@ final class MultiActionDialog {
             }
             dialog.dismiss();
             String target = newPackage;
-            SignWrapper.requireAuth(context, signer -> {
-                if (session == null) {
-                    runSingle(context, apk, steps, target, signer);
-                } else {
-                    runBundle(context, session, steps, target, signer);
-                }
-            });
+            Consumer<ApkTranslateDialog.Request> run = translation ->
+                    SignWrapper.requireAuth(context, signer -> {
+                        if (session == null) {
+                            runSingle(context, apk, steps, target, translation, signer);
+                        } else {
+                            runBundle(context, session, steps, target, translation, signer);
+                        }
+                    });
+            if (steps.contains(Step.TRANSLATE)) {
+                ApkTranslateDialog.askOptions(context, apk, run);
+            } else {
+                run.accept(null);
+            }
         });
     }
 
@@ -201,7 +209,8 @@ final class MultiActionDialog {
 
     /** Runs one step. Returns the input if the step has nothing to change. */
     private static File apply(MainActivity context, Step step, File input, String newPackage,
-                              ProgressManager pm) throws Exception {
+                              ApkTranslateDialog.Request translation, ProgressManager pm)
+            throws Exception {
         APKLogger logger = pm.getLogger();
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
         File folder = input.getParentFile();
@@ -251,20 +260,27 @@ final class MultiActionDialog {
                 cloner.processApk();
                 return new File(cloner.getOutApk());
             }
+            case TRANSLATE: {
+                File output = FileUtils.getUnusedFile(new File(folder, "translated.apk"));
+                boolean changed = ApkTranslateDialog.translate(context, input, output,
+                        translation, pm, new ApkTranslateDialog.Stats());
+                return changed ? output : input;
+            }
             default:
                 return input;
         }
     }
 
     private static File chain(MainActivity context, List<Step> steps, File input, String newPackage,
-                              ProgressManager pm) throws Exception {
+                              ApkTranslateDialog.Request translation, ProgressManager pm)
+            throws Exception {
         File current = input;
         for (int i = 0; i < steps.size(); i++) {
             pm.control().checkpoint();
             String label = context.getString(steps.get(i).label);
             pm.getLogger().logMessage((i + 1) + "/" + steps.size() + " " + label);
             pm.setText(label);
-            current = apply(context, steps.get(i), current, newPackage, pm);
+            current = apply(context, steps.get(i), current, newPackage, translation, pm);
         }
         return current;
     }
@@ -276,7 +292,8 @@ final class MultiActionDialog {
     }
 
     private static void runBundle(MainActivity context, SplitBundleTools.Session session,
-                                  List<Step> steps, String newPackage, SignWrapper signer) {
+                                  List<Step> steps, String newPackage,
+                                  ApkTranslateDialog.Request translation, SignWrapper signer) {
         String[] rename = null;
         if (newPackage != null) {
             try (ApkModule module = ApkModule.loadApkFile(session.current(session.baseIndex()))) {
@@ -289,7 +306,7 @@ final class MultiActionDialog {
         SplitBundleTools.runAll(context, session, suffix(steps), (s, pm) -> {
             for (int i = 0; i < s.entries.size(); i++) {
                 File source = s.current(i);
-                File result = chain(context, steps, source, newPackage, pm);
+                File result = chain(context, steps, source, newPackage, translation, pm);
                 if (!result.equals(source)) {
                     //noinspection ResultOfMethodCallIgnored
                     result.setLastModified(Math.max(System.currentTimeMillis(),
@@ -300,7 +317,8 @@ final class MultiActionDialog {
     }
 
     private static void runSingle(MainActivity context, File apk, List<Step> steps,
-                                  String newPackage, SignWrapper signer) {
+                                  String newPackage, ApkTranslateDialog.Request translation,
+                                  SignWrapper signer) {
         ProgressManager pm = new ProgressManager(context, false)
                 .setOperation(R.string.multi_actions)
                 .setFile(apk.getName())
@@ -316,7 +334,7 @@ final class MultiActionDialog {
                 if (!work.mkdirs()) throw new IOException(work.getPath());
                 File start = new File(work, "input.apk");
                 FileUtils.copyFile(apk, start);
-                File result = chain(context, steps, start, newPackage, pm);
+                File result = chain(context, steps, start, newPackage, translation, pm);
                 pm.control().checkpoint();
                 String stem = apk.getName().replaceFirst("(?i)\\.apk$", "");
                 output = FileUtils.getUnusedFile(
@@ -337,7 +355,8 @@ final class MultiActionDialog {
             } catch (Exception e) {
                 if (output != null) //noinspection ResultOfMethodCallIgnored
                     output.delete();
-                if (!pm.isCancelling()) {
+                if (!pm.isCancelling()
+                        && !(e instanceof java.util.concurrent.CancellationException)) {
                     AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
                 }
             } finally {

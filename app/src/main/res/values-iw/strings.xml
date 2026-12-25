@@ -5587,4 +5587,12 @@ abcdefghijklmnopqrstuvwxyz
     <string name="apk_translate_same_language">בחר שתי שפות שונות</string>
     <string name="apk_translate_nothing">לא תורגמה אף מחרוזת</string>
     <string name="apk_translate_done">תורגמו %1$d, נשארו %2$d בשפת המקור. נשמר %3$s</string>
+    <string name="about_credits">קרדיט ל‎@א.מ.ד מפורום מתמחים טופ על הקוד לתרגום.\nקרדיט ל‎@cfopuser מפורום מתמחים טופ על הקוד להוספת תמיכה בתעודות משתמש.</string>
+    <string name="apk_translate_glossary">מילון מונחים (שורה לכל מונח: מקור=תרגום)</string>
+    <string name="apk_translate_keep">מילים שלא לתרגם (מופרדות בפסיק)</string>
+    <string name="apk_translate_review">סקירת התרגום לפני הבנייה</string>
+    <string name="apk_translate_review_title">סקירה: הקש על שורה לעריכה</string>
+    <string name="apk_translate_build">בנה APK</string>
+    <string name="apk_translate_cancelled">התרגום בוטל</string>
+    <string name="apk_translate_bad_tokens">המשתנים או התגיות לא תואמים למקור</string>
 </resources>

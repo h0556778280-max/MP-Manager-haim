@@ -85,6 +85,8 @@ public class UIHelper {
         aboutView.findViewById(R.id.donate).setOnClickListener(v -> context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://paypal.me/AbdurazaaqMohammed"))));
 
         List<AboutLibrary> libraries = Arrays.asList(
+                new AboutLibrary("APK-Translator-AI", "A.M.D. (menachem-dadon)", "https://github.com/menachem-dadon/APK-Translator-AI", "Non-commercial", ""),
+                new AboutLibrary("netfree-apk-editor", "cfopuser", "https://github.com/cfopuser/netfree-apk-editor", "CC BY-NC-SA 4.0", ""),
                 new AboutLibrary("DEX Editor", "Krushna Chandra", "https://github.com/developer-krushna/Dex-Editor-Android", "Apache-2.0", "Apache-2.0.txt"),
                 new AboutLibrary("APKEditor", "REAndroid", "https://github.com/REAndroid/APKEditor", "Apache-2.0", "Apache-2.0.txt"),
                 new AboutLibrary("ApkCloner", "Krushna Chandra", "https://github.com/developer-krushna/ApkCloner", "Apache-2.0", "Apache-2.0.txt"),

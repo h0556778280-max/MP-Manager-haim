@@ -11,4 +11,5 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - run: gh run download 51783734058 -n MP-Manager-APK -D apk
-      - run: gh release create v1.0-hebrew $(find apk -name '*.apk') --title "MP-Manager v1.0 Hebrew" --notes "Build from run 51783734058, branch claude/hebrew-small-screen"
+      - run: cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-hebrew.apk
+      - run: gh release create v1.0-hebrew MP-Manager-hebrew.apk --title "MP-Manager v1.0 Hebrew" --notes "Build from run 51783734058, branch claude/hebrew-small-screen"

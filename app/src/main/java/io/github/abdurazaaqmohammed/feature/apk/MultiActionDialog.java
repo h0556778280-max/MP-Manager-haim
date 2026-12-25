@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Future;
-import java.util.function.Consumer;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
@@ -91,13 +90,28 @@ final class MultiActionDialog {
             // The deep edit includes the simple edit.
             if (selected.contains(Step.CERTS_DEEP)) selected.remove(Step.CERTS);
             dialog.dismiss();
-            showOrder(context, apk, session, selected);
+            if (selected.contains(Step.TRANSLATE)) {
+                // Reads the APK's source languages before the combined dialog
+                // opens, so the translate settings can be shown inline in it.
+                AppExecutors.io().execute(() -> {
+                    try {
+                        List<String> sources = ApkTranslateDialog.loadSources(context, apk);
+                        AppExecutors.runOnUiIfAlive(context,
+                                () -> showOrder(context, apk, session, selected, sources));
+                    } catch (Exception e) {
+                        AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+                    }
+                });
+            } else {
+                showOrder(context, apk, session, selected, null);
+            }
         });
     }
 
-    /** Shows the order of the actions and lets the user change it. */
+    /** Shows the order of the actions, with each selected action's own settings inline,
+     *  and lets the user change the order. */
     private static void showOrder(MainActivity context, File apk, SplitBundleTools.Session session,
-                                  List<Step> steps) {
+                                  List<Step> steps, List<String> translateSources) {
         String oldPackage;
         try (ApkModule module = ApkModule.loadApkFile(apk)) {
             oldPackage = module.getAndroidManifest().getPackageName();
@@ -129,6 +143,14 @@ final class MultiActionDialog {
         TextInputLayout packageField = field;
         EditText packageInput = input;
 
+        ApkTranslateDialog.Panel translatePanel = null;
+        if (steps.contains(Step.TRANSLATE) && translateSources != null) {
+            column.addView(sectionLabel(dialogContext, context.getString(R.string.apk_translate)));
+            translatePanel = ApkTranslateDialog.buildPanel(context, dialogContext, translateSources);
+            column.addView(translatePanel.view);
+        }
+        ApkTranslateDialog.Panel finalTranslatePanel = translatePanel;
+
         AlertDialog dialog = DialogUtil.showHorizontal(builder
                 .setTitle(R.string.multi_order_title)
                 .setView(KeyboardUtil.boundedScroll(dialogContext, column))
@@ -145,22 +167,38 @@ final class MultiActionDialog {
                     return;
                 }
             }
+            ApkTranslateDialog.Request translation = null;
+            if (finalTranslatePanel != null) {
+                try {
+                    translation = finalTranslatePanel.read();
+                } catch (Exception e) {
+                    MpFeedback.show(context, e.getMessage(), finalTranslatePanel.view);
+                    return;
+                }
+            }
             dialog.dismiss();
             String target = newPackage;
-            Consumer<ApkTranslateDialog.Request> run = translation ->
-                    SignWrapper.requireAuth(context, signer -> {
-                        if (session == null) {
-                            runSingle(context, apk, steps, target, translation, signer);
-                        } else {
-                            runBundle(context, session, steps, target, translation, signer);
-                        }
-                    });
-            if (steps.contains(Step.TRANSLATE)) {
-                ApkTranslateDialog.askOptions(context, apk, run);
-            } else {
-                run.accept(null);
-            }
+            ApkTranslateDialog.Request finalTranslation = translation;
+            // The sign step runs last: it asks for the key password or biometric
+            // right after this dialog, same as every other single-run action.
+            SignWrapper.requireAuth(context, signer -> {
+                if (session == null) {
+                    runSingle(context, apk, steps, target, finalTranslation, signer);
+                } else {
+                    runBundle(context, session, steps, target, finalTranslation, signer);
+                }
+            });
         });
+    }
+
+    private static TextView sectionLabel(Context dialogContext, String text) {
+        TextView label = new TextView(dialogContext);
+        label.setText(text);
+        label.setTypeface(null, android.graphics.Typeface.BOLD);
+        AppFont.applyTo(label);
+        int top = Math.round(12 * dialogContext.getResources().getDisplayMetrics().density);
+        label.setPadding(0, top, 0, 0);
+        return label;
     }
 
     private static void fillList(Context context, LinearLayout list, List<Step> steps) {

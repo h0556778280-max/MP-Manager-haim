@@ -126,25 +126,53 @@ final class ApkTranslateDialog {
     /** Reads the languages of the APK and asks for the options. */
     static void askOptions(MainActivity context, File file, Consumer<Request> ready) {
         AppExecutors.io().execute(() -> {
-            try (ApkModule module = load(file)) {
-                TableBlock table = module.getTableBlock();
-                List<String> sources = new ArrayList<>();
-                if (table != null) {
-                    for (ArscTranslationEngine.ConfigEntry config
-                            : ArscTranslationEngine.listStringConfigs(table)) {
-                        if (config.translatedCount > 0 && !sources.contains(config.qualifiers)) {
-                            sources.add(config.qualifiers);
-                        }
-                    }
-                }
-                if (sources.isEmpty()) {
-                    throw new IllegalStateException(context.getString(R.string.arsc_translation_no_strings));
-                }
+            try {
+                List<String> sources = loadSources(context, file);
                 AppExecutors.runOnUiIfAlive(context, () -> options(context, sources, ready));
             } catch (Exception e) {
                 AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
             }
         });
+    }
+
+    /**
+     * Reads the source-language qualifiers of the APK. Runs file I/O: call it off
+     * the UI thread. Used both for the standalone dialog and for a step embedded
+     * in {@link MultiActionDialog}'s combined options dialog.
+     */
+    static List<String> loadSources(MainActivity context, File file) throws Exception {
+        try (ApkModule module = load(file)) {
+            TableBlock table = module.getTableBlock();
+            List<String> sources = new ArrayList<>();
+            if (table != null) {
+                for (ArscTranslationEngine.ConfigEntry config
+                        : ArscTranslationEngine.listStringConfigs(table)) {
+                    if (config.translatedCount > 0 && !sources.contains(config.qualifiers)) {
+                        sources.add(config.qualifiers);
+                    }
+                }
+            }
+            if (sources.isEmpty()) {
+                throw new IllegalStateException(context.getString(R.string.arsc_translation_no_strings));
+            }
+            return sources;
+        }
+    }
+
+    /** Builds the options as a standalone panel that a caller places into its own layout. */
+    static final class Panel {
+        final View view;
+        private final java.util.concurrent.Callable<Request> reader;
+
+        private Panel(View view, java.util.concurrent.Callable<Request> reader) {
+            this.view = view;
+            this.reader = reader;
+        }
+
+        /** Reads and validates the current values. Throws with a message to show the user. */
+        Request read() throws Exception {
+            return reader.call();
+        }
     }
 
     private static ApkModule load(File file) throws java.io.IOException {
@@ -155,9 +183,37 @@ final class ApkTranslateDialog {
 
     private static void options(MainActivity context, List<String> sources,
                                 Consumer<Request> ready) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, 0);
         MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
         Context dialogContext = builder.getContext();
+        Panel panel = buildPanel(context, dialogContext, sources);
+        ScrollView scroll = new ScrollView(dialogContext);
+        scroll.addView(panel.view);
+        AlertDialog dialog = DialogUtil.showHorizontal(builder
+                .setTitle(R.string.apk_translate)
+                .setView(scroll)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.translation_start, null));
+        KeyboardUtil.resizeForIme(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Request request;
+            try {
+                request = panel.read();
+            } catch (Exception e) {
+                MpFeedback.show(context, e.getMessage(), panel.view);
+                return;
+            }
+            dialog.dismiss();
+            ready.accept(request);
+        });
+    }
+
+    /**
+     * Builds the translate options as a view plus a reader that validates and saves them.
+     * Used standalone (wrapped in its own dialog, above) and embedded inline in
+     * {@link MultiActionDialog}'s combined options dialog.
+     */
+    static Panel buildPanel(MainActivity context, Context dialogContext, List<String> sources) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, 0);
         LinearLayout column = new LinearLayout(dialogContext);
         column.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(12 * dialogContext.getResources().getDisplayMetrics().density);
@@ -245,15 +301,7 @@ final class ApkTranslateDialog {
         AppFont.applyTo(review);
         column.addView(review);
 
-        ScrollView scroll = new ScrollView(dialogContext);
-        scroll.addView(column);
-        AlertDialog dialog = DialogUtil.showHorizontal(builder
-                .setTitle(R.string.apk_translate)
-                .setView(scroll)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.translation_start, null));
-        KeyboardUtil.resizeForIme(dialog);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        return new Panel(column, () -> {
             Request request = new Request();
             request.sourceQualifiers = sources.get(selected[0]);
             String language = request.sourceQualifiers.isEmpty() ? "en"
@@ -265,8 +313,7 @@ final class ApkTranslateDialog {
             request.key = text(key.getEditText());
             request.endpoint = text(endpoint.getEditText());
             if (request.provider == DEVICE && !addonInstalled(context)) {
-                MpFeedback.show(context, context.getString(R.string.apk_translate_addon_missing), column);
-                return;
+                throw new IllegalStateException(context.getString(R.string.apk_translate_addon_missing));
             }
             if (request.endpoint.isEmpty() && request.provider != DEVICE) {
                 request.endpoint = defaultEndpoint(request.provider);
@@ -278,8 +325,7 @@ final class ApkTranslateDialog {
             request.keep = text(keep.getEditText());
             if (ArscTranslationEngine.normalizeRawQualifiers(request.sourceQualifiers)
                     .equals(targetQualifiers(request.target))) {
-                MpFeedback.show(context, context.getString(R.string.apk_translate_same_language), column);
-                return;
+                throw new IllegalStateException(context.getString(R.string.apk_translate_same_language));
             }
             int p = request.provider;
             SharedPreferences.Editor editor = prefs.edit()
@@ -298,8 +344,7 @@ final class ApkTranslateDialog {
                         .putString("at_model", request.model);
             }
             editor.apply();
-            dialog.dismiss();
-            ready.accept(request);
+            return request;
         });
     }
 

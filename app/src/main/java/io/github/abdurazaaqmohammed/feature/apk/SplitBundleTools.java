@@ -231,20 +231,27 @@ public final class SplitBundleTools {
 
     /** Makes all APK files trust user certificates, then writes a new bundle. */
     public static void trustUserCertificatesAll(MainActivity context, Session session) {
-        UserCertDialog.ask(context, (deep, debuggable) ->
-                SignWrapper.requireAuth(context, signer -> runAll(context, session, "_usercert", (s, pm) -> {
-                    for (int i = 0; i < s.entries.size(); i++) {
-                        pm.control().checkpoint();
-                        pm.setText(s.originals.get(i).getName());
-                        File source = s.current(i);
-                        File output = new File(source.getParentFile(), "usercert.apk");
-                        if (UserCertPatcher.patch(source, output, deep, debuggable, pm.getLogger())) {
-                            //noinspection ResultOfMethodCallIgnored
-                            output.setLastModified(Math.max(System.currentTimeMillis(),
-                                    source.lastModified() + 1000));
-                        }
+        UserCertDialog.ask(context, (deep, debuggable, autosign) -> {
+            BundleWork work = (s, pm) -> {
+                for (int i = 0; i < s.entries.size(); i++) {
+                    pm.control().checkpoint();
+                    pm.setText(s.originals.get(i).getName());
+                    File source = s.current(i);
+                    File output = new File(source.getParentFile(), "usercert.apk");
+                    if (UserCertPatcher.patch(source, output, deep, debuggable, pm.getLogger())) {
+                        //noinspection ResultOfMethodCallIgnored
+                        output.setLastModified(Math.max(System.currentTimeMillis(),
+                                source.lastModified() + 1000));
                     }
-                }, signer, null)));
+                }
+            };
+            if (autosign) {
+                SignWrapper.requireAuth(context, signer ->
+                        runAll(context, session, "_usercert", work, signer, null));
+            } else {
+                runAll(context, session, "_usercert", work, null, null);
+            }
+        });
     }
 
     /** Signs all current APK files and writes a new bundle. */
@@ -266,16 +273,21 @@ public final class SplitBundleTools {
             File output = null;
             try {
                 work.run(session, pm);
-                signer.setControl(pm.control());
+                if (signer != null) signer.setControl(pm.control());
                 List<File> signed = new ArrayList<>();
                 int count = session.entries.size();
                 for (int i = 0; i < count; i++) {
                     pm.control().checkpoint();
                     File apk = session.current(i);
-                    pm.setText(context.getString(R.string.signing_, apk.getName()));
                     // Sign a copy. The sources stay as they are if a step fails.
                     File copy = new File(session.workDir, "signed_" + i + ".apk");
-                    signer.signApk(apk, copy, pm, i * 90 / count, (i + 1) * 90 / count);
+                    if (signer != null) {
+                        pm.setText(context.getString(R.string.signing_, apk.getName()));
+                        signer.signApk(apk, copy, pm, i * 90 / count, (i + 1) * 90 / count);
+                    } else {
+                        FileUtils.copyFile(apk, copy);
+                        pm.setScaledProgress(i + 1, count, 0, 90);
+                    }
                     signed.add(copy);
                 }
                 String name = session.bundle.getName();

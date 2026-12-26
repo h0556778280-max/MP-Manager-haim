@@ -1,11 +1,8 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
-
-import androidx.preference.PreferenceManager;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -29,7 +26,7 @@ import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 final class UserCertDialog {
 
     interface Options {
-        void start(boolean deep, boolean debuggable);
+        void start(boolean deep, boolean debuggable, boolean autosign);
     }
 
     private UserCertDialog() {
@@ -44,13 +41,15 @@ final class UserCertDialog {
         column.setPadding(Math.round(12 * density), 0, Math.round(12 * density), 0);
         CheckBox deep = box(dialogContext, column, R.string.user_certs_deep);
         CheckBox debuggable = box(dialogContext, column, R.string.user_certs_debuggable);
+        SignOptionsRow signRow = SignOptionsRow.build(context, dialogContext);
+        column.addView(signRow.view);
         DialogUtil.showHorizontal(builder
                 .setTitle(R.string.user_certs_title)
                 .setMessage(R.string.user_certs_message)
                 .setView(column)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) ->
-                        options.start(deep.isChecked(), debuggable.isChecked())));
+                        options.start(deep.isChecked(), debuggable.isChecked(), signRow.isChecked())));
     }
 
     private static CheckBox box(Context context, LinearLayout parent, int label) {
@@ -63,9 +62,8 @@ final class UserCertDialog {
 
     /** Patches one APK and writes NAME_usercert.apk next to it. */
     static void show(MainActivity context, File file) {
-        ask(context, (deep, debuggable) -> {
-            SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
-            if (settings.getBoolean("autosign", true)) {
+        ask(context, (deep, debuggable, autosign) -> {
+            if (autosign) {
                 SignWrapper.requireAuth(context, signer -> run(context, file, deep, debuggable, signer));
             } else {
                 run(context, file, deep, debuggable, null);

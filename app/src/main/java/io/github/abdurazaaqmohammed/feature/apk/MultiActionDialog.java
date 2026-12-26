@@ -151,6 +151,9 @@ final class MultiActionDialog {
         }
         ApkTranslateDialog.Panel finalTranslatePanel = translatePanel;
 
+        SignOptionsRow signRow = SignOptionsRow.build(context, dialogContext);
+        column.addView(signRow.view);
+
         AlertDialog dialog = DialogUtil.showHorizontal(builder
                 .setTitle(R.string.multi_order_title)
                 .setView(KeyboardUtil.boundedScroll(dialogContext, column))
@@ -179,15 +182,22 @@ final class MultiActionDialog {
             dialog.dismiss();
             String target = newPackage;
             ApkTranslateDialog.Request finalTranslation = translation;
-            // The sign step runs last: it asks for the key password or biometric
-            // right after this dialog, same as every other single-run action.
-            SignWrapper.requireAuth(context, signer -> {
-                if (session == null) {
-                    runSingle(context, apk, steps, target, finalTranslation, signer);
-                } else {
-                    runBundle(context, session, steps, target, finalTranslation, signer);
-                }
-            });
+            // Signing runs last: with "sign automatically" checked it asks for the
+            // key password or biometric right after this dialog, same as every
+            // other single-run action; unchecked, the chained result is left as is.
+            if (signRow.isChecked()) {
+                SignWrapper.requireAuth(context, signer -> {
+                    if (session == null) {
+                        runSingle(context, apk, steps, target, finalTranslation, signer);
+                    } else {
+                        runBundle(context, session, steps, target, finalTranslation, signer);
+                    }
+                });
+            } else if (session == null) {
+                runSingle(context, apk, steps, target, finalTranslation, null);
+            } else {
+                runBundle(context, session, steps, target, finalTranslation, null);
+            }
         });
     }
 
@@ -377,8 +387,12 @@ final class MultiActionDialog {
                 String stem = apk.getName().replaceFirst("(?i)\\.apk$", "");
                 output = FileUtils.getUnusedFile(
                         new File(apk.getParentFile(), stem + suffix(steps) + ".apk"));
-                signer.setControl(pm.control());
-                signer.signApk(result, output, pm, 80, 100);
+                if (signer != null) {
+                    signer.setControl(pm.control());
+                    signer.signApk(result, output, pm, 80, 100);
+                } else {
+                    FileUtils.copyFile(result, output);
+                }
                 File saved = output;
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     MpFeedback.show(context, context.getString(R.string.saved) + " " + saved.getName(),

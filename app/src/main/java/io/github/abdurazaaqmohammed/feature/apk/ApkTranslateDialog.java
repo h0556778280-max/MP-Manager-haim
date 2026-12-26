@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.preference.PreferenceManager;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -104,6 +103,7 @@ final class ApkTranslateDialog {
         boolean review;
         String glossary = "";
         String keep = "";
+        boolean autosign = true;
 
         boolean ai() {
             return provider == GEMINI || provider == LOCAL;
@@ -186,8 +186,13 @@ final class ApkTranslateDialog {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
         Context dialogContext = builder.getContext();
         Panel panel = buildPanel(context, dialogContext, sources);
+        SignOptionsRow signRow = SignOptionsRow.build(context, dialogContext);
+        LinearLayout column = new LinearLayout(dialogContext);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.addView(panel.view);
+        column.addView(signRow.view);
         ScrollView scroll = new ScrollView(dialogContext);
-        scroll.addView(panel.view);
+        scroll.addView(column);
         AlertDialog dialog = DialogUtil.showHorizontal(builder
                 .setTitle(R.string.apk_translate)
                 .setView(scroll)
@@ -202,6 +207,7 @@ final class ApkTranslateDialog {
                 MpFeedback.show(context, e.getMessage(), panel.view);
                 return;
             }
+            request.autosign = signRow.isChecked();
             dialog.dismiss();
             ready.accept(request);
         });
@@ -376,25 +382,30 @@ final class ApkTranslateDialog {
     private static void start(MainActivity context, File file, SplitBundleTools.Session session,
                               Request request) {
         if (session != null) {
-            SignWrapper.requireAuth(context, signer -> SplitBundleTools.runAll(context, session,
-                    "_" + request.target, (s, pm) -> {
-                        Stats stats = new Stats();
-                        for (int i = 0; i < s.entries.size(); i++) {
-                            pm.control().checkpoint();
-                            File source = s.current(i);
-                            File output = new File(source.getParentFile(), "translated.apk");
-                            if (translate(context, source, output, request, pm, stats)) {
-                                //noinspection ResultOfMethodCallIgnored
-                                output.setLastModified(Math.max(System.currentTimeMillis(),
-                                        source.lastModified() + 1000));
-                            }
-                        }
-                        if (stats.applied == 0) {
-                            throw new IllegalStateException(
-                                    context.getString(R.string.apk_translate_nothing));
-                        }
-                    }, signer, null));
-        } else if (PreferenceManager.getDefaultSharedPreferences(context).getBoolean("autosign", true)) {
+            SplitBundleTools.BundleWork work = (s, pm) -> {
+                Stats stats = new Stats();
+                for (int i = 0; i < s.entries.size(); i++) {
+                    pm.control().checkpoint();
+                    File source = s.current(i);
+                    File output = new File(source.getParentFile(), "translated.apk");
+                    if (translate(context, source, output, request, pm, stats)) {
+                        //noinspection ResultOfMethodCallIgnored
+                        output.setLastModified(Math.max(System.currentTimeMillis(),
+                                source.lastModified() + 1000));
+                    }
+                }
+                if (stats.applied == 0) {
+                    throw new IllegalStateException(
+                            context.getString(R.string.apk_translate_nothing));
+                }
+            };
+            if (request.autosign) {
+                SignWrapper.requireAuth(context, signer -> SplitBundleTools.runAll(context, session,
+                        "_" + request.target, work, signer, null));
+            } else {
+                SplitBundleTools.runAll(context, session, "_" + request.target, work, null, null);
+            }
+        } else if (request.autosign) {
             SignWrapper.requireAuth(context, signer -> run(context, file, request, signer));
         } else {
             run(context, file, request, null);

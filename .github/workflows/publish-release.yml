@@ -1,15 +1,26 @@
 name: Publish Release
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build MP-Manager APK"]
+    types: [completed]
+    branches: [claude/hebrew-small-screen]
 permissions:
   contents: write
   actions: read
 jobs:
   release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
     steps:
-      - run: gh run download 51783734058 -n MP-Manager-APK -D apk
-      - run: cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-hebrew.apk
-      - run: gh release create v1.0-hebrew MP-Manager-hebrew.apk --title "MP-Manager v1.0 Hebrew" --notes "Build from run 51783734058, branch claude/hebrew-small-screen"
+      - run: |
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --workflow "Build MP-Manager APK" --branch claude/hebrew-small-screen --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          gh run download "$RUN_ID" -n MP-Manager-APK -D apk
+          cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-hebrew.apk
+          gh release create "build-$RUN_ID" MP-Manager-hebrew.apk --title "MP-Manager Hebrew $RUN_ID" --notes "Build from run $RUN_ID"

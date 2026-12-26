@@ -4437,6 +4437,16 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="user_certs_message">The app trusts the certificates that you installed on the device, for example the certificate of an internet filter.</string>
     <string name="user_certs_deep">Deep edit: also disable certificate checks in the code. This is less secure.</string>
     <string name="user_certs_debuggable">Make the app debuggable</string>
+    <string name="check_user_certs_title">Check user certificate trust</string>
+    <string name="check_user_certs_network_trusts">Network configuration: trusts user certificates</string>
+    <string name="check_user_certs_network_not">Network configuration: does not trust user certificates</string>
+    <string name="check_user_certs_run_deep">Run a deep check (slower)</string>
+    <string name="check_user_certs_code_found">The code also has its own certificate check, which can still block a user certificate even so</string>
+    <string name="check_user_certs_code_not_found">No certificate check of its own was found in the code</string>
+    <string name="check_user_certs_show_on_info">Show on the APK info screen (network check only; fast)</string>
+    <string name="user_cert_trust">Trusts user certificates</string>
+    <string name="user_cert_trust_yes">Yes</string>
+    <string name="user_cert_trust_no">No</string>
     <string name="multi_actions">Several actions together</string>
     <string name="multi_order_title">Action order (signing is last)</string>
     <string name="multi_run">Run</string>

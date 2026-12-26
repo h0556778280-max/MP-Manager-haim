@@ -98,6 +98,92 @@ public final class UserCertPatcher {
         return true;
     }
 
+    /** What a read-only scan found about an APK's trust of user-installed certificates. */
+    public static final class TrustCheck {
+        /** Some network security configuration in the APK already trusts user certificates. */
+        public final boolean networkConfig;
+        /**
+         * The code has its own certificate check (a custom TrustManager, HostnameVerifier,
+         * or certificate pinner). Even with a trusting network configuration, such a check
+         * can still block a user-installed certificate. Only filled in for a deep check.
+         */
+        public final boolean codeChecks;
+
+        TrustCheck(boolean networkConfig, boolean codeChecks) {
+            this.networkConfig = networkConfig;
+            this.codeChecks = codeChecks;
+        }
+    }
+
+    /**
+     * Reads an APK, without changing it, to see whether it already trusts user-installed
+     * certificates. The simple check only reads the network security configuration, which
+     * is quick. The deep check also scans the whole code for a custom certificate check,
+     * which takes noticeably longer on a large APK: do not run it automatically.
+     */
+    public static TrustCheck check(File apk, boolean deep) throws Exception {
+        try (ApkModule module = ApkModule.loadApkFile(apk)) {
+            module.setLoadDefaultFramework(false);
+            boolean networkConfig = networkConfigTrustsUser(module);
+            boolean codeChecks = deep && hasCodeCertChecks(module);
+            return new TrustCheck(networkConfig, codeChecks);
+        }
+    }
+
+    private static boolean networkConfigTrustsUser(ApkModule module) throws IOException {
+        AndroidManifestBlock manifest = module.getAndroidManifest();
+        if (manifest == null) return false;
+        ResXmlElement application = manifest.getApplicationElement();
+        if (application == null) return false;
+        ResXmlAttribute attribute = application.searchAttributeByResourceId(ID_NETWORK_SECURITY_CONFIG);
+        if (attribute == null) return false;
+        TableBlock table = module.getTableBlock();
+        if (table == null) return false;
+        ResourceEntry resource = table.getResource(attribute.getData());
+        if (resource == null) return false;
+        for (Entry entry : resource) {
+            String path = entry.getValueAsString();
+            if (path == null || !path.startsWith("res/")) continue;
+            try {
+                ResXmlDocument document = module.loadResXmlDocument(path);
+                if (configTrustsUser(document.getDocumentElement())) return true;
+            } catch (Exception ignored) {
+                // Not binary XML, or unreadable: this entry says nothing either way.
+            }
+        }
+        return false;
+    }
+
+    private static boolean configTrustsUser(ResXmlElement element) {
+        if (element == null) return false;
+        if ("certificates".equals(element.getName())) {
+            ResXmlAttribute src = element.searchAttributeByName("src");
+            if (src != null && "user".equals(src.getValueAsString())) return true;
+        }
+        java.util.Iterator<ResXmlElement> children = element.getElements();
+        while (children.hasNext()) {
+            if (configTrustsUser(children.next())) return true;
+        }
+        return false;
+    }
+
+    /** The same dex scan {@link #patchDexFiles} uses to find code to remove, read-only. */
+    private static boolean hasCodeCertChecks(ApkModule module) throws IOException {
+        for (InputSource source : module.getZipEntryMap().toArray()) {
+            if (!DEX_NAME.matcher(source.getAlias()).matches()) continue;
+            byte[] bytes = read(source);
+            int version = (bytes[5] - '0') * 10 + (bytes[6] - '0');
+            int api = version >= 39 ? 29 : version == 38 ? 27 : version == 37 ? 25 : 23;
+            DexBackedDexFile dex = new DexBackedDexFile(Opcodes.forApi(api), bytes);
+            for (ClassDef classDef : dex.getClasses()) {
+                for (Method method : classDef.getMethods()) {
+                    if (replacement(classDef, method) != null) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void addConfig(ApkModule module, ResXmlElement application) throws IOException {
         TableBlock table = module.getTableBlock();
         if (table == null) throw new IOException("APK has no resources.arsc");

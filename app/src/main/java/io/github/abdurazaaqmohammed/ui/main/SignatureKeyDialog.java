@@ -425,6 +425,10 @@ public class SignatureKeyDialog {
                     File signedSplitApk = null;
                     File singleSignedOut = null;
                     try {
+                        // A fresh, random folder: it never exists yet, so every split
+                        // entry's output stream below would fail with "no such file"
+                        // (its parent) without this.
+                        if (!cacheDir.mkdirs()) throw new IOException(cacheDir.getPath());
                         pm.control().checkpoint();
                         SignWrapper signWrapper = new SignWrapper(
                                 new File(prefs.getString("keyPath", FileUtils.getDebugKeystore(activity).getPath())),

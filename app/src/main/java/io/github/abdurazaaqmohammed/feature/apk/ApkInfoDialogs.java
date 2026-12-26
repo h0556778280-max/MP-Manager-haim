@@ -1161,6 +1161,8 @@ public class ApkInfoDialogs {
             MultiActionDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             UserCertDialog.show(context, file);
+        } else if (ApkMoreMenuOrder.CHECK_USER_CERTS.equals(actionId)) {
+            CheckUserCertsDialog.show(context, file);
         } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
             ApkTranslateDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {
@@ -1847,6 +1849,32 @@ public class ApkInfoDialogs {
                 .setView(display);
 
         AlertDialog ad = adBuilder.create();
+
+        LinearLayout userCertRow = display.findViewById(R.id.userCertRow);
+        if (PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("show_user_cert_on_info", false)) {
+            TextView userCertDisplay = display.findViewById(R.id.userCertDisplay);
+            userCertRow.setVisibility(View.VISIBLE);
+            userCertDisplay.setText(R.string.loading);
+            // Only the network-configuration check: it just reads the manifest and one
+            // small XML file, so it is cheap enough to run every time this dialog opens.
+            // The deep, code-scanning check stays a manual action (CheckUserCertsDialog).
+            AppExecutors.io().execute(() -> {
+                try {
+                    UserCertPatcher.TrustCheck result = UserCertPatcher.check(file, false);
+                    AppExecutors.runOnUiIfAlive(context, () -> {
+                        if (!ad.isShowing()) return;
+                        userCertDisplay.setText(result.networkConfig
+                                ? R.string.user_cert_trust_yes : R.string.user_cert_trust_no);
+                    });
+                } catch (Exception e) {
+                    AppExecutors.runOnUiIfAlive(context, () -> {
+                        if (ad.isShowing()) userCertRow.setVisibility(View.GONE);
+                    });
+                }
+            });
+        }
+
         setupPermissionsSection(display, ad, filePath);
 
         MaterialButton moreBtn = display.findViewById(R.id.apkDialogMore);

@@ -26,6 +26,7 @@ public final class ApkMoreMenuOrder {
     public static final String PROTECT = "protect";
     public static final String CLONE = "clone";
     public static final String USER_CERTS = "user_certs";
+    public static final String CHECK_USER_CERTS = "check_user_certs";
     public static final String TRANSLATE = "translate";
     public static final String MULTI = "multi_actions";
     public static final String ADD_TOAST = "add_toast";
@@ -51,7 +52,7 @@ public final class ApkMoreMenuOrder {
     // naming it are filtered out by load()'s valid-id check.
     public static final String[] DEFAULT_ORDER = {
             MULTI, SIGN, OPT, TRANSLATE, AAPT2_OPT, DECOMPILE, JADX_JAVA, REFACTOR, PROTECT, CLONE,
-            USER_CERTS,
+            USER_CERTS, CHECK_USER_CERTS,
             ADD_TOAST, REMOVE_TOASTS, LOG_INJECT, SIG_HEALTH,
             QUICK_EDIT, MANIFEST_TOGGLES, HARDEN, PERMISSIONS, XPOSED_PATCH, MULTIPLEX,
             IL2CPP, PATCH_LIBS, FLUTTER, FRIDA, JIAGU, PRIVACY
@@ -149,6 +150,7 @@ public final class ApkMoreMenuOrder {
             case PROTECT: return context.getString(R.string.protect_reandroid_apkeditor);
             case CLONE: return context.getString(R.string.clone_apk);
             case USER_CERTS: return context.getString(R.string.user_certs_title);
+            case CHECK_USER_CERTS: return context.getString(R.string.check_user_certs_title);
             case TRANSLATE: return context.getString(R.string.apk_translate);
             case ADD_TOAST: return context.getString(R.string.add_toast_dialog);
             case REMOVE_TOASTS: return context.getString(R.string.remove_all_toasts);
@@ -195,6 +197,7 @@ public final class ApkMoreMenuOrder {
             case PROTECT: return R.drawable.lock_24px;
             case CLONE: return R.drawable.control_point_duplicate_24px;
             case USER_CERTS: return R.drawable.ic_shield_24;
+            case CHECK_USER_CERTS: return R.drawable.baseline_check_circle_24;
             case TRANSLATE: return R.drawable.language_24px;
             case ADD_TOAST: return R.drawable.add_24px;
             case REMOVE_TOASTS: return R.drawable.baseline_remove_circle_24;

@@ -5571,6 +5571,16 @@ abcdefghijklmnopqrstuvwxyz
     <string name="user_certs_message">האפליקציה תסמוך על התעודות שהתקנת במכשיר, למשל תעודה של סינון אינטרנט.</string>
     <string name="user_certs_deep">עריכה עמוקה: ביטול בדיקות התעודות גם בקוד. פחות מאובטח.</string>
     <string name="user_certs_debuggable">אפשרות ניפוי באגים (debuggable)</string>
+    <string name="check_user_certs_title">בדיקת אמון בתעודות משתמש</string>
+    <string name="check_user_certs_network_trusts">הגדרת הרשת: סומכת על תעודות משתמש</string>
+    <string name="check_user_certs_network_not">הגדרת הרשת: לא סומכת על תעודות משתמש</string>
+    <string name="check_user_certs_run_deep">הרצת בדיקה עמוקה (איטית יותר)</string>
+    <string name="check_user_certs_code_found">בקוד יש גם בדיקת תעודות משלו, שעדיין יכולה לחסום תעודת משתמש</string>
+    <string name="check_user_certs_code_not_found">לא נמצאה בקוד בדיקת תעודות משלו</string>
+    <string name="check_user_certs_show_on_info">הצג במסך המידע על ה-APK (בדיקת רשת בלבד; מהירה)</string>
+    <string name="user_cert_trust">סומך על תעודות משתמש</string>
+    <string name="user_cert_trust_yes">כן</string>
+    <string name="user_cert_trust_no">לא</string>
     <string name="multi_actions">כמה פעולות ביחד</string>
     <string name="multi_order_title">סדר הפעולות (החתימה בסוף)</string>
     <string name="multi_run">ביצוע</string>

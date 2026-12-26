@@ -63,6 +63,7 @@ import com.reandroid.archive.InputSource;
 import net.lingala.zip4j.ZipFile;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;

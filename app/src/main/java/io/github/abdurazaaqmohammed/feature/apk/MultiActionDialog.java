@@ -20,11 +20,16 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Future;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.feature.hardening.ApkHardener;
+import io.github.abdurazaaqmohammed.feature.hardening.ManifestHardening;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
+import io.github.abdurazaaqmohammed.re.apk.loginjection.LogInjector;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
@@ -52,7 +57,9 @@ final class MultiActionDialog {
         CERTS(R.string.multi_step_certs, "usercert"),
         CERTS_DEEP(R.string.multi_step_certs_deep, "usercert"),
         CLONE(R.string.clone_apk, "clone"),
-        TRANSLATE(R.string.apk_translate, "tr");
+        TRANSLATE(R.string.apk_translate, "tr"),
+        LOG_INJECT(R.string.log_inject_title, "loginject"),
+        HARDEN(R.string.hardening_title, "harden");
 
         final int label;
         final String suffix;
@@ -70,8 +77,12 @@ final class MultiActionDialog {
     static void show(MainActivity context, File apk, SplitBundleTools.Session session) {
         List<Step> available = new ArrayList<>();
         for (Step step : Step.values()) {
-            // A resource rename in one part of a split set breaks the other parts.
-            if (session == null || step != Step.REFACTOR) available.add(step);
+            // A resource rename in one part of a split set breaks the other
+            // parts, and manifest hardening rejects a split-required manifest
+            // outright, so both are single-APK only.
+            if (session == null || (step != Step.REFACTOR && step != Step.HARDEN)) {
+                available.add(step);
+            }
         }
         CharSequence[] names = new CharSequence[available.size()];
         boolean[] checked = new boolean[available.size()];
@@ -313,6 +324,40 @@ final class MultiActionDialog {
                 boolean changed = ApkTranslateDialog.translate(context, input, output,
                         translation, pm, new ApkTranslateDialog.Stats());
                 return changed ? output : input;
+            }
+            case LOG_INJECT: {
+                if (!hasDex(input)) return input;
+                LogInjector.Options options = new LogInjector.Options();
+                // Reuses whatever the dedicated Log Inject screen last saved,
+                // so the two stay consistent; its own defaults otherwise.
+                options.includeConstructors = settings.getBoolean("log_inject_constructors", true);
+                options.includeStaticInitializers = settings.getBoolean("log_inject_static_init", false);
+                options.skipLibraries = settings.getBoolean("log_inject_skip_libraries", true);
+                options.includeSynthetic = settings.getBoolean("log_inject_synthetic", false);
+                options.logExit = settings.getBoolean("log_inject_exit", true);
+                options.logArguments = settings.getBoolean("log_inject_arguments", false);
+                options.logReturnValues = settings.getBoolean("log_inject_return_values", false);
+                options.logFieldReads = settings.getBoolean("log_inject_field_reads", false);
+                options.logFieldWrites = settings.getBoolean("log_inject_field_writes", false);
+                options.logLevel = settings.getString("log_inject_level", "d");
+                options.outputMode = LogInjector.normalizeOutputMode(
+                        settings.getString("log_inject_output_mode", LogInjector.OUTPUT_FILE_AND_LOGCAT));
+                options.logFilePath = LogInjector.normalizeLogPath(
+                        settings.getString("log_inject_log_path", LogInjector.DEFAULT_LOG_PATH));
+                File workDir = new File(folder, "log_inject_" + System.nanoTime());
+                LogInjector.Result result = LogInjector.inject(input, workDir, options, logger);
+                return result.apk != null ? result.apk : input;
+            }
+            case HARDEN: {
+                // Only the manifest rules (debuggable/testOnly/allowBackup/
+                // cleartext): the same defaults the standalone dialog opens
+                // with. The heavier bytecode rewrites (string encryption,
+                // control-flow padding, debug guard) stay dialog-only, since
+                // the dialog itself also leaves them unchecked by default.
+                Set<ManifestHardening.Rule> rules = EnumSet.allOf(ManifestHardening.Rule.class);
+                File output = FileUtils.getUnusedFile(new File(folder, "hardened.apk"));
+                ApkHardener.Result result = ApkHardener.apply(context, input, rules, output);
+                return result.output() != null ? result.output() : input;
             }
             default:
                 return input;

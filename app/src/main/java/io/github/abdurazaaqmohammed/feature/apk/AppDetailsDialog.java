@@ -48,6 +48,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -431,6 +432,17 @@ public final class AppDetailsDialog {
                 if (ai.installOrigin != null && !ai.installOrigin.isEmpty()) {
                     TextView v = addRow(act, dialogContext, container, act.getString(R.string.install_origin), ai.installOrigin, null, false);
                     v.setOnLongClickListener(copy);
+                }
+                break;
+            }
+            case "detail:user_cert": {
+                if (ai.filePath != null && UserCertRow.enabled(act)) {
+                    List<File> apks = new ArrayList<>();
+                    apks.add(new File(ai.filePath));
+                    String[] splits = ai.appInfo == null ? null : ai.appInfo.splitSourceDirs;
+                    if (splits != null) for (String split : splits) apks.add(new File(split));
+                    TextView v = addRow(act, dialogContext, container, act.getString(R.string.user_cert_trust), "", null, false);
+                    UserCertRow.bind(act, v, apks);
                 }
                 break;
             }

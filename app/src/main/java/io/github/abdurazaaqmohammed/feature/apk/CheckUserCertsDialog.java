@@ -1,17 +1,14 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.preference.PreferenceManager;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.io.File;
 
@@ -58,19 +55,6 @@ final class CheckUserCertsDialog {
                 R.string.check_user_certs_run_deep, UiButtons.Variant.OUTLINED);
         deepButton.setPadding(deepButton.getPaddingLeft(), top, deepButton.getPaddingRight(), 0);
         column.addView(deepButton);
-
-        // No dedicated row for this in the main Settings screen (it is a custom,
-        // non-preference-framework screen) - saved directly here instead, same as
-        // "sign automatically" has no Settings-screen row of its own either.
-        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
-        MaterialSwitch showOnInfo = new MaterialSwitch(dialogContext);
-        showOnInfo.setText(R.string.check_user_certs_show_on_info);
-        showOnInfo.setChecked(settings.getBoolean("show_user_cert_on_info", false));
-        showOnInfo.setPadding(0, top, 0, 0);
-        AppFont.applyTo(showOnInfo);
-        showOnInfo.setOnCheckedChangeListener((button, checked) ->
-                settings.edit().putBoolean("show_user_cert_on_info", checked).apply());
-        column.addView(showOnInfo);
 
         AlertDialog dialog = DialogUtil.showHorizontal(builder
                 .setTitle(R.string.check_user_certs_title)

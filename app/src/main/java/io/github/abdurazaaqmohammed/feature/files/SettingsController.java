@@ -498,6 +498,12 @@ public class SettingsController {
 
         setupInstallInfoSetting(settingsDialog);
 
+        CompoundButton userCertInfo = settingsDialog.findViewById(R.id.showUserCertOnInfo);
+        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(activity);
+        userCertInfo.setChecked(defaults.getBoolean("show_user_cert_on_info", false));
+        userCertInfo.setOnCheckedChangeListener((buttonView, isChecked) ->
+                defaults.edit().putBoolean("show_user_cert_on_info", isChecked).apply());
+
         CompoundButton autosign = settingsDialog.findViewById(R.id.autosign);
         autosign.setChecked(settings.getBoolean("autosign", true));
         autosign.setOnCheckedChangeListener((buttonView, isChecked) -> settings.edit().putBoolean("autosign", isChecked).apply());

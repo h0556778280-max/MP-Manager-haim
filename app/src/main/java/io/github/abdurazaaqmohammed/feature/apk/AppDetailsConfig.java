@@ -48,6 +48,7 @@ public final class AppDetailsConfig {
             new ConfigItem("detail:version", R.string.version_name, R.drawable.baseline_info_24, ItemCategory.DETAIL, false),
             new ConfigItem("detail:apk_size", R.string.apk_size, R.drawable.baseline_info_24, ItemCategory.DETAIL, false),
             new ConfigItem("detail:signature", R.string.signature, R.drawable.baseline_check_circle_24, ItemCategory.DETAIL, false),
+            new ConfigItem("detail:user_cert", R.string.user_cert_trust, R.drawable.baseline_check_circle_24, ItemCategory.DETAIL, false),
             new ConfigItem("detail:first_install", R.string.first_install_date, R.drawable.baseline_info_24, ItemCategory.DETAIL, false),
             new ConfigItem("detail:last_updated", R.string.last_updated_date, R.drawable.baseline_info_24, ItemCategory.DETAIL, false),
             new ConfigItem("detail:apk_dir", R.string.apk_dir, R.drawable.folder_24px, ItemCategory.DETAIL, true),
@@ -122,6 +123,10 @@ public final class AppDetailsConfig {
                 List<String> loaded = AppGson.get().fromJson(json, type);
                 if (loaded != null) list.addAll(loaded);
             } catch (Exception ignored) {}
+        }
+        // A saved order lacks a new detail. Keep it with the details, not after the actions.
+        if (!list.isEmpty() && !list.contains("detail:user_cert")) {
+            list.add(list.indexOf("detail:signature") + 1, "detail:user_cert");
         }
         // Fill missing items
         for (ConfigItem item : ALL_ITEMS) {

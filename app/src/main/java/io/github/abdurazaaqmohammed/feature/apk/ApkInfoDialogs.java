@@ -1850,29 +1850,10 @@ public class ApkInfoDialogs {
 
         AlertDialog ad = adBuilder.create();
 
-        LinearLayout userCertRow = display.findViewById(R.id.userCertRow);
-        if (PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean("show_user_cert_on_info", false)) {
-            TextView userCertDisplay = display.findViewById(R.id.userCertDisplay);
-            userCertRow.setVisibility(View.VISIBLE);
-            userCertDisplay.setText(R.string.loading);
-            // Only the network-configuration check: it just reads the manifest and one
-            // small XML file, so it is cheap enough to run every time this dialog opens.
-            // The deep, code-scanning check stays a manual action (CheckUserCertsDialog).
-            AppExecutors.io().execute(() -> {
-                try {
-                    UserCertPatcher.TrustCheck result = UserCertPatcher.check(file, false);
-                    AppExecutors.runOnUiIfAlive(context, () -> {
-                        if (!ad.isShowing()) return;
-                        userCertDisplay.setText(result.networkConfig
-                                ? R.string.user_cert_trust_yes : R.string.user_cert_trust_no);
-                    });
-                } catch (Exception e) {
-                    AppExecutors.runOnUiIfAlive(context, () -> {
-                        if (ad.isShowing()) userCertRow.setVisibility(View.GONE);
-                    });
-                }
-            });
+        if (UserCertRow.enabled(context)) {
+            display.findViewById(R.id.userCertRow).setVisibility(View.VISIBLE);
+            UserCertRow.bind(context, display.findViewById(R.id.userCertDisplay),
+                    Collections.singletonList(file));
         }
 
         setupPermissionsSection(display, ad, filePath);

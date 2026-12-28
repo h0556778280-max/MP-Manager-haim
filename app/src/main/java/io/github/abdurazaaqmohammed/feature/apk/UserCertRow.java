@@ -59,6 +59,14 @@ final class UserCertRow {
         });
     }
 
+    static int codeText(UserCertPatcher.CodeChecks checks) {
+        return switch (checks) {
+            case NONE -> R.string.check_user_certs_code_not_found;
+            case ACTIVE -> R.string.check_user_certs_code_found;
+            case NEUTRALIZED -> R.string.check_user_certs_code_neutralized;
+        };
+    }
+
     private static void showCodeCheck(Activity context, List<File> apks) {
         AlertDialog dialog = DialogUtil.showHorizontal(BaseDialog.builder(context)
                 .setTitle(R.string.check_user_certs_title)
@@ -68,15 +76,14 @@ final class UserCertRow {
         AppExecutors.io().execute(() -> {
             int text;
             try {
-                boolean found = false;
+                UserCertPatcher.CodeChecks found = UserCertPatcher.CodeChecks.NONE;
                 for (File apk : apks) {
-                    if (UserCertPatcher.check(apk, true).codeChecks) {
-                        found = true;
-                        break;
-                    }
+                    UserCertPatcher.CodeChecks part = UserCertPatcher.check(apk, true).codeChecks;
+                    if (part != UserCertPatcher.CodeChecks.NONE) found = part;
+                    // One active check is sufficient for the answer.
+                    if (part == UserCertPatcher.CodeChecks.ACTIVE) break;
                 }
-                text = found ? R.string.check_user_certs_code_found
-                        : R.string.check_user_certs_code_not_found;
+                text = codeText(found);
             } catch (Exception | OutOfMemoryError e) {
                 text = R.string.check_user_certs_code_failed;
             }

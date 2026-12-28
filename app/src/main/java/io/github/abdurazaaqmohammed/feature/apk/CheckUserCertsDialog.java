@@ -86,9 +86,7 @@ final class CheckUserCertsDialog {
                     AppExecutors.runOnUiIfAlive(context, () -> {
                         if (!dialog.isShowing()) return;
                         codeResult.setVisibility(View.VISIBLE);
-                        codeResult.setText(result.codeChecks
-                                ? R.string.check_user_certs_code_found
-                                : R.string.check_user_certs_code_not_found);
+                        codeResult.setText(UserCertRow.codeText(result.codeChecks));
                         deepButton.setVisibility(View.GONE);
                     });
                 } catch (Exception e) {

@@ -5576,6 +5576,7 @@ abcdefghijklmnopqrstuvwxyz
     <string name="check_user_certs_network_not">הגדרת הרשת: לא סומכת על תעודות משתמש</string>
     <string name="check_user_certs_run_deep">הרצת בדיקה עמוקה (איטית יותר)</string>
     <string name="check_user_certs_code_found">בקוד יש גם בדיקת תעודות משלו, שעדיין יכולה לחסום תעודת משתמש</string>
+    <string name="check_user_certs_code_neutralized">בקוד יש בדיקות תעודות משלו, והן נערכו כך שלא יחסמו תעודת משתמש</string>
     <string name="check_user_certs_code_not_found">לא נמצאה בקוד בדיקת תעודות משלו</string>
     <string name="check_user_certs_show_on_info">הצגת אמון בתעודות משתמש בפרטי APK</string>
     <string name="check_user_certs_code_failed">בדיקת הקוד נכשלה. ייתכן שהאפליקציה גדולה מדי למכשיר</string>

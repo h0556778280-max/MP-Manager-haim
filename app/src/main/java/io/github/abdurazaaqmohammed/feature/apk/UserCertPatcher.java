@@ -5,6 +5,8 @@ import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
 import com.android.tools.smali.dexlib2.iface.Method;
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction;
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef;
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod;
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation;
@@ -98,6 +100,15 @@ public final class UserCertPatcher {
         return true;
     }
 
+    /** The certificate checks that are in the code. */
+    public enum CodeChecks {
+        NONE,
+        /** At least one check still has its own code. */
+        ACTIVE,
+        /** Each check accepts all certificates, as after the deep edit. */
+        NEUTRALIZED
+    }
+
     /** What a read-only scan found about an APK's trust of user-installed certificates. */
     public static final class TrustCheck {
         /** Some network security configuration in the APK already trusts user certificates. */
@@ -107,9 +118,9 @@ public final class UserCertPatcher {
          * or certificate pinner). Even with a trusting network configuration, such a check
          * can still block a user-installed certificate. Only filled in for a deep check.
          */
-        public final boolean codeChecks;
+        public final CodeChecks codeChecks;
 
-        TrustCheck(boolean networkConfig, boolean codeChecks) {
+        TrustCheck(boolean networkConfig, CodeChecks codeChecks) {
             this.networkConfig = networkConfig;
             this.codeChecks = codeChecks;
         }
@@ -125,7 +136,7 @@ public final class UserCertPatcher {
         try (ApkModule module = ApkModule.loadApkFile(apk)) {
             module.setLoadDefaultFramework(false);
             boolean networkConfig = networkConfigTrustsUser(module);
-            boolean codeChecks = deep && hasCodeCertChecks(module);
+            CodeChecks codeChecks = deep ? codeCertChecks(module) : CodeChecks.NONE;
             return new TrustCheck(networkConfig, codeChecks);
         }
     }
@@ -168,7 +179,8 @@ public final class UserCertPatcher {
     }
 
     /** The same dex scan {@link #patchDexFiles} uses to find code to remove, read-only. */
-    private static boolean hasCodeCertChecks(ApkModule module) throws IOException {
+    private static CodeChecks codeCertChecks(ApkModule module) throws IOException {
+        CodeChecks result = CodeChecks.NONE;
         for (InputSource source : module.getZipEntryMap().toArray()) {
             if (!DEX_NAME.matcher(source.getAlias()).matches()) continue;
             byte[] bytes = read(source);
@@ -177,11 +189,42 @@ public final class UserCertPatcher {
             DexBackedDexFile dex = new DexBackedDexFile(Opcodes.forApi(api), bytes);
             for (ClassDef classDef : dex.getClasses()) {
                 for (Method method : classDef.getMethods()) {
-                    if (replacement(classDef, method) != null) return true;
+                    if (!isCheck(classDef, method)) continue;
+                    Method neutral = replacement(classDef, method);
+                    if (neutral == null) continue;
+                    if (!sameCode(method, neutral)) return CodeChecks.ACTIVE;
+                    result = CodeChecks.NEUTRALIZED;
                 }
             }
         }
-        return false;
+        return result;
+    }
+
+    /**
+     * Excludes the methods that do not decide about a certificate: the issuer list,
+     * and the OkHttp overloads that only call another check.
+     */
+    private static boolean isCheck(ClassDef classDef, Method method) {
+        if ("getAcceptedIssuers".equals(method.getName())) return false;
+        if (!classDef.getType().endsWith("/CertificatePinner;")) return true;
+        List<? extends CharSequence> types = method.getParameterTypes();
+        return types.size() == 2 && ("Ljava/util/List;".contentEquals(types.get(1))
+                || "Lkotlin/jvm/functions/Function0;".contentEquals(types.get(1)));
+    }
+
+    /** Compares the operations and the constants. Register numbers can differ. */
+    private static boolean sameCode(Method method, Method other) {
+        return operations(method).equals(operations(other));
+    }
+
+    private static List<String> operations(Method method) {
+        List<String> operations = new ArrayList<>();
+        for (Instruction instruction : method.getImplementation().getInstructions()) {
+            if (instruction.getOpcode() == Opcode.NOP) continue;
+            operations.add(instruction.getOpcode() + (instruction instanceof NarrowLiteralInstruction
+                    ? " " + ((NarrowLiteralInstruction) instruction).getNarrowLiteral() : ""));
+        }
+        return operations;
     }
 
     private static void addConfig(ApkModule module, ResXmlElement application) throws IOException {

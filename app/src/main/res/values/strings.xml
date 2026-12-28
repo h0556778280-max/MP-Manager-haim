@@ -4442,6 +4442,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="check_user_certs_network_not">Network configuration: does not trust user certificates</string>
     <string name="check_user_certs_run_deep">Run a deep check (slower)</string>
     <string name="check_user_certs_code_found">The code also has its own certificate check, which can still block a user certificate even so</string>
+    <string name="check_user_certs_code_neutralized">The code has its own certificate checks, and they were edited to accept all certificates</string>
     <string name="check_user_certs_code_not_found">No certificate check of its own was found in the code</string>
     <string name="check_user_certs_show_on_info">Show user certificate trust in APK details</string>
     <string name="check_user_certs_code_failed">The code check failed. The app can be too large for this device.</string>

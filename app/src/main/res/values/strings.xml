@@ -4457,22 +4457,13 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="multi_step_certs">User certificates: simple edit</string>
     <string name="multi_step_certs_deep">User certificates: deep edit</string>
     <string name="apk_translate">Translate APK</string>
-    <string name="apk_translate_from">Translate from</string>
-    <string name="apk_translate_to">Translate to</string>
-    <string name="apk_translate_default_language">App default (usually English)</string>
-    <string name="apk_translate_missing_only">Translate only missing strings</string>
-    <string name="apk_translate_same_language">Select two different languages</string>
     <string name="apk_translate_nothing">No string was translated</string>
     <string name="apk_translate_done">Translated %1$d, kept %2$d in the source language. Saved %3$s</string>
     <string name="about_credits">Credit to @א.מ.ד from the Mitmachim Top forum for the translation code.\nCredit to @cfopuser from the Mitmachim Top forum for the user certificate support code.</string>
-    <string name="apk_translate_glossary">Glossary (one line for each term: source=translation)</string>
-    <string name="apk_translate_keep">Words that stay unchanged (comma separated)</string>
-    <string name="apk_translate_review">Review the translation before the build</string>
-    <string name="apk_translate_review_title">Review: tap a line to edit</string>
-    <string name="apk_translate_build">Build APK</string>
-    <string name="apk_translate_cancelled">Translation cancelled</string>
-    <string name="apk_translate_bad_tokens">The placeholders or tags do not match the source</string>
-    <string name="apk_translate_device">On the phone (add-on, ML Kit by Google)</string>
+    <string name="apk_translate_device">Offline (add-on, ML Kit by Google)</string>
     <string name="apk_translate_addon_missing">Install the add-on MP-Translate-Addon first</string>
-    <string name="apk_translate_device_wait">Translating on the phone. The first use downloads a language model.</string>
+    <string name="apk_translate_device_wait">Translating on the phone</string>
+    <string name="apk_translate_online">Online (Gemini)</string>
+    <string name="apk_translate_key_missing">Enter a Gemini API key</string>
+    <string name="apk_translate_no_network">No internet connection. Check the connection and try again.</string>
 </resources>

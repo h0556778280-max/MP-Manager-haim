@@ -103,28 +103,14 @@ final class MultiActionDialog {
             // The deep edit includes the simple edit.
             if (selected.contains(Step.CERTS_DEEP)) selected.remove(Step.CERTS);
             dialog.dismiss();
-            if (selected.contains(Step.TRANSLATE)) {
-                // Reads the APK's source languages before the combined dialog
-                // opens, so the translate settings can be shown inline in it.
-                AppExecutors.io().execute(() -> {
-                    try {
-                        List<String> sources = ApkTranslateDialog.loadSources(context, apk);
-                        AppExecutors.runOnUiIfAlive(context,
-                                () -> showOrder(context, apk, session, selected, sources));
-                    } catch (Exception e) {
-                        AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
-                    }
-                });
-            } else {
-                showOrder(context, apk, session, selected, null);
-            }
+            showOrder(context, apk, session, selected);
         });
     }
 
     /** Shows the order of the actions, with each selected action's own settings inline,
      *  and lets the user change the order. */
     private static void showOrder(MainActivity context, File apk, SplitBundleTools.Session session,
-                                  List<Step> steps, List<String> translateSources) {
+                                  List<Step> steps) {
         String oldPackage;
         try (ApkModule module = ApkModule.loadApkFile(apk)) {
             oldPackage = module.getAndroidManifest().getPackageName();
@@ -171,9 +157,9 @@ final class MultiActionDialog {
         QuickEditPanel finalQuickPanel = quickPanel;
 
         ApkTranslateDialog.Panel translatePanel = null;
-        if (steps.contains(Step.TRANSLATE) && translateSources != null) {
+        if (steps.contains(Step.TRANSLATE)) {
             column.addView(sectionLabel(dialogContext, context.getString(R.string.apk_translate)));
-            translatePanel = ApkTranslateDialog.buildPanel(context, dialogContext, translateSources);
+            translatePanel = ApkTranslateDialog.buildPanel(context, dialogContext);
             column.addView(translatePanel.view);
         }
         ApkTranslateDialog.Panel finalTranslatePanel = translatePanel;

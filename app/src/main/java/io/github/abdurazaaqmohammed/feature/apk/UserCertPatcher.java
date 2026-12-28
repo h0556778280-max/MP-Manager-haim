@@ -53,7 +53,6 @@ public final class UserCertPatcher {
 
     private static final int ID_NETWORK_SECURITY_CONFIG = 0x01010527;
     private static final int ID_DEBUGGABLE = 0x0101000f;
-    private static final int ID_USES_CLEARTEXT = 0x010104ec;
     private static final String CONFIG_NAME = "mp_user_certificates";
     private static final Pattern DEX_NAME = Pattern.compile("classes\\d*\\.dex");
 
@@ -75,14 +74,17 @@ public final class UserCertPatcher {
             ResXmlElement application = manifest.getApplicationElement();
             if (!split) {
                 if (application == null) throw new IOException("APK has no application element");
-                logger.logMessage("Adding the network security configuration");
-                addConfig(module, application);
-                if (debuggable) {
+                boolean addedConfig = addConfig(module, application, logger);
+                boolean addedDebug = false;
+                if (debuggable && application.searchAttributeByResourceId(ID_DEBUGGABLE) == null) {
                     application.getOrCreateAndroidAttribute("debuggable", ID_DEBUGGABLE)
                             .setValueAsBoolean(true);
+                    addedDebug = true;
                 }
-                manifest.refresh();
-                changed = true;
+                if (addedConfig || addedDebug) {
+                    manifest.refresh();
+                    changed = true;
+                }
             }
             if (deep) changed |= patchDexFiles(module, logger);
             if (!changed) return false;
@@ -257,30 +259,19 @@ public final class UserCertPatcher {
         return operations;
     }
 
-    private static void addConfig(ApkModule module, ResXmlElement application) throws IOException {
+    /**
+     * Adds the network security configuration of
+     * https://github.com/cfopuser/netfree-apk-editor. Does nothing when the APK already
+     * names one: that tool leaves an existing configuration as it is, not replaced.
+     */
+    private static boolean addConfig(ApkModule module, ResXmlElement application, APKLogger logger)
+            throws IOException {
+        if (application.searchAttributeByResourceId(ID_NETWORK_SECURITY_CONFIG) != null) {
+            return false;
+        }
+        logger.logMessage("Adding the network security configuration");
         TableBlock table = module.getTableBlock();
         if (table == null) throw new IOException("APK has no resources.arsc");
-        ResXmlAttribute current =
-                application.searchAttributeByResourceId(ID_NETWORK_SECURITY_CONFIG);
-        ResXmlAttribute cleartext = application.searchAttributeByResourceId(ID_USES_CLEARTEXT);
-        // A configuration overrides usesCleartextTraffic. Keep the old behavior.
-        boolean allowCleartext = current != null || cleartext == null || cleartext.getData() != 0;
-        byte[] xml = buildConfig(allowCleartext);
-
-        if (current != null) {
-            boolean replaced = false;
-            ResourceEntry resource = table.getResource(current.getData());
-            if (resource != null) {
-                for (Entry entry : resource) {
-                    String path = entry.getValueAsString();
-                    if (path != null && path.startsWith("res/")) {
-                        module.add(new ByteInputSource(xml, path));
-                        replaced = true;
-                    }
-                }
-            }
-            if (replaced) return;
-        }
         PackageBlock target = null;
         for (PackageBlock pkg : table.listPackages()) {
             target = pkg;
@@ -290,25 +281,22 @@ public final class UserCertPatcher {
         String path = "res/xml/" + CONFIG_NAME + ".xml";
         Entry entry = target.getOrCreate("", "xml", CONFIG_NAME);
         entry.setValueAsString(path);
-        module.add(new ByteInputSource(xml, path));
+        module.add(new ByteInputSource(buildConfig(), path));
         application.getOrCreateAndroidAttribute("networkSecurityConfig", ID_NETWORK_SECURITY_CONFIG)
                 .setValueAsResourceId(entry.getResourceId());
+        return true;
     }
 
-    private static byte[] buildConfig(boolean allowCleartext) {
+    private static byte[] buildConfig() {
         ResXmlDocument document = new ResXmlDocument();
         ResXmlElement root = document.newElement("network-security-config");
-        ResXmlElement base = root.newElement("base-config");
-        if (allowCleartext) {
-            base.getOrCreateAttribute(null, null, "cleartextTrafficPermitted", 0)
-                    .setValueAsBoolean(true);
-        }
-        ResXmlElement anchors = base.newElement("trust-anchors");
+        ResXmlElement anchors = root.newElement("base-config").newElement("trust-anchors");
         anchors.newElement("certificates")
                 .getOrCreateAttribute(null, null, "src", 0).setValueAsString("system");
-        ResXmlElement user = anchors.newElement("certificates");
-        user.getOrCreateAttribute(null, null, "src", 0).setValueAsString("user");
-        user.getOrCreateAttribute(null, null, "overridePins", 0).setValueAsBoolean(true);
+        anchors.newElement("certificates")
+                .getOrCreateAttribute(null, null, "src", 0).setValueAsString("user");
+        root.newElement("debug-overrides").newElement("trust-anchors").newElement("certificates")
+                .getOrCreateAttribute(null, null, "src", 0).setValueAsString("user");
         document.refreshFull();
         return document.getBytes();
     }

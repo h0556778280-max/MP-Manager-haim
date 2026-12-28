@@ -775,6 +775,10 @@ public class ApkInfoDialogs {
             SplitBundleTools.cloneAll(context, session);
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             SplitBundleTools.trustUserCertificatesAll(context, session);
+        } else if (ApkMoreMenuOrder.CHECK_USER_CERTS.equals(actionId)) {
+            List<File> apks = new ArrayList<>();
+            for (int i = 0; i < session.entries.size(); i++) apks.add(session.current(i));
+            CheckUserCertsDialog.show(context, apks);
         } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
             ApkTranslateDialog.show(context, session.current(session.baseIndex()), session);
         } else {
@@ -1166,7 +1170,7 @@ public class ApkInfoDialogs {
         } else if (ApkMoreMenuOrder.USER_CERTS.equals(actionId)) {
             UserCertDialog.show(context, file);
         } else if (ApkMoreMenuOrder.CHECK_USER_CERTS.equals(actionId)) {
-            CheckUserCertsDialog.show(context, file);
+            CheckUserCertsDialog.show(context, Collections.singletonList(file));
         } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
             ApkTranslateDialog.show(context, file, null);
         } else if (ApkMoreMenuOrder.ADD_TOAST.equals(actionId)) {

@@ -41,7 +41,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -54,8 +53,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 
-import com.apk.axml.aXMLDecoder;
-import com.apk.axml.serializableItems.XMLEntry;
 import com.android.tools.smali.baksmali.Adaptors.ClassDefinition;
 import com.android.tools.smali.baksmali.formatter.BaksmaliWriter;
 import com.android.tools.smali.dexlib2.writer.io.MemoryDataStore;
@@ -1097,13 +1094,9 @@ public class DexTools {
                     } else {
                         ArchivePasswordPrompt.extractEntry((android.app.Activity) context.context(), zipFile, fullPath, tempFile);
                     }
-                    if (isNonBaseSplitApkInBundle(context.context(), zipFile, name, tempFile)) {
-                        context.uiHandler().post(() -> {
-                            context.noteArchiveParent(tempFile, zipFile, fullPath);
-                            context.loadZipFolderInPane(tempFile, "", pane1, true);
-                        });
-                        return;
-                    }
+                    // A split APK (e.g. config.arm64_v8a.apk) does not parse alone with
+                    // PackageManager; the APK info screen already falls back to reading its
+                    // manifest directly, so it opens the same way as any other .apk entry.
                     context.uiHandler().post(() -> openWith.openWithDefaults(tempFile, name, zipFile, fullPath, () -> {
                     if(name.endsWith(".dex")) {
                         if (ArchiveBrowseUtil.isZipLike(zipFile))
@@ -1609,100 +1602,6 @@ public class DexTools {
         } catch (Exception ignored) {
         }
         return 28;
-    }
-
-    private static boolean isSplitBundleArchive(File archive) {
-        if (archive == null) return false;
-        String lower = archive.getName().toLowerCase(Locale.ROOT);
-        return lower.endsWith(".apks") || lower.endsWith(".apk+") || lower.endsWith(".xapk")
-                || lower.endsWith(".apkm") || lower.endsWith(".aspk");
-    }
-
-    private static boolean isExplicitBaseApkName(String lowerSimpleName) {
-        return "base.apk".equals(lowerSimpleName)
-                || "base-master.apk".equals(lowerSimpleName)
-                || "base_master.apk".equals(lowerSimpleName)
-                || "master.apk".equals(lowerSimpleName)
-                || "main.apk".equals(lowerSimpleName)
-                || "standalone.apk".equals(lowerSimpleName);
-    }
-
-    private static boolean isExplicitSplitApkName(String lowerSimpleName) {
-        return lowerSimpleName.startsWith("split_")
-                || lowerSimpleName.startsWith("split.")
-                || lowerSimpleName.startsWith("split-")
-                || lowerSimpleName.startsWith("config.")
-                || lowerSimpleName.startsWith("config_")
-                || lowerSimpleName.startsWith("config-")
-                || lowerSimpleName.startsWith("base-")
-                || lowerSimpleName.startsWith("base_")
-                || lowerSimpleName.contains(".config.")
-                || lowerSimpleName.contains("-config.")
-                || lowerSimpleName.contains("_config.");
-    }
-
-    private static boolean bundleContainsExplicitBaseApk(File outerArchive) {
-        try (ZipFile zf = new ZipFile(outerArchive)) {
-            List<FileHeader> headers = zf.getFileHeaders();
-            if (headers == null) return false;
-            for (FileHeader fh : headers) {
-                if (fh == null || fh.isDirectory() || fh.getFileName() == null) continue;
-                String simple = new File(fh.getFileName()).getName().toLowerCase(Locale.ROOT);
-                if (isExplicitBaseApkName(simple)) return true;
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
-    }
-
-    private static boolean hasManifestSplitAttribute(File apkFile) {
-        try (ZipFile zf = new ZipFile(apkFile)) {
-            FileHeader fh = zf.getFileHeader("AndroidManifest.xml");
-            if (fh == null) return false;
-            try (InputStream is = zf.getInputStream(fh)) {
-                List<XMLEntry> entries = new aXMLDecoder(is).decode();
-                if (entries == null) return false;
-                for (XMLEntry entry : entries) {
-                    if (entry == null) continue;
-                    String rawTag = entry.getTag();
-                    if (rawTag == null) continue;
-                    String trimmed = rawTag.trim();
-                    if ("=\"".equals(entry.getMiddleTag())) {
-                        if (("split".equals(trimmed) || "android:split".equals(trimmed))
-                                && !TextUtils.isEmpty(entry.getValue())) {
-                            return true;
-                        }
-                        continue;
-                    }
-                    if ("<application".equals(trimmed) || "<application>".equals(trimmed)
-                            || "<application/>".equals(trimmed) || trimmed.startsWith("<application ")) {
-                        break;
-                    }
-                    if (trimmed.startsWith("<manifest ")
-                            && (trimmed.contains(" split=\"") || trimmed.contains(" android:split=\""))) {
-                        return true;
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
-    }
-
-    private static boolean isNonBaseSplitApkInBundle(Context ctx, File outerArchive, String entryName, File stagedApk) {
-        if (!isSplitBundleArchive(outerArchive) || entryName == null) return false;
-        String lowerSimple = new File(entryName).getName().toLowerCase(Locale.ROOT);
-        if (!lowerSimple.endsWith(".apk") || !ArchiveBrowseUtil.isBrowsable(stagedApk)) return false;
-        if (isExplicitBaseApkName(lowerSimple)) return false;
-        if (isExplicitSplitApkName(lowerSimple)) return true;
-        if (bundleContainsExplicitBaseApk(outerArchive)) return true;
-        try {
-            PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(stagedApk.getPath(), 0);
-            if (pi == null || pi.applicationInfo == null) return true;
-        } catch (Exception ignored) {
-            return true;
-        }
-        return hasManifestSplitAttribute(stagedApk);
     }
 
     private int dexNameNumber(String name) {

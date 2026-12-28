@@ -141,6 +141,36 @@ public final class UserCertPatcher {
         }
     }
 
+    /**
+     * The same check, over every APK file of a split bundle. Trusts user certificates
+     * only when every file does. One active code check anywhere is enough for the answer.
+     * An APK that fails to read is skipped, unless every one of them fails.
+     */
+    public static TrustCheck checkAll(List<File> apks, boolean deep) throws Exception {
+        boolean networkConfig = true;
+        CodeChecks codeChecks = CodeChecks.NONE;
+        int read = 0;
+        Exception failure = null;
+        for (File apk : apks) {
+            TrustCheck result;
+            try {
+                result = check(apk, deep);
+            } catch (Exception e) {
+                failure = e;
+                continue;
+            }
+            read++;
+            if (!result.networkConfig) networkConfig = false;
+            if (result.codeChecks == CodeChecks.ACTIVE) {
+                codeChecks = CodeChecks.ACTIVE;
+            } else if (result.codeChecks == CodeChecks.NEUTRALIZED && codeChecks == CodeChecks.NONE) {
+                codeChecks = CodeChecks.NEUTRALIZED;
+            }
+        }
+        if (read == 0 && failure != null) throw failure;
+        return new TrustCheck(read > 0 && networkConfig, codeChecks);
+    }
+
     private static boolean networkConfigTrustsUser(ApkModule module) throws IOException {
         AndroidManifestBlock manifest = module.getAndroidManifest();
         if (manifest == null) return false;

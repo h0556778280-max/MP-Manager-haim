@@ -11,6 +11,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
+import java.util.Collections;
+import java.util.List;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
@@ -31,6 +33,11 @@ final class CheckUserCertsDialog {
     }
 
     static void show(MainActivity context, File file) {
+        show(context, Collections.singletonList(file));
+    }
+
+    /** {@code apks} holds every APK file to check: one file, or a whole split bundle. */
+    static void show(MainActivity context, List<File> apks) {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
         Context dialogContext = builder.getContext();
         float density = dialogContext.getResources().getDisplayMetrics().density;
@@ -63,7 +70,7 @@ final class CheckUserCertsDialog {
 
         AppExecutors.io().execute(() -> {
             try {
-                UserCertPatcher.TrustCheck result = UserCertPatcher.check(file, false);
+                UserCertPatcher.TrustCheck result = UserCertPatcher.checkAll(apks, false);
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     if (!dialog.isShowing()) return;
                     networkResult.setText(result.networkConfig
@@ -82,7 +89,7 @@ final class CheckUserCertsDialog {
             deepButton.setText(R.string.loading);
             AppExecutors.io().execute(() -> {
                 try {
-                    UserCertPatcher.TrustCheck result = UserCertPatcher.check(file, true);
+                    UserCertPatcher.TrustCheck result = UserCertPatcher.checkAll(apks, true);
                     AppExecutors.runOnUiIfAlive(context, () -> {
                         if (!dialog.isShowing()) return;
                         codeResult.setVisibility(View.VISIBLE);

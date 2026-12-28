@@ -334,6 +334,17 @@ final class ApkTranslateDialog {
         return tags;
     }
 
+    private static TextInputLayout field(Context context, String label) {
+        return MpFields.outlinedText(context, label, null, false);
+    }
+
+    private static void add(LinearLayout column, View view) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = Math.round(6 * column.getResources().getDisplayMetrics().density);
+        column.addView(view, params);
+    }
+
     private static String text(EditText input) {
         return String.valueOf(input.getText()).trim();
     }

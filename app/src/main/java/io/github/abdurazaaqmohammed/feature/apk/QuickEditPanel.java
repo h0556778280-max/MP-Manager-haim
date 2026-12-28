@@ -1,5 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Environment;
 import android.text.TextUtils;
@@ -40,8 +41,8 @@ final class QuickEditPanel {
     private String iconPath;
 
     /** The clone action sets the package name itself, so it hides that field here. */
-    QuickEditPanel(Context context, File apk, boolean withPackage, boolean withIcon)
-            throws IOException {
+    QuickEditPanel(Activity activity, Context context, File apk, boolean withPackage,
+                   boolean withIcon) throws IOException {
         view = new LinearLayout(context);
         view.setOrientation(LinearLayout.VERTICAL);
         String currentPackage;
@@ -71,10 +72,10 @@ final class QuickEditPanel {
         EditText locationInput = location.getEditText();
         if (locationInput != null) locationInput.setText("");
         view.addView(location);
-        if (withIcon) addIconButton(context);
+        if (withIcon) addIconButton(activity, context);
     }
 
-    private void addIconButton(Context context) {
+    private void addIconButton(Activity activity, Context context) {
         MaterialButton button = new MaterialButton(context, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         button.setText(R.string.select_icon);
@@ -88,7 +89,7 @@ final class QuickEditPanel {
             properties.offset = Environment.getExternalStorageDirectory();
             properties.preferenceKey = "icon";
             properties.extensions = new String[]{"png", "webp", "jpg", "jpeg"};
-            FilePickerDialog picker = new FilePickerDialog(context, properties);
+            FilePickerDialog picker = new FilePickerDialog(activity, properties);
             picker.setTitle(context.getString(R.string.select_icon));
             picker.setDialogSelectionListener(files -> {
                 if (files == null || files.length == 0 || TextUtils.isEmpty(files[0])) return;

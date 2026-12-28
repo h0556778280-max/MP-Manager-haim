@@ -36,6 +36,7 @@ import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.ui.main.ApkManifestEditor;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -51,6 +52,7 @@ import mt.modder.hub.apkCloner.util.ApkCloner;
 final class MultiActionDialog {
 
     private enum Step {
+        QUICK_EDIT(R.string.quick_edit, "edit"),
         OPTIMIZE(R.string.optimize_apk, "opt"),
         REFACTOR(R.string.multi_step_refactor, "refactor"),
         REMOVE_TOASTS(R.string.remove_all_toasts, "notoast"),
@@ -154,6 +156,19 @@ final class MultiActionDialog {
         TextInputLayout packageField = field;
         EditText packageInput = input;
 
+        QuickEditPanel quickPanel = null;
+        if (steps.contains(Step.QUICK_EDIT)) {
+            try {
+                quickPanel = new QuickEditPanel(dialogContext, apk, !steps.contains(Step.CLONE));
+            } catch (Exception e) {
+                new ErrorUtil(context).showError(e);
+                return;
+            }
+            column.addView(sectionLabel(dialogContext, context.getString(R.string.quick_edit)));
+            column.addView(quickPanel.view);
+        }
+        QuickEditPanel finalQuickPanel = quickPanel;
+
         ApkTranslateDialog.Panel translatePanel = null;
         if (steps.contains(Step.TRANSLATE) && translateSources != null) {
             column.addView(sectionLabel(dialogContext, context.getString(R.string.apk_translate)));
@@ -181,6 +196,12 @@ final class MultiActionDialog {
                     return;
                 }
             }
+            ApkManifestEditor.Changes edits = null;
+            if (finalQuickPanel != null) {
+                edits = finalQuickPanel.read();
+                if (edits == null) return;
+                edits.onlyExistingLabel = session != null;
+            }
             ApkTranslateDialog.Request translation = null;
             if (finalTranslatePanel != null) {
                 try {
@@ -191,7 +212,9 @@ final class MultiActionDialog {
                 }
             }
             dialog.dismiss();
+            // A quick edit of the package name also renames the parts of a split set.
             String target = newPackage;
+            ApkManifestEditor.Changes finalEdits = edits;
             ApkTranslateDialog.Request finalTranslation = translation;
             // Signing runs last: with "sign automatically" checked it asks for the
             // key password or biometric right after this dialog, same as every
@@ -199,15 +222,15 @@ final class MultiActionDialog {
             if (signRow.isChecked()) {
                 SignWrapper.requireAuth(context, signer -> {
                     if (session == null) {
-                        runSingle(context, apk, steps, target, finalTranslation, signer);
+                        runSingle(context, apk, steps, target, finalEdits, finalTranslation, signer);
                     } else {
-                        runBundle(context, session, steps, target, finalTranslation, signer);
+                        runBundle(context, session, steps, target, finalEdits, finalTranslation, signer);
                     }
                 });
             } else if (session == null) {
-                runSingle(context, apk, steps, target, finalTranslation, null);
+                runSingle(context, apk, steps, target, finalEdits, finalTranslation, null);
             } else {
-                runBundle(context, session, steps, target, finalTranslation, null);
+                runBundle(context, session, steps, target, finalEdits, finalTranslation, null);
             }
         });
     }
@@ -268,12 +291,20 @@ final class MultiActionDialog {
 
     /** Runs one step. Returns the input if the step has nothing to change. */
     private static File apply(MainActivity context, Step step, File input, String newPackage,
+                              ApkManifestEditor.Changes edits,
                               ApkTranslateDialog.Request translation, ProgressManager pm)
             throws Exception {
         APKLogger logger = pm.getLogger();
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
         File folder = input.getParentFile();
         switch (step) {
+            case QUICK_EDIT: {
+                // The editor writes in place, so it works on a copy.
+                File output = FileUtils.getUnusedFile(new File(folder, "quickedit.apk"));
+                FileUtils.copyFile(input, output);
+                new ApkManifestEditor(context, null, null).applyQuickEdit(output, edits);
+                return output;
+            }
             case OPTIMIZE:
                 return ApkOptimizer.optimize(context, input,
                         settings.getBoolean("delFiles", true), settings, logger);
@@ -365,6 +396,7 @@ final class MultiActionDialog {
     }
 
     private static File chain(MainActivity context, List<Step> steps, File input, String newPackage,
+                              ApkManifestEditor.Changes edits,
                               ApkTranslateDialog.Request translation, ProgressManager pm)
             throws Exception {
         File current = input;
@@ -373,7 +405,7 @@ final class MultiActionDialog {
             String label = context.getString(steps.get(i).label);
             pm.getLogger().logMessage((i + 1) + "/" + steps.size() + " " + label);
             pm.setText(label);
-            current = apply(context, steps.get(i), current, newPackage, translation, pm);
+            current = apply(context, steps.get(i), current, newPackage, edits, translation, pm);
         }
         return current;
     }
@@ -386,11 +418,13 @@ final class MultiActionDialog {
 
     private static void runBundle(MainActivity context, SplitBundleTools.Session session,
                                   List<Step> steps, String newPackage,
+                                  ApkManifestEditor.Changes edits,
                                   ApkTranslateDialog.Request translation, SignWrapper signer) {
         String[] rename = null;
-        if (newPackage != null) {
+        String renamed = newPackage != null ? newPackage : edits == null ? null : edits.packageName;
+        if (renamed != null) {
             try (ApkModule module = ApkModule.loadApkFile(session.current(session.baseIndex()))) {
-                rename = new String[]{module.getAndroidManifest().getPackageName(), newPackage};
+                rename = new String[]{module.getAndroidManifest().getPackageName(), renamed};
             } catch (Exception e) {
                 new ErrorUtil(context).showError(e);
                 return;
@@ -399,7 +433,7 @@ final class MultiActionDialog {
         SplitBundleTools.runAll(context, session, suffix(steps), (s, pm) -> {
             for (int i = 0; i < s.entries.size(); i++) {
                 File source = s.current(i);
-                File result = chain(context, steps, source, newPackage, translation, pm);
+                File result = chain(context, steps, source, newPackage, edits, translation, pm);
                 if (!result.equals(source)) {
                     //noinspection ResultOfMethodCallIgnored
                     result.setLastModified(Math.max(System.currentTimeMillis(),
@@ -410,8 +444,8 @@ final class MultiActionDialog {
     }
 
     private static void runSingle(MainActivity context, File apk, List<Step> steps,
-                                  String newPackage, ApkTranslateDialog.Request translation,
-                                  SignWrapper signer) {
+                                  String newPackage, ApkManifestEditor.Changes edits,
+                                  ApkTranslateDialog.Request translation, SignWrapper signer) {
         ProgressManager pm = new ProgressManager(context, false)
                 .setOperation(R.string.multi_actions)
                 .setFile(apk.getName())
@@ -427,7 +461,7 @@ final class MultiActionDialog {
                 if (!work.mkdirs()) throw new IOException(work.getPath());
                 File start = new File(work, "input.apk");
                 FileUtils.copyFile(apk, start);
-                File result = chain(context, steps, start, newPackage, translation, pm);
+                File result = chain(context, steps, start, newPackage, edits, translation, pm);
                 pm.control().checkpoint();
                 String stem = apk.getName().replaceFirst("(?i)\\.apk$", "");
                 output = FileUtils.getUnusedFile(

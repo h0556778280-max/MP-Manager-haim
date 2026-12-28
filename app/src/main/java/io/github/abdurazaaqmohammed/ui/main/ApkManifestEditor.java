@@ -287,6 +287,125 @@ public class ApkManifestEditor {
         }
     }
 
+    /** New manifest values. A null field keeps the current value. */
+    public static final class Changes {
+        public String packageName;
+        public String appName;
+        public String versionCode;
+        public String versionName;
+        public String minSdk;
+        public String targetSdk;
+        /** The dropdown index. "3" removes the attribute. */
+        public String installLocation;
+        /** Set for the parts of a split set: do not add a label to a part without one. */
+        public boolean onlyExistingLabel;
+    }
+
+    private static void applyChanges(List<XMLEntry> entries, Changes changes) {
+        boolean foundMinSdk2 = false;
+        boolean foundInstallLocation = false;
+        int entryToRemove = -1;
+        int manifestStart = -1;
+        int lastManifestAttr = -1;
+        for (int i = 0, entriesSize = entries.size(); i < entriesSize; i++) {
+            XMLEntry e = entries.get(i);
+            String tag = e.getTag();
+            String trimmed = tag != null ? tag.trim() : "";
+            if (manifestStart < 0 && ("<manifest".equals(trimmed)
+                    || "<manifest>".equals(trimmed) || trimmed.startsWith("<manifest "))) {
+                manifestStart = i;
+                lastManifestAttr = i;
+            } else if (manifestStart >= 0 && lastManifestAttr == i - 1
+                    && "=\"".equals(e.getMiddleTag())) {
+                lastManifestAttr = i;
+            }
+            if (isInlinedElement(e)) {
+                // One line can carry several edited
+                // attributes (<uses-sdk
+                // android:minSdkVersion=.. android:targetSdkVersion=.. />
+                // is always inlined by the decoder), so every
+                // pending change is applied to the tag text
+                // instead of only the first matching one.
+                if (changes.minSdk != null && tag.contains("android:minSdkVersion")) {
+                    setInlineAttr(e, "android:minSdkVersion", changes.minSdk);
+                    foundMinSdk2 = true;
+                    tag = e.getTag();
+                }
+                if (changes.targetSdk != null && tag.contains("android:targetSdkVersion")) {
+                    setInlineAttr(e, "android:targetSdkVersion", changes.targetSdk);
+                }
+                continue;
+            }
+            if (changes.packageName != null && trimmed.equals("package"))
+                e.setValue(changes.packageName);
+            else if (changes.versionCode != null && trimmed.equals("android:versionCode"))
+                e.setValue(changes.versionCode);
+            else if (changes.versionName != null && trimmed.equals("android:versionName"))
+                e.setValue(changes.versionName);
+            else if (!foundMinSdk2 && changes.minSdk != null && trimmed.equals("android:minSdkVersion")) {
+                foundMinSdk2 = true;
+                e.setValue(changes.minSdk);
+            } else if (changes.targetSdk != null && trimmed.equals("android:targetSdkVersion"))
+                e.setValue(changes.targetSdk);
+            else if (changes.installLocation != null && trimmed.equals("android:installLocation")) {
+                foundInstallLocation = true;
+                // Dropdown index 3 = "Default" => remove the attribute.
+                if (changes.installLocation.isEmpty() || "3".equals(changes.installLocation)) entryToRemove = i;
+                else e.setValue(changes.installLocation);
+            }
+        }
+        if (changes.appName != null && (!changes.onlyExistingLabel
+                || readApplicationAttr(entries, "android:label") != null)) {
+            upsertApplicationAttr(entries, "android:label", changes.appName);
+        }
+        if (changes.installLocation != null) {
+            if (foundInstallLocation) {
+                if (entryToRemove >= 0) {
+                    XMLEntry removed = entries.remove(entryToRemove);
+                    String end = removed.getEndTag();
+                    if (end != null && end.endsWith(">") && entryToRemove > 0) {
+                        XMLEntry prev = entries.get(entryToRemove - 1);
+                        if ("=\"".equals(prev.getMiddleTag())) {
+                            prev.setEndTag((prev.getEndTag() != null ? prev.getEndTag() : "\"") + ">");
+                        } else if (prev.getTag() != null && !prev.getTag().endsWith(">")) {
+                            prev.setTag(prev.getTag() + ">");
+                        }
+                    }
+                }
+            } else if (!"3".equals(changes.installLocation) && manifestStart >= 0) {
+                int insertAt = lastManifestAttr + 1;
+                String suffix = "\"";
+                if (lastManifestAttr == manifestStart) {
+                    XMLEntry mRow = entries.get(manifestStart);
+                    String raw = mRow.getTag();
+                    int gt = raw.lastIndexOf('>');
+                    if (gt >= 0) {
+                        mRow.setTag(raw.substring(0, gt));
+                        suffix = "\">";
+                    }
+                } else {
+                    XMLEntry lastAttr = entries.get(lastManifestAttr);
+                    String end = lastAttr.getEndTag();
+                    if (end != null && end.endsWith(">")) {
+                        lastAttr.setEndTag(end.substring(0, end.length() - 1));
+                        suffix = "\">";
+                    }
+                }
+                entries.add(insertAt, new XMLEntry("    android:installLocation", "=\"", changes.installLocation, suffix));
+            }
+        }
+    }
+
+    /** Applies quick-edit values to an APK in place, without a dialog and without signing. */
+    public void applyQuickEdit(File apkFile, Changes changes) throws Exception {
+        ManifestData data = decodeManifestWithRes(apkFile);
+        if (data == null || data.entries == null) {
+            throw new IOException(context.getString(R.string.could_not_decode_am));
+        }
+        applyChanges(data.entries, changes);
+        writeManifestEntries(apkFile, data.entries, data.res);
+    }
+
     private ManifestData decodeManifestWithRes(File apkFile) {
         ManifestData data = new ManifestData();
         try (ZipFile zf = new ZipFile(apkFile)) {
@@ -618,6 +737,14 @@ public class ApkManifestEditor {
                     if(minSdkVersionChanged) sb.append(options[6]).append(", ");
                     if(targetSdkVersionChanged) sb.append(options[7]);
                     sb.append(rss.getString(R.string.me_updated));
+                    Changes changes = new Changes();
+                    if (pkgNameChanged) changes.packageName = pkgNameSelected;
+                    if (appNameChanged) changes.appName = appNameSelected;
+                    if (verCodeChanged) changes.versionCode = verCodeSelected;
+                    if (verNameChanged) changes.versionName = verNameSelected;
+                    if (minSdkVersionChanged) changes.minSdk = minSdkVersionSelected[0];
+                    if (targetSdkVersionChanged) changes.targetSdk = targetSdkVersionSelected[0];
+                    if (installLocationChanged) changes.installLocation = installLocationSelected[0];
                     SignWrapper[] wrapper = new SignWrapper[1];
                     Runnable doEdit = () -> {
                         ProgressManager pm = new ProgressManager(context, false)
@@ -632,97 +759,7 @@ public class ApkManifestEditor {
                                 .runInBackground(() -> {
                                     try {
                                         pm.control().checkpoint();
-                                        boolean foundMinSdk2 = false;
-                                        boolean foundInstallLocation = false;
-                                        int entryToRemove = -1;
-                                        int manifestStart = -1;
-                                        int lastManifestAttr = -1;
-                                        for (int i = 0, entriesSize = entries.size(); i < entriesSize; i++) {
-                                            XMLEntry e = entries.get(i);
-                                            String tag = e.getTag();
-                                            String trimmed = tag != null ? tag.trim() : "";
-                                            if (manifestStart < 0 && ("<manifest".equals(trimmed)
-                                                    || "<manifest>".equals(trimmed) || trimmed.startsWith("<manifest "))) {
-                                                manifestStart = i;
-                                                lastManifestAttr = i;
-                                            } else if (manifestStart >= 0 && lastManifestAttr == i - 1
-                                                    && "=\"".equals(e.getMiddleTag())) {
-                                                lastManifestAttr = i;
-                                            }
-                                            if (isInlinedElement(e)) {
-                                                // One line can carry several edited
-                                                // attributes (<uses-sdk
-                                                // android:minSdkVersion=.. android:targetSdkVersion=.. />
-                                                // is always inlined by the decoder), so every
-                                                // pending change is applied to the tag text
-                                                // instead of only the first matching one.
-                                                if (minSdkVersionChanged && tag.contains("android:minSdkVersion")) {
-                                                    setInlineAttr(e, "android:minSdkVersion", minSdkVersionSelected[0]);
-                                                    foundMinSdk2 = true;
-                                                    tag = e.getTag();
-                                                }
-                                                if (targetSdkVersionChanged && tag.contains("android:targetSdkVersion")) {
-                                                    setInlineAttr(e, "android:targetSdkVersion", targetSdkVersionSelected[0]);
-                                                }
-                                                continue;
-                                            }
-                                            if (pkgNameChanged && trimmed.equals("package"))
-                                                e.setValue(pkgNameSelected);
-                                            else if (verCodeChanged && trimmed.equals("android:versionCode"))
-                                                e.setValue(verCodeSelected);
-                                            else if (verNameChanged && trimmed.equals("android:versionName"))
-                                                e.setValue(verNameSelected);
-                                            else if (!foundMinSdk2 && minSdkVersionChanged && trimmed.equals("android:minSdkVersion")) {
-                                                foundMinSdk2 = true;
-                                                e.setValue(minSdkVersionSelected[0]);
-                                            } else if (targetSdkVersionChanged && trimmed.equals("android:targetSdkVersion"))
-                                                e.setValue(targetSdkVersionSelected[0]);
-                                            else if (installLocationChanged && trimmed.equals("android:installLocation")) {
-                                                foundInstallLocation = true;
-                                                // Dropdown index 3 = "Default" => remove the attribute.
-                                                if (installLocationSelected[0].isEmpty() || "3".equals(installLocationSelected[0])) entryToRemove = i;
-                                                else e.setValue(installLocationSelected[0]);
-                                            }
-                                        }
-                                        if (appNameChanged) {
-                                            upsertApplicationAttr(entries, "android:label", appNameSelected);
-                                        }
-                                        if (installLocationChanged) {
-                                            if (foundInstallLocation) {
-                                                if (entryToRemove >= 0) {
-                                                    XMLEntry removed = entries.remove(entryToRemove);
-                                                    String end = removed.getEndTag();
-                                                    if (end != null && end.endsWith(">") && entryToRemove > 0) {
-                                                        XMLEntry prev = entries.get(entryToRemove - 1);
-                                                        if ("=\"".equals(prev.getMiddleTag())) {
-                                                            prev.setEndTag((prev.getEndTag() != null ? prev.getEndTag() : "\"") + ">");
-                                                        } else if (prev.getTag() != null && !prev.getTag().endsWith(">")) {
-                                                            prev.setTag(prev.getTag() + ">");
-                                                        }
-                                                    }
-                                                }
-                                            } else if (!"3".equals(installLocationSelected[0]) && manifestStart >= 0) {
-                                                int insertAt = lastManifestAttr + 1;
-                                                String suffix = "\"";
-                                                if (lastManifestAttr == manifestStart) {
-                                                    XMLEntry mRow = entries.get(manifestStart);
-                                                    String raw = mRow.getTag();
-                                                    int gt = raw.lastIndexOf('>');
-                                                    if (gt >= 0) {
-                                                        mRow.setTag(raw.substring(0, gt));
-                                                        suffix = "\">";
-                                                    }
-                                                } else {
-                                                    XMLEntry lastAttr = entries.get(lastManifestAttr);
-                                                    String end = lastAttr.getEndTag();
-                                                    if (end != null && end.endsWith(">")) {
-                                                        lastAttr.setEndTag(end.substring(0, end.length() - 1));
-                                                        suffix = "\">";
-                                                    }
-                                                }
-                                                entries.add(insertAt, new XMLEntry("    android:installLocation", "=\"", installLocationSelected[0], suffix));
-                                            }
-                                        }
+                                        applyChanges(entries, changes);
 
                                         pm.control().checkpoint();
                                         pm.setProgress(25, 100);

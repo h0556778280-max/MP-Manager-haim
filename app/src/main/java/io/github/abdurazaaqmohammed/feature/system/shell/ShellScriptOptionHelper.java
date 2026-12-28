@@ -65,7 +65,7 @@ public final class ShellScriptOptionHelper {
     ));
 
     private static final Set<String> FILE_ARG_EXTS = new HashSet<>(Arrays.asList(
-            ".apk", ".apks", ".xapk", ".zip", ".jar", ".so", ".dex", ".arsc",
+            ".apk", ".apks", ".apk+", ".xapk", ".zip", ".jar", ".so", ".dex", ".arsc",
             ".xml", ".json", ".txt", ".log", ".tar", ".gz", ".xz", ".zst", ".img", ".bin"
     ));
 

@@ -1,5 +1,10 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
+import io.github.abdurazaaqmohammed.utils.LegacyUtils;
+import io.github.abdurazaaqmohammed.util.archive.ZipCompat;
+import net.lingala.zip4j.exception.ZipException;
+import java.util.function.Consumer;
+import java.io.EOFException;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.EditText;
@@ -118,7 +123,79 @@ public final class SplitBundleTools {
     public static boolean isBundle(File file) {
         if (file == null) return false;
         String n = file.getName().toLowerCase(Locale.ROOT);
-        return n.endsWith(".apks") || n.endsWith(".xapk") || n.endsWith(".apkm") || n.endsWith(".aspk");
+        return n.endsWith(".apks") || n.endsWith(".apk+") || n.endsWith(".xapk") || n.endsWith(".apkm") || n.endsWith(".aspk");
+    }
+
+    /** Extracts only the base APK of the bundle, to show its info. */
+    static void extractBase(MainActivity context, File bundle, Consumer<File> ready) {
+        AppExecutors.io().execute(() -> {
+            try (ZipFile zip = new ZipFile(bundle)) {
+                FileHeader base = null;
+                for (FileHeader header : zip.getFileHeaders()) {
+                    String path = header.getFileName().toLowerCase(Locale.ROOT);
+                    if (header.isDirectory() || !path.endsWith(".apk")) continue;
+                    String name = new File(path).getName();
+                    if (name.equals("base.apk")) {
+                        base = header;
+                        break;
+                    }
+                    if (base == null && !name.startsWith("config.") && !name.startsWith("split_")) {
+                        base = header;
+                    }
+                }
+                if (base == null) {
+                    throw new IOException(context.getString(R.string.no_apk_files_found));
+                }
+                File out = new File(context.getCacheDir(),
+                        "split_base_" + System.currentTimeMillis() + ".apk");
+                extract(zip, bundle, base, out);
+                AppExecutors.runOnUiIfAlive(context, () -> ready.accept(out));
+            } catch (Exception e) {
+                AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+            }
+        });
+    }
+
+    /** Installs all APK files of the bundle. */
+    static void install(MainActivity context, File bundle) {
+        if (!LegacyUtils.aboveSdk20) {
+            MpFeedback.show(context, context.getString(R.string.split_install_unsupported),
+                    context.findViewById(R.id.bottomBar));
+            return;
+        }
+        AppExecutors.io().execute(() -> {
+            try (ZipFile zip = new ZipFile(bundle)) {
+                List<File> apks = new ArrayList<>();
+                File dir = new File(context.getCacheDir(), "split_install_" + System.currentTimeMillis());
+                if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException(dir.getPath());
+                for (FileHeader header : zip.getFileHeaders()) {
+                    if (header.isDirectory()
+                            || !header.getFileName().toLowerCase(Locale.ROOT).endsWith(".apk")) {
+                        continue;
+                    }
+                    File out = new File(dir, new File(header.getFileName()).getName());
+                    extract(zip, bundle, header, out);
+                    apks.add(out);
+                }
+                if (apks.isEmpty()) {
+                    throw new IOException(context.getString(R.string.no_apk_files_found));
+                }
+                AppExecutors.runOnUiIfAlive(context, () ->
+                        InstallUtil.installSplitApksWithDialog(context, apks, bundle.getName()));
+            } catch (Exception | OutOfMemoryError e) {
+                AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+            }
+        });
+    }
+
+    private static void extract(ZipFile zip, File bundle, FileHeader header, File out)
+            throws Exception {
+        try (InputStream in = zip.getInputStream(header);
+             OutputStream os = new FileOutputStream(out)) {
+            copy(in, os);
+        } catch (EOFException | ZipException cappedRead) {
+            ZipCompat.extractEntryTolerant(bundle, header.getFileName(), out);
+        }
     }
 
     /** Extracts the APK files of the bundle, then gives the session to the caller. */

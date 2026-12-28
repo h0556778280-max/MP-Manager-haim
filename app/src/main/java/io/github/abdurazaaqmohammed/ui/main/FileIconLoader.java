@@ -1444,7 +1444,7 @@ public class FileIconLoader {
 
         // 1. Check split APK candidates (.apks, .xapk, etc.) first
         String lower = name.toLowerCase(Locale.ROOT);
-        boolean splitCandidate = lower.endsWith(".apks") || lower.endsWith(".xapk")
+        boolean splitCandidate = lower.endsWith(".apks") || lower.endsWith(".apk+") || lower.endsWith(".xapk")
                 || lower.endsWith(".apkm") || lower.endsWith(".aspk");
         if (splitCandidate) {
             String key = "split:" + tag;
@@ -1823,7 +1823,7 @@ public class FileIconLoader {
     }
 
     private static boolean isSplitApkExt(String extWithDot) {
-        return ".apks".equals(extWithDot) || ".xapk".equals(extWithDot)
+        return ".apks".equals(extWithDot) || ".apk+".equals(extWithDot) || ".xapk".equals(extWithDot)
                 || ".apkm".equals(extWithDot) || ".aspk".equals(extWithDot);
     }
 

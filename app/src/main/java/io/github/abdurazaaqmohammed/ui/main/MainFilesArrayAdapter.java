@@ -1740,7 +1740,7 @@ final View.OnClickListener originalClickListener;
                     if (isInZip || multi || file == null || file.isDirectory() || file instanceof SafFile) return;
                     String lowerSignName = file.getName().toLowerCase(Locale.ROOT);
                     boolean isSplitArchive = lowerSignName.endsWith(".xapk")
-                            || lowerSignName.endsWith(".apks")
+                            || lowerSignName.endsWith(".apks") || lowerSignName.endsWith(".apk+")
                             || lowerSignName.endsWith(".apkm")
                             || lowerSignName.endsWith(".aspk");
                     SignatureKeyDialog.show(context, file, isSplitArchive);
@@ -2539,7 +2539,7 @@ final View.OnClickListener originalClickListener;
         String lower = fileName.toLowerCase(Locale.ROOT);
         return lower.endsWith(".apk")
                 || lower.endsWith(".xapk")
-                || lower.endsWith(".apks")
+                || lower.endsWith(".apks") || lower.endsWith(".apk+")
                 || lower.endsWith(".apkm")
                 || lower.endsWith(".aspk");
     }

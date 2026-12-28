@@ -1589,7 +1589,7 @@ public class ArscEditorPlusActivity extends BaseActivity {
         FilePickerDialog.Properties props = new FilePickerDialog.Properties();
         props.selection_mode = FilePickerDialog.SINGLE_MODE;
         props.selection_type = FilePickerDialog.FILE_SELECT;
-        props.extensions = new String[]{".zip", ".apk", ".apks", ".xapk"};
+        props.extensions = new String[]{".zip", ".apk", ".apks", ".apk+", ".xapk"};
         props.preferenceKey = "arsc_import_zip";
         FilePickerDialog picker = new FilePickerDialog(this, props);
         picker.setTitle(getString(R.string.select_zip));

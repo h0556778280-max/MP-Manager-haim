@@ -443,7 +443,7 @@ public class MimeUtil {
 
     private static String zipFamilyMimeType(String ext) {
         return switch (ext) {
-            case "apk", "apks", "xapk", "apkm", "aspk" -> "application/vnd.android.package-archive";
+            case "apk", "apks", "apk+", "xapk", "apkm", "aspk" -> "application/vnd.android.package-archive";
             case "jar", "war" -> "application/java-archive";
             case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
             case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -486,7 +486,7 @@ public class MimeUtil {
                     : fileNameOrExt.toLowerCase(Locale.ROOT);
             if (ext.isEmpty()) return null;
             String mapped = switch (ext) {
-                case "apk", "apks", "xapk", "apkm", "aspk" -> "application/vnd.android.package-archive";
+                case "apk", "apks", "apk+", "xapk", "apkm", "aspk" -> "application/vnd.android.package-archive";
                 case "dex" -> "application/vnd.android.dex";
                 case "arsc" -> "application/vnd.android.arsc";
                 case "axml", "xml" -> "text/xml";

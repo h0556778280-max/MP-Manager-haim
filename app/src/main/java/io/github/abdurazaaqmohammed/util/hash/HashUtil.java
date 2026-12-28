@@ -102,7 +102,7 @@ public class HashUtil {
     public static String hashApkOrArchiveBase(File file, String algorithm) {
         if (file == null || !file.exists()) return null;
         String name = file.getName().toLowerCase(Locale.ROOT);
-        if (name.endsWith(".apks") || name.endsWith(".xapk") || name.endsWith(".apkm") || name.endsWith(".aspk") || name.endsWith(".zip")) {
+        if (name.endsWith(".apks") || name.endsWith(".apk+") || name.endsWith(".xapk") || name.endsWith(".apkm") || name.endsWith(".aspk") || name.endsWith(".zip")) {
             try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(file)) {
                 java.util.zip.ZipEntry baseEntry = null;
                 java.util.Enumeration<? extends java.util.zip.ZipEntry> entries = zf.entries();

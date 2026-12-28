@@ -46,7 +46,7 @@ public final class WebProjectDetector {
     private static final int MAX_ANCESTOR_SEARCH_DEPTH = 4;
 
     private static final Set<String> EXCLUDED_ARCHIVE_EXTENSIONS = Set.of(
-            "apk", "apks", "xapk", "apkm", "aab", "jar", "war", "ear",
+            "apk", "apks", "apk+", "xapk", "apkm", "aab", "jar", "war", "ear",
             "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "epub", "cbz",
             "docx", "xlsx", "pptx", "odt", "ods", "odp"
     );

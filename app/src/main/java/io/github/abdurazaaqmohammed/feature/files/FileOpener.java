@@ -1,5 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.files;
 
+import io.github.abdurazaaqmohammed.feature.apk.SplitBundleTools;
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.data.prefs.UiPrefs;
 import io.github.abdurazaaqmohammed.domain.files.ZipEntryInfo;
@@ -222,6 +223,10 @@ public class FileOpener {
                     context.openImageViewer(readable.getPath());
                 }
             });
+            return;
+        }
+        if (fileName != null && SplitBundleTools.isBundle(file) && apkTools != null) {
+            withReadableCopy(file, readable -> apkTools.showBundleInfoDialog(readable));
             return;
         }
         if (fileName != null && ApkIconHelper.isApkArchiveName(fileName)) {
@@ -2316,8 +2321,12 @@ public class FileOpener {
                 // Extension says archive: honor the user's default app first,
                 // then the bytes-check, then the archive viewer.
                 openArchiveOrDefault(file, fileName);
-            } else if (fileName.endsWith(".apks") || fileName.endsWith(".xapk") || fileName.endsWith(".aspk") || fileName.endsWith(".apkm")) {
-                withReadableCopy(file, readable -> showSplitApkMenu(readable, fileName));
+            } else if (fileName.endsWith(".apks") || fileName.endsWith(".apk+") || fileName.endsWith(".xapk") || fileName.endsWith(".aspk") || fileName.endsWith(".apkm")) {
+                withReadableCopy(file, readable -> {
+                    if (apkTools != null) apkTools.showBundleInfoDialog(readable);
+                    else openWithDefaultOrDialog(readable, fileName);
+                    notifyFileOpened(readable);
+                });
             } else if (fileName.endsWith(".dex")) {
                 if (fileOps != null) fileOps.showDexOptionsDialog(file, null, null, fileName);
                 else openWithDefaultOrDialog(file, fileName);
@@ -3444,113 +3453,6 @@ public class FileOpener {
         }
         context.handler.post(() -> context.loadFolderInPane(
                 bakFile.getParentFile() != null ? bakFile.getParentFile() : new File("/"), pane1));
-    }
-
-    private void showSplitApkMenu(File readable, String displayName) {
-        String[] items = new String[] {
-                context.rss.getString(R.string.install),
-                context.rss.getString(R.string.view),
-                context.rss.getString(R.string.apk_info),
-                context.rss.getString(R.string.antisplit_merge_to_apk),
-                context.rss.getString(R.string.split_all_tools)
-        };
-        dialogUtil.styleAlertDialog(
-                dialogUtil.getDialogBuilder().setSingleChoiceItems(items, -1, (dialog, which) -> {
-                    dialog.dismiss();
-                    try {
-                        switch (which) {
-                            case 0:
-                                if (LegacyUtils.aboveSdk20) {
-                                    AppExecutors.io().execute(() -> {
-                                        try (ZipFile zf = new ZipFile(readable)) {
-                                            List<File> apkFiles = new ArrayList<>();
-                                            File tmpDir = new File(context.getCacheDir(), "split_install_" + System.currentTimeMillis());
-                                            //noinspection ResultOfMethodCallIgnored
-                                            tmpDir.mkdirs();
-                                            for (FileHeader fh : zf.getFileHeaders()) {
-                                                if (fh.getFileName().endsWith(".apk")) {
-                                                    File tmpApk = new File(tmpDir, new File(fh.getFileName()).getName());
-                                                    try (InputStream is = zf.getInputStream(fh);
-                                                         FileOutputStream fos = new FileOutputStream(tmpApk)) {
-                                                        byte[] buf = new byte[65536];
-                                                        int n;
-                                                        while ((n = is.read(buf)) != -1) fos.write(buf, 0, n);
-                                                    } catch (EOFException | ZipException cappedRead) {
-                                                        ZipCompat.extractEntryTolerant(readable, fh.getFileName(), tmpApk);
-                                                    }
-                                                    apkFiles.add(tmpApk);
-                                                }
-                                            }
-                                            if (!apkFiles.isEmpty()) {
-                                                InstallUtil.installSplitApksWithDialog(context, apkFiles, displayName);
-                                            } else {
-                                                AppExecutors.runOnUiIfAlive(context, () -> feedback(R.string.no_apk_files_found));
-                                            }
-                                        } catch (OutOfMemoryError oom) {
-                                            // Errors are not caught below; a huge
-                                            // .apks should fail with a message,
-                                            // not a crash.
-                                            AppExecutors.runOnUiIfAlive(context, () -> feedback(R.string.out_of_memory_operation));
-                                        } catch (Exception e) {
-                                            AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
-                                        }
-                                    });
-                                } else {
-                                    feedback(context.getString(R.string.split_install_unsupported));
-                                    context.handler.postDelayed(() -> feedback(context.getString(R.string.split_install_hint)), 1500);
-                                }
-                                break;
-                            case 1:
-                                context.loadZipFolderInPane(readable, "", pane1, true);
-                                break;
-                            case 2:
-                                // App/APK Info of the base APK inside the APKS
-                                AppExecutors.io().execute(() -> {
-                                    try (ZipFile zf = new ZipFile(readable)) {
-                                        FileHeader baseHeader = null;
-                                        for (FileHeader fh : zf.getFileHeaders()) {
-                                            String fn = fh.getFileName().toLowerCase(Locale.ROOT);
-                                            if (fn.endsWith("base.apk")) {
-                                                baseHeader = fh;
-                                                break;
-                                            } else if (baseHeader == null && fn.endsWith(".apk")) {
-                                                baseHeader = fh;
-                                            }
-                                        }
-                                        if (baseHeader != null) {
-                                            File tmpApk = new File(context.getCacheDir(), "split_base_" + System.currentTimeMillis() + ".apk");
-                                            try (InputStream is = zf.getInputStream(baseHeader);
-                                                 FileOutputStream fos = new FileOutputStream(tmpApk)) {
-                                                byte[] buf = new byte[65536];
-                                                int n;
-                                                while ((n = is.read(buf)) != -1) fos.write(buf, 0, n);
-                                            } catch (Exception e) {
-                                                ZipCompat.extractEntryTolerant(readable, baseHeader.getFileName(), tmpApk);
-                                            }
-                                            File finalTmpApk = tmpApk;
-                                            String baseName = new File(baseHeader.getFileName()).getName();
-                                            AppExecutors.runOnUiIfAlive(context, () -> {
-                                                if (apkTools != null) apkTools.showApkInfoDialog(finalTmpApk, baseName, true);
-                                            });
-                                        } else {
-                                            AppExecutors.runOnUiIfAlive(context, () -> feedback(R.string.no_apk_files_found));
-                                        }
-                                    } catch (Exception e) {
-                                        AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
-                                    }
-                                });
-                                break;
-                            case 3:
-                                MergeUtil.showAntisplitDialog(readable, context);
-                                break;
-                            case 4:
-                                if (apkTools != null) apkTools.showBundleMenu(readable, pane1);
-                                break;
-                        }
-                    } catch (Exception e) {
-                        new ErrorUtil(context).showError(e);
-                    }
-                }).create());
     }
 
     private void showArscOpenWith(File arscFile, File apkFile, String entryPath, String sourceFilePath) {

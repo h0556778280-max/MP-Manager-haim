@@ -561,7 +561,7 @@ public class MergeUtil {
                         mergedModule.refreshManifest();
                         pm.control().checkpoint();
                         logger.logMessage(context.getString(R.string.logger_writing_apk));
-                        String outName = file.getName().replaceFirst("(?i)\\.(xapk|aspk|apks|apkm)$", "_antisplit.apk");
+                        String outName = file.getName().replaceFirst("(?i)\\.(xapk|aspk|apks|apkm|apk\\+)$", "_antisplit.apk");
                         if (outName.equals(file.getName())) outName = file.getName() + "_antisplit.apk";
                         outputFile = FileUtils.getUnusedFile(new File(file.getParentFile(), outName));
                         mergedModule.writeApk(outputFile);

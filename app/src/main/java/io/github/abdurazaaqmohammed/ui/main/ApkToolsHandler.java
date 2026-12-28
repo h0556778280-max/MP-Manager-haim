@@ -61,7 +61,7 @@ public class ApkToolsHandler {
         info.showApkInfoDialog(file, fileName);
     }
 
-    public void showApkInfoDialog(File file, String fileName, boolean isApksSplit) {
-        info.showApkInfoDialog(file, fileName, isApksSplit);
+    public void showBundleInfoDialog(File bundle) {
+        info.showBundleInfoDialog(bundle);
     }
 }

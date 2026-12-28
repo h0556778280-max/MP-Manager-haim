@@ -44,7 +44,7 @@ public final class SharedWebPreviewHelper {
         }
 
         // Exclude known package/non-zip archives even if zip-backed
-        if ("apk".equals(ext) || "apks".equals(ext) || "xapk".equals(ext)
+        if ("apk".equals(ext) || "apks".equals(ext) || "apk+".equals(ext) || "xapk".equals(ext)
                 || "apkm".equals(ext) || "aab".equals(ext) || "jar".equals(ext)
                 || "rar".equals(ext) || "7z".equals(ext) || "tar".equals(ext)
                 || "gz".equals(ext) || "tgz".equals(ext) || "bz2".equals(ext)

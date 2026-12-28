@@ -21,7 +21,7 @@ public final class InstallPackageScanner {
     public static InstallPackage.Format detectFormat(String name) {
         if (name == null) return null;
         String lower = name.toLowerCase(Locale.ROOT);
-        if (lower.endsWith(".apks")) return InstallPackage.Format.APKS;
+        if (lower.endsWith(".apks") || lower.endsWith(".apk+")) return InstallPackage.Format.APKS;
         if (lower.endsWith(".xapk")) return InstallPackage.Format.XAPK;
         if (lower.endsWith(".apkm")) return InstallPackage.Format.APKM;
         if (lower.endsWith(".aab")) return InstallPackage.Format.AAB;

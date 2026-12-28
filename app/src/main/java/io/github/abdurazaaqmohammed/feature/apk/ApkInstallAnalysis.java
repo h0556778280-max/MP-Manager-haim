@@ -200,7 +200,7 @@ public final class ApkInstallAnalysis {
         final List<File> bundleSplits = new ArrayList<>();
         if (apk != null && apk.exists()) {
             String name = apk.getName().toLowerCase(Locale.ROOT);
-            boolean isArchive = name.endsWith(".apks") || name.endsWith(".xapk") || name.endsWith(".apkm") || name.endsWith(".aspk") || name.endsWith(".zip");
+            boolean isArchive = name.endsWith(".apks") || name.endsWith(".apk+") || name.endsWith(".xapk") || name.endsWith(".apkm") || name.endsWith(".aspk") || name.endsWith(".zip");
             if (isArchive) {
                 try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(apk)) {
                     List<java.util.zip.ZipEntry> apkEntries = new ArrayList<>();

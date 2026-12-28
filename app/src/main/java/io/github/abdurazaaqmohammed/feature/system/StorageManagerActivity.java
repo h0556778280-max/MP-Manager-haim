@@ -678,7 +678,7 @@ public class StorageManagerActivity extends BaseActivity {
         if (isExt(ext, new String[]{"mp3", "wav", "ogg", "flac", "m4a", "aac", "opus", "mid", "midi"})) return "Audio";
         if (isExt(ext, new String[]{"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "csv", "epub", "rtf", "odt"})) return "Documents";
         if (isExt(ext, new String[]{"zip", "rar", "7z", "tar", "gz", "bz2", "xz"})) return "Archives";
-        if (isExt(ext, new String[]{"apk", "apks", "xapk"})) return "APKs";
+        if (isExt(ext, new String[]{"apk", "apks", "apk+", "xapk"})) return "APKs";
         return "Other";
     }
 

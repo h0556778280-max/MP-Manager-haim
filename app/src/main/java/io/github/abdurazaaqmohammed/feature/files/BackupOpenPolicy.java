@@ -35,7 +35,7 @@ public final class BackupOpenPolicy {
                 || FileUtils.matchExt(ext, FileUtils.FONT_EXTS) || FileUtils.matchExt(ext, FileUtils.HTML_EXTS)) return true;
         if (ArchiveUtil.isSupportedArchive(name)) return true;
         return switch (ext) {
-            case ".apk", ".apks", ".xapk", ".apkm", ".aspk", ".dex", ".arsc", ".xml", ".axml",
+            case ".apk", ".apks", ".apk+", ".xapk", ".apkm", ".aspk", ".dex", ".arsc", ".xml", ".axml",
                     ".pdf", ".db", ".db3", ".sqlite", ".sqlite3", ".img", ".iso", ".bin",
                     ".payload", ".sh", ".mtcr", ".dexdiff", ".bak" -> true;
             default -> false;

@@ -97,7 +97,7 @@ public record FileIconSpec(int glyph, int background, int foreground, int label)
         if (directory) return FOLDER;
         String extension = "." + FilenameUtils.getExtension(path).toLowerCase(Locale.ROOT);
         if (ApkIconHelper.isApkLikeExt(extension))
-            return List.of(".apks", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
+            return List.of(".apks", ".apk+", ".xapk", ".apkm", ".aspk").contains(extension) ? ARCHIVE : APK;
         if (FileUtils.matchExt(extension, FileUtils.IMAGE_EXTS)) return IMAGE;
         if (FileUtils.matchExt(extension, FileUtils.VIDEO_EXTS)) return VIDEO;
         if (".riv".equals(extension)) return RIVE;

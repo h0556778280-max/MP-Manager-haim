@@ -14,13 +14,13 @@ import java.util.regex.Pattern;
 public final class ExtractedApksIndex {
 
     private static final Pattern PATTERN_SEMVER =
-            Pattern.compile("^(.+?)[\\s_\\-]+v?(\\d+(?:\\.\\d+)+)(?:[\\s_\\-].*?)?\\.apks?$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("^(.+?)[\\s_\\-]+v?(\\d+(?:\\.\\d+)+)(?:[\\s_\\-].*?)?\\.apk[s+]?$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern PATTERN_GENERIC_V =
-            Pattern.compile("^(.*?)[\\s_\\-]+v(.*?)?\\.apks?$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("^(.*?)[\\s_\\-]+v(.*?)?\\.apk[s+]?$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern PATTERN_SINGLE_NUM =
-            Pattern.compile("^(.+?)[\\s_\\-]+v?(\\d+)(?:[\\s_\\-].*?)?\\.apks?$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("^(.+?)[\\s_\\-]+v?(\\d+)(?:[\\s_\\-].*?)?\\.apk[s+]?$", Pattern.CASE_INSENSITIVE);
 
     public record Match(File file, String version, int status) {
         public static final int STATUS_SAME = 0;   // Green: Extracted version matches installed
@@ -57,7 +57,7 @@ public final class ExtractedApksIndex {
 
         File[] files = folder.listFiles((dir, name) -> {
             String lower = name.toLowerCase(Locale.ROOT);
-            return lower.endsWith(".apk") || lower.endsWith(".apks");
+            return lower.endsWith(".apk") || lower.endsWith(".apks") || lower.endsWith(".apk+");
         });
 
         if (files == null || files.length == 0) {

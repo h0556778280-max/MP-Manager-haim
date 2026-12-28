@@ -1614,7 +1614,7 @@ public class DexTools {
     private static boolean isSplitBundleArchive(File archive) {
         if (archive == null) return false;
         String lower = archive.getName().toLowerCase(Locale.ROOT);
-        return lower.endsWith(".apks") || lower.endsWith(".xapk")
+        return lower.endsWith(".apks") || lower.endsWith(".apk+") || lower.endsWith(".xapk")
                 || lower.endsWith(".apkm") || lower.endsWith(".aspk");
     }
 

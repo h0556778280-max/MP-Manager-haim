@@ -92,7 +92,7 @@ public class SharedEntryActivity extends BaseActivity {
             "wmv", "m4v"));
 
     private static final Set<String> ARCHIVE_EXTS = new HashSet<>(Arrays.asList(
-            "zip", "jar", "apk", "apks", "xapk", "apkm", "epub", "cbz",
+            "zip", "jar", "apk", "apks", "apk+", "xapk", "apkm", "epub", "cbz",
             "tar", "tgz", "gz", "bz2", "xz", "zst", "lz4", "7z", "rar"));
 
     private static final Set<String> ARCHIVE_MIMES = new HashSet<>(Arrays.asList(

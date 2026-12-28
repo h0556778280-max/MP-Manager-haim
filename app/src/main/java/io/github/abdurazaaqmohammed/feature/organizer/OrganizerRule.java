@@ -229,7 +229,7 @@ public final class OrganizerRule {
             case ARCHIVE:
                 return set("zip", "7z", "rar", "tar", "gz", "bz2", "xz", "zst", "tgz", "tbz2", "txz", "tzst");
             case APK:
-                return set("apk", "xapk", "apks");
+                return set("apk", "xapk", "apks", "apk+");
             default:
                 return java.util.Collections.emptySet();
         }

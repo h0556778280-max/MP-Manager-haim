@@ -24,6 +24,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import com.reandroid.apk.ApkModule;
+import com.reandroid.arsc.chunk.xml.AndroidManifestBlock;
+import com.reandroid.arsc.chunk.xml.ResXmlAttribute;
 
 /**
  * Background metadata extraction for the APK info dialog.
@@ -57,6 +60,8 @@ public final class ApkInfoLoader {
         public int minSdk = -1;
         public Drawable icon;
         public boolean fromCache;
+        /** A split APK. It cannot be installed alone. */
+        public boolean split;
     }
 
     private static final ExecutorService POOL = Executors.newFixedThreadPool(
@@ -160,40 +165,42 @@ public final class ApkInfoLoader {
         Basic basic = new Basic();
         long t = SystemClock.elapsedRealtime();
         PackageManager pm = context.getPackageManager();
-        PackageInfo packageInfo;
+        PackageInfo packageInfo = null;
         try {
             // Flags 0 is sufficient for label/icon/version/package/SDK rows.
             packageInfo = pm.getPackageArchiveInfo(path, 0);
-            if (packageInfo == null || packageInfo.applicationInfo == null) {
-                if (live()) listener.onInvalid();
-                return;
-            }
             debug("package parse", t);
         } catch (Exception e) {
             Log.w(ApkInfoCache.PERF_TAG, "package parse failed", e);
-            if (live()) listener.onInvalid();
-            return;
         }
-        ApplicationInfo appInfo = packageInfo.applicationInfo;
-        if (TextUtils.isEmpty(appInfo.sourceDir)) appInfo.sourceDir = path;
-        if (TextUtils.isEmpty(appInfo.publicSourceDir)) appInfo.publicSourceDir = path;
-        basic.packageName = packageInfo.packageName == null ? "" : packageInfo.packageName;
-        basic.versionName = packageInfo.versionName == null ? "" : packageInfo.versionName;
-        basic.versionCode = ApkInfoUtil.getVersionCode(packageInfo);
-        basic.targetSdk = appInfo.targetSdkVersion;
-        basic.minSdk = ApkInfoUtil.getMinSdk(packageInfo);
+        ApplicationInfo appInfo = packageInfo == null ? null : packageInfo.applicationInfo;
+        if (appInfo == null) {
+            // Android does not parse a split APK alone.
+            if (!readSplit(basic)) {
+                if (live()) listener.onInvalid();
+                return;
+            }
+        } else {
+            if (TextUtils.isEmpty(appInfo.sourceDir)) appInfo.sourceDir = path;
+            if (TextUtils.isEmpty(appInfo.publicSourceDir)) appInfo.publicSourceDir = path;
+            basic.packageName = packageInfo.packageName == null ? "" : packageInfo.packageName;
+            basic.versionName = packageInfo.versionName == null ? "" : packageInfo.versionName;
+            basic.versionCode = ApkInfoUtil.getVersionCode(packageInfo);
+            basic.targetSdk = appInfo.targetSdkVersion;
+            basic.minSdk = ApkInfoUtil.getMinSdk(packageInfo);
 
-        t = SystemClock.elapsedRealtime();
-        try {
-            basic.label = String.valueOf(appInfo.loadLabel(pm));
-        } catch (Exception e) {
-            Log.d(ApkInfoCache.PERF_TAG, "label load failed: " + e.getMessage());
-            basic.label = basic.packageName;
+            t = SystemClock.elapsedRealtime();
+            try {
+                basic.label = String.valueOf(appInfo.loadLabel(pm));
+            } catch (Exception e) {
+                Log.d(ApkInfoCache.PERF_TAG, "label load failed: " + e.getMessage());
+                basic.label = basic.packageName;
+            }
+            debug("label", t);
+            t = SystemClock.elapsedRealtime();
+            basic.icon = loadIcon(appInfo, pm);
+            debug("icon", t);
         }
-        debug("label", t);
-        t = SystemClock.elapsedRealtime();
-        basic.icon = loadIcon(appInfo, pm);
-        debug("icon", t);
         if (!live()) return;
         // Publish all cheap fields immediately; entry counting must not delay them.
         listener.onBasic(basic);
@@ -214,7 +221,7 @@ public final class ApkInfoLoader {
             if (remaining.decrementAndGet() == 0 && live()) {
                 // Only cache when every extractor actually succeeded, so a
                 // failed extractor is retried on the next open.
-                snapshot.complete = snapshot.signatureAnalyzed
+                snapshot.complete = !basic.split && snapshot.signatureAnalyzed
                         && snapshot.protectionAnalyzed && snapshot.nativeAnalyzed;
                 ApkInfoCache.put(apk, cacheKey, snapshot);
             }
@@ -299,6 +306,31 @@ public final class ApkInfoLoader {
                 commit.run();
             }
         });
+    }
+
+    private boolean readSplit(Basic basic) {
+        try (ApkModule module = ApkModule.loadApkFile(apk)) {
+            module.setLoadDefaultFramework(false);
+            AndroidManifestBlock manifest = module.getAndroidManifest();
+            if (manifest == null) return false;
+            ResXmlAttribute split = manifest.getManifestElement().searchAttributeByName("split");
+            if (split == null) return false;
+            basic.split = true;
+            basic.label = String.valueOf(split.getValueAsString());
+            basic.packageName = String.valueOf(manifest.getPackageName());
+            String versionName = manifest.getVersionName();
+            basic.versionName = versionName == null ? "" : versionName;
+            Integer versionCode = manifest.getVersionCode();
+            basic.versionCode = versionCode == null ? 0 : versionCode;
+            Integer target = manifest.getTargetSdkVersion();
+            basic.targetSdk = target == null ? 0 : target;
+            Integer min = manifest.getMinSdkVersion();
+            basic.minSdk = min == null ? -1 : min;
+            return true;
+        } catch (Exception e) {
+            Log.w(ApkInfoCache.PERF_TAG, "split parse failed", e);
+            return false;
+        }
     }
 
     private void submit(Runnable task) {

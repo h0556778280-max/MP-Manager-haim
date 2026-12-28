@@ -761,7 +761,10 @@ public class ApkInfoDialogs {
     }
 
     private void dispatchBundleAction(SplitBundleTools.Session session, String actionId, boolean pane1) {
-        if (ApkMoreMenuOrder.MULTI.equals(actionId)) {
+        if (ApkMoreMenuOrder.MERGE_BUNDLE.equals(actionId)) {
+            com.reandroid.apkeditor.Util.deleteDir(session.workDir);
+            MergeUtil.showAntisplitDialog(session.bundle, context);
+        } else if (ApkMoreMenuOrder.MULTI.equals(actionId)) {
             MultiActionDialog.show(context, session.current(session.baseIndex()), session);
         } else if (ApkMoreMenuOrder.SIGN.equals(actionId)) {
             com.reandroid.apkeditor.Util.deleteDir(session.workDir);
@@ -839,6 +842,7 @@ public class ApkInfoDialogs {
         for (String id : order) {
             if (!hidden.contains(id)) visibleActions.add(id);
         }
+        if (bundle != null) visibleActions.add(0, ApkMoreMenuOrder.MERGE_BUNDLE);
 
         // Use the loader-warmed state when available; otherwise show the menu
         // immediately and refresh the native row states after a background scan.
@@ -1818,11 +1822,17 @@ public class ApkInfoDialogs {
 
     @SuppressLint("RequestInstallPackagesPolicy")
     public void showApkInfoDialog(File file, String fileName) {
-        showApkInfoDialog(file, fileName, false);
+        showApkInfoDialog(file, fileName, null);
+    }
+
+    /** Shows the info of the base APK. The buttons act on the full bundle. */
+    public void showBundleInfoDialog(File bundle) {
+        SplitBundleTools.extractBase(context, bundle,
+                base -> showApkInfoDialog(base, bundle.getName(), bundle));
     }
 
     @SuppressLint("RequestInstallPackagesPolicy")
-    public void showApkInfoDialog(File file, String fileName, boolean isApksSplit) {
+    private void showApkInfoDialog(File file, String fileName, File bundle) {
         String filePath = file.getPath();
         View display = LayoutInflater.from(context).inflate(R.layout.dialog_apk_info, null, false);
         ImageView apkIcon = display.findViewById(R.id.apkIcon);
@@ -1863,15 +1873,17 @@ public class ApkInfoDialogs {
         MaterialButton viewBtn = display.findViewById(R.id.apkDialogView);
         moreBtn.setOnClickListener(v -> {
             ad.dismiss();
-            showApkMoreDialog(file, fileName, filePath, pane1);
+            if (bundle != null) showBundleMenu(bundle, pane1);
+            else showApkMoreDialog(file, fileName, filePath, pane1);
         });
         installBtn.setOnClickListener(v -> {
             ad.dismiss();
-            InstallUtil.installApkWithDialog(context, file);
+            if (bundle != null) SplitBundleTools.install(context, bundle);
+            else InstallUtil.installApkWithDialog(context, file);
         });
         viewBtn.setOnClickListener(v -> {
             ad.dismiss();
-            openZipFile(file);
+            openZipFile(bundle != null ? bundle : file);
         });
 
         dialogUtil.styleAlertDialog(ad);
@@ -1996,12 +2008,7 @@ public class ApkInfoDialogs {
         }
 
         ad.show();
-        if (isApksSplit) {
-            installBtn.setEnabled(false);
-            installBtn.setAlpha(0.4f);
-            moreBtn.setEnabled(false);
-            moreBtn.setAlpha(0.4f);
-        }
+        File shown = bundle != null ? bundle : file;
 
         // Basic rows are published first; heavier extractors publish independently.
         // Identity changes (APK replaced while the dialog is open) cancel stale writes.
@@ -2043,6 +2050,10 @@ public class ApkInfoDialogs {
                 appMeta[1] = finalVerName;
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     if (!ad.isShowing()) return;
+                    if (basic.split) {
+                        installBtn.setEnabled(false);
+                        installBtn.setAlpha(0.4f);
+                    }
                     if (basic.icon != null) apkIcon.setImageDrawable(basic.icon);
                     apkTitle.setText(basic.label);
                     apkVersionName.setText(finalVerName);
@@ -2051,7 +2062,7 @@ public class ApkInfoDialogs {
                     uiHelper.scrollTextView(pkgName);
                     // Entry count arrives separately; show only the size until
                     // onEntries supplies the real count (avoid a misleading 0).
-                    fileSize.setText(Formatter.formatFileSize(context, file.length()));
+                    fileSize.setText(Formatter.formatFileSize(context, shown.length()));
                     int target = basic.targetSdk;
                     apkTargetSdk.setText(target <= 0 ? context.getString(R.string.unknown_sdk)
                             : ApkInfoUtil.getAndroidVersionName(target));
@@ -2065,6 +2076,8 @@ public class ApkInfoDialogs {
 
             @Override
             public void onEntries(int entryCount) {
+                // The count of the base APK does not describe the bundle.
+                if (bundle != null) return;
                 final String sizeText = context.getString(R.string.fs_entries,
                         Formatter.formatFileSize(context, file.length()), entryCount);
                 AppExecutors.runOnUiIfAlive(context, () -> {
@@ -2108,6 +2121,10 @@ public class ApkInfoDialogs {
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     if (!ad.isShowing()) return;
                     ad.dismiss();
+                    if (bundle != null) {
+                        openZipFile(bundle);
+                        return;
+                    }
                     try {
                         Uri uri = FileProvider.getUriForFile(context, "io.github.abdurazaaqmohammed.MPManager.provider", file);
                         context.startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW)

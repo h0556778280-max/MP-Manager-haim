@@ -60,7 +60,7 @@ public final class ApkProtectionDetector {
             String lower = file.getName().toLowerCase(Locale.ROOT);
             if (lower.endsWith(".apk")) {
                 scanApkFile(file, detected);
-            } else if (lower.endsWith(".apks") || lower.endsWith(".xapk") || lower.endsWith(".apkm") || lower.endsWith(".aspk") || lower.endsWith(".zip")) {
+            } else if (lower.endsWith(".apks") || lower.endsWith(".apk+") || lower.endsWith(".xapk") || lower.endsWith(".apkm") || lower.endsWith(".aspk") || lower.endsWith(".zip")) {
                 scanArchiveFile(file, detected);
             }
         }

@@ -17,6 +17,8 @@ import io.github.abdurazaaqmohammed.plugins.ipc.ExternalActions;
 
 public final class ApkMoreMenuOrder {
 
+    /** Only in the menu of a split bundle. The user cannot move or hide it. */
+    public static final String MERGE_BUNDLE = "merge_bundle";
     public static final String SIGN = "sign";
     public static final String OPT = "opt";
     public static final String AAPT2_OPT = "aapt2_opt";
@@ -140,6 +142,7 @@ public final class ApkMoreMenuOrder {
     public static String labelFor(Context context, String id) {
         if (id == null) return "";
         switch (id) {
+            case MERGE_BUNDLE: return context.getString(R.string.antisplit_merge_to_apk);
             case MULTI: return context.getString(R.string.multi_actions);
             case SIGN: return context.getString(R.string.sign_apk);
             case OPT: return context.getString(R.string.optimize_apk);
@@ -187,6 +190,7 @@ public final class ApkMoreMenuOrder {
     public static int iconFor(String id) {
         if (id == null) return R.drawable.baseline_info_24;
         switch (id) {
+            case MERGE_BUNDLE: return R.drawable.stacks_24px;
             case MULTI: return R.drawable.stacks_24px;
             case SIGN: return R.drawable.baseline_check_circle_24;
             case OPT: return R.drawable.gavel_24px;

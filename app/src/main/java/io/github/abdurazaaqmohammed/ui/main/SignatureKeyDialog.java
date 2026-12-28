@@ -437,7 +437,7 @@ public class SignatureKeyDialog {
                         signWrapper.setControl(pm.control());
                         String sigFileName = file.getName();
                         File file2 = new File(file.getParentFile(),
-                                sigFileName.replaceFirst("(?i)\\.(xapk|aspk|apk[sm]|apk)$", "_signed.$1"));
+                                sigFileName.replaceFirst("(?i)\\.(xapk|aspk|apk[sm+]|apk)$", "_signed.$1"));
                         if (isSplitApk) {
                             try (ArchiveFile archiveFile = new ArchiveFile(file)) {
                                 List<InputSource> entries = new ArrayList<>();

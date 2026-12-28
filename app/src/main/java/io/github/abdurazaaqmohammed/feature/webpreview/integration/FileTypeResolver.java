@@ -50,7 +50,7 @@ public final class FileTypeResolver {
             return FileKind.ZIP_ARCHIVE;
         }
         // Only treat non-APK/JAR/package archives as potential ZIP web archives when magic bytes match ZIP
-        if (!lower.endsWith(".apk") && !lower.endsWith(".apks") && !lower.endsWith(".xapk")
+        if (!lower.endsWith(".apk") && !lower.endsWith(".apks") && !lower.endsWith(".apk+") && !lower.endsWith(".xapk")
                 && !lower.endsWith(".apkm") && !lower.endsWith(".aab") && !lower.endsWith(".jar")
                 && file.isFile() && ArchiveBrowseUtil.isZipLike(file)) {
             return FileKind.ZIP_ARCHIVE;

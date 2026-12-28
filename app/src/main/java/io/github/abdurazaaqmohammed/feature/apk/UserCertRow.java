@@ -1,15 +1,13 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.app.Activity;
-import android.graphics.Paint;
 import android.util.TypedValue;
-import android.view.Gravity;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.material.color.MaterialColors;
 
 import java.io.File;
 import java.util.List;
@@ -18,7 +16,6 @@ import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
-import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
 
 /**
@@ -45,17 +42,16 @@ final class UserCertRow {
                 boolean trusts = UserCertPatcher.check(apks.get(0), false).networkConfig;
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     value.setText(trusts ? R.string.user_cert_trust_yes : R.string.user_cert_trust_no);
-                    value.setTextColor(MaterialColors.getColor(value,
-                            androidx.appcompat.R.attr.colorPrimary));
-                    value.setPaintFlags(value.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-                    value.setMinWidth(UiButtons.dp(value.getContext(), 48));
-                    value.setMinHeight(UiButtons.dp(value.getContext(), 48));
-                    value.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+                    // The whole row opens the details, as the signature row does.
+                    View row = (View) value.getParent();
                     TypedValue ripple = new TypedValue();
-                    value.getContext().getTheme().resolveAttribute(
+                    row.getContext().getTheme().resolveAttribute(
                             android.R.attr.selectableItemBackground, ripple, true);
-                    value.setBackgroundResource(ripple.resourceId);
-                    value.setOnClickListener(v -> showCodeCheck(context, apks));
+                    row.setBackgroundResource(ripple.resourceId);
+                    row.setFocusable(true);
+                    View.OnClickListener open = v -> showCodeCheck(context, apks);
+                    row.setOnClickListener(open);
+                    value.setOnClickListener(open);
                 });
             } catch (Exception e) {
                 AppExecutors.runOnUiIfAlive(context, () -> value.setText("\u2014"));

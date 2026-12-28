@@ -3,6 +3,7 @@ package io.github.abdurazaaqmohammed.MPManager.mlkit;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
+import android.content.res.AssetManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Binder;
@@ -11,11 +12,18 @@ import android.os.Process;
 
 import com.google.android.gms.tasks.Tasks;
 import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.common.model.RemoteModelManager;
 import com.google.mlkit.nl.translate.TranslateLanguage;
+import com.google.mlkit.nl.translate.TranslateRemoteModel;
 import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.concurrent.TimeUnit;
 
 /** Translates texts on the device for MP Manager. */
@@ -38,10 +46,14 @@ public class TranslateProvider extends ContentProvider {
         }
         Bundle result = new Bundle();
         try {
+            seedModel();
             Translator current = translator(extras.getString("source"), extras.getString("target"));
-            // The first use downloads the language model (about 30 MB for each language).
-            Tasks.await(current.downloadModelIfNeeded(new DownloadConditions.Builder().build()),
-                    10, TimeUnit.MINUTES);
+            // The English and Hebrew model is in the add-on. Another language downloads
+            // its model on the first use (about 30 MB).
+            if (!isReady(extras.getString("source")) || !isReady(extras.getString("target"))) {
+                Tasks.await(current.downloadModelIfNeeded(new DownloadConditions.Builder().build()),
+                        10, TimeUnit.MINUTES);
+            }
             String[] texts = extras.getStringArray("texts");
             String[] out = new String[texts.length];
             for (int i = 0; i < texts.length; i++) {
@@ -52,6 +64,40 @@ public class TranslateProvider extends ContentProvider {
             result.putString("error", e.getCause() != null ? e.getCause().toString() : e.toString());
         }
         return result;
+    }
+
+    private boolean isReady(String tag) throws Exception {
+        TranslateRemoteModel model = new TranslateRemoteModel.Builder(
+                TranslateLanguage.fromLanguageTag(tag)).build();
+        return Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(model),
+                30, TimeUnit.SECONDS);
+    }
+
+    /** Copies the bundled model to the place where ML Kit keeps downloaded models. */
+    private synchronized void seedModel() throws IOException {
+        File target = getContext().getNoBackupFilesDir();
+        File marker = new File(target, "seed_done");
+        if (marker.exists()) return;
+        copyAssets("mlkit_seed/no_backup", target);
+        if (!marker.createNewFile()) throw new IOException(marker.getPath());
+    }
+
+    private void copyAssets(String path, File target) throws IOException {
+        AssetManager assets = getContext().getAssets();
+        String[] children = assets.list(path);
+        if (children != null && children.length > 0) {
+            if (!target.isDirectory() && !target.mkdirs()) throw new IOException(target.getPath());
+            for (String child : children) {
+                copyAssets(path + "/" + child, new File(target, child));
+            }
+            return;
+        }
+        try (InputStream in = assets.open(path); OutputStream out = new FileOutputStream(target)) {
+            byte[] buffer = new byte[65536];
+            for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
+                out.write(buffer, 0, read);
+            }
+        }
     }
 
     private synchronized Translator translator(String source, String target) {

@@ -1,10 +1,13 @@
 package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
+import android.os.Environment;
+import android.text.TextUtils;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputLayout;
 import com.reandroid.apk.ApkModule;
 import com.reandroid.arsc.chunk.xml.AndroidManifestBlock;
@@ -12,8 +15,12 @@ import com.reandroid.arsc.chunk.xml.AndroidManifestBlock;
 import java.io.File;
 import java.io.IOException;
 
+import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
+
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
+import io.github.abdurazaaqmohammed.ui.common.util.AppFont;
+import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
 import io.github.abdurazaaqmohammed.ui.main.ApkManifestEditor;
 
 /**
@@ -30,9 +37,11 @@ final class QuickEditPanel {
     private final TextInputLayout minSdk;
     private final TextInputLayout targetSdk;
     private final int[] installLocation = {-1};
+    private String iconPath;
 
     /** The clone action sets the package name itself, so it hides that field here. */
-    QuickEditPanel(Context context, File apk, boolean withPackage) throws IOException {
+    QuickEditPanel(Context context, File apk, boolean withPackage, boolean withIcon)
+            throws IOException {
         view = new LinearLayout(context);
         view.setOrientation(LinearLayout.VERTICAL);
         String currentPackage;
@@ -62,6 +71,33 @@ final class QuickEditPanel {
         EditText locationInput = location.getEditText();
         if (locationInput != null) locationInput.setText("");
         view.addView(location);
+        if (withIcon) addIconButton(context);
+    }
+
+    private void addIconButton(Context context) {
+        MaterialButton button = new MaterialButton(context, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        button.setText(R.string.select_icon);
+        button.setMinHeight(UiButtons.dp(context, 48));
+        AppFont.applyTo(button);
+        button.setOnClickListener(v -> {
+            FilePickerDialog.Properties properties = new FilePickerDialog.Properties();
+            properties.selection_mode = FilePickerDialog.SINGLE_MODE;
+            properties.selection_type = FilePickerDialog.FILE_SELECT;
+            properties.root = Environment.getExternalStorageDirectory();
+            properties.offset = Environment.getExternalStorageDirectory();
+            properties.preferenceKey = "icon";
+            properties.extensions = new String[]{"png", "webp", "jpg", "jpeg"};
+            FilePickerDialog picker = new FilePickerDialog(context, properties);
+            picker.setTitle(context.getString(R.string.select_icon));
+            picker.setDialogSelectionListener(files -> {
+                if (files == null || files.length == 0 || TextUtils.isEmpty(files[0])) return;
+                iconPath = files[0];
+                button.setText(new File(iconPath).getName());
+            });
+            picker.show();
+        });
+        view.addView(button);
     }
 
     private TextInputLayout add(Context context, String label, String value, int inputType) {
@@ -85,6 +121,7 @@ final class QuickEditPanel {
     /** Returns null and marks the field if a value is not valid. */
     ApkManifestEditor.Changes read() {
         ApkManifestEditor.Changes changes = new ApkManifestEditor.Changes();
+        changes.iconPath = iconPath;
         changes.appName = changed(appName);
         changes.packageName = changed(packageName);
         changes.versionCode = changed(versionCode);

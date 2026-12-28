@@ -297,6 +297,8 @@ public class ApkManifestEditor {
         public String targetSdk;
         /** The dropdown index. "3" removes the attribute. */
         public String installLocation;
+        /** The path of an image for the new launcher icon. */
+        public String iconPath;
         /** Set for the parts of a split set: do not add a label to a part without one. */
         public boolean onlyExistingLabel;
     }
@@ -404,6 +406,20 @@ public class ApkManifestEditor {
         }
         applyChanges(data.entries, changes);
         writeManifestEntries(apkFile, data.entries, data.res);
+        if (changes.iconPath != null) replaceIcon(apkFile, changes.iconPath);
+    }
+
+    private void replaceIcon(File apkFile, String iconPath) throws Exception {
+        IconTargets targets = resolveIconTargets(apkFile);
+        if (targets.isEmpty()) throw new IOException(context.getString(R.string.icon_not_found));
+        byte[] iconBytes;
+        try (InputStream is = FileUtils.getInputStream(iconPath)) {
+            iconBytes = readAllBytes(is);
+        }
+        writeLauncherIcon(apkFile, iconBytes, targets);
+        ApkZipAlignUtil.ensureInstallable(apkFile);
+        int problem = verifyLauncherIcon(apkFile, iconBytes, targets);
+        if (problem != 0) throw new IOException(context.getString(problem));
     }
 
     private ManifestData decodeManifestWithRes(File apkFile) {

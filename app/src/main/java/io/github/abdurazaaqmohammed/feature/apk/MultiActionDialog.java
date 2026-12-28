@@ -159,7 +159,8 @@ final class MultiActionDialog {
         QuickEditPanel quickPanel = null;
         if (steps.contains(Step.QUICK_EDIT)) {
             try {
-                quickPanel = new QuickEditPanel(dialogContext, apk, !steps.contains(Step.CLONE));
+                quickPanel = new QuickEditPanel(dialogContext, apk, !steps.contains(Step.CLONE),
+                        session == null);
             } catch (Exception e) {
                 new ErrorUtil(context).showError(e);
                 return;

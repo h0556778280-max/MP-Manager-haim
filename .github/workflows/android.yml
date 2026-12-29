@@ -96,7 +96,7 @@ jobs:
         run: |
           curl -fsSL -o /tmp/model.apk https://github.com/h0556778280-max/MP-Manager-haim/releases/download/Hfnnch/APK.Translator.AI.v2.0.0_clone.apk
           echo "2331f1b25c2ed3e54a90746d2695519dfa53067caf450c4659de605081dfddb1  /tmp/model.apk" | sha256sum -c -
-          unzip -q -o /tmp/model.apk 'assets/mlkit_seed/*' -d mlkit-addon/src/main
+          unzip -q -o /tmp/model.apk 'assets/mlkit_seed/*' -d app/src/main
 
       - name: Build APK
         env:
@@ -117,7 +117,7 @@ jobs:
               export RELEASE_KEY_PASSWORD="$RELEASE_STORE_PASSWORD"
             fi
           fi
-          ./gradlew assembleFullRelease :mlkit-addon:assembleRelease -x lint
+          ./gradlew assembleFullRelease -x lint
 
       - name: Verify APK signature
         run: |
@@ -161,7 +161,6 @@ jobs:
               idx=$((idx + 1))
             done
           fi
-          cp mlkit-addon/build/outputs/apk/release/*.apk "$OUT_DIR/MP-Translate-Addon.apk"
           ls -lh "$OUT_DIR"
 
       - name: Upload APK

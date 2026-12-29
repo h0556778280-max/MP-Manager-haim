@@ -26,7 +26,7 @@ import io.github.abdurazaaqmohammed.util.misc.ErrorUtil;
 final class UserCertDialog {
 
     interface Options {
-        void start(boolean deep, boolean debuggable, boolean autosign);
+        void start(boolean deep, boolean debuggable, boolean autosign, boolean replace);
     }
 
     private UserCertDialog() {
@@ -49,7 +49,8 @@ final class UserCertDialog {
                 .setView(column)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) ->
-                        options.start(deep.isChecked(), debuggable.isChecked(), signRow.isChecked())));
+                        options.start(deep.isChecked(), debuggable.isChecked(), signRow.isChecked(),
+                                signRow.isReplace())));
     }
 
     private static CheckBox box(Context context, LinearLayout parent, int label) {
@@ -60,19 +61,20 @@ final class UserCertDialog {
         return box;
     }
 
-    /** Patches one APK and writes NAME_usercert.apk next to it. */
+    /** Patches one APK and writes NAME_usercert.apk next to it, or replaces it in place. */
     static void show(MainActivity context, File file) {
-        ask(context, (deep, debuggable, autosign) -> {
+        ask(context, (deep, debuggable, autosign, replace) -> {
             if (autosign) {
-                SignWrapper.requireAuth(context, signer -> run(context, file, deep, debuggable, signer));
+                SignWrapper.requireAuth(context,
+                        signer -> run(context, file, deep, debuggable, signer, replace));
             } else {
-                run(context, file, deep, debuggable, null);
+                run(context, file, deep, debuggable, null, replace);
             }
         });
     }
 
     private static void run(MainActivity context, File file, boolean deep, boolean debuggable,
-                            SignWrapper signer) {
+                            SignWrapper signer, boolean replace) {
         ProgressManager pm = new ProgressManager(context, false)
                 .setOperation(R.string.user_certs_title)
                 .setFile(file.getName())
@@ -88,8 +90,10 @@ final class UserCertDialog {
                 UserCertPatcher.patch(file, output, deep, debuggable, pm.getLogger());
                 pm.control().checkpoint();
                 if (signer != null && output.isFile()) signer.signApk(output, pm, 75, 100);
+                output = FileUtils.finishOutput(file, output, replace);
+                File saved = output;
                 AppExecutors.runOnUiIfAlive(context, () -> {
-                    MpFeedback.show(context, context.getString(R.string.saved) + " " + output.getName(),
+                    MpFeedback.show(context, context.getString(R.string.saved) + " " + saved.getName(),
                             context.findViewById(R.id.bottomBar));
                     context.refreshAllPanes();
                 });

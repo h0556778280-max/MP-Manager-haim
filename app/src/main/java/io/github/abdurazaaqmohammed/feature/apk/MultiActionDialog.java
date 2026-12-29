@@ -206,18 +206,20 @@ final class MultiActionDialog {
             // Signing runs last: with "sign automatically" checked it asks for the
             // key password or biometric right after this dialog, same as every
             // other single-run action; unchecked, the chained result is left as is.
+            boolean replace = signRow.isReplace();
             if (signRow.isChecked()) {
                 SignWrapper.requireAuth(context, signer -> {
                     if (session == null) {
-                        runSingle(context, apk, steps, target, finalEdits, finalTranslation, signer);
+                        runSingle(context, apk, steps, target, finalEdits, finalTranslation, signer, replace);
                     } else {
-                        runBundle(context, session, steps, target, finalEdits, finalTranslation, signer);
+                        runBundle(context, session, steps, target, finalEdits, finalTranslation, signer,
+                                replace);
                     }
                 });
             } else if (session == null) {
-                runSingle(context, apk, steps, target, finalEdits, finalTranslation, null);
+                runSingle(context, apk, steps, target, finalEdits, finalTranslation, null, replace);
             } else {
-                runBundle(context, session, steps, target, finalEdits, finalTranslation, null);
+                runBundle(context, session, steps, target, finalEdits, finalTranslation, null, replace);
             }
         });
     }
@@ -406,7 +408,8 @@ final class MultiActionDialog {
     private static void runBundle(MainActivity context, SplitBundleTools.Session session,
                                   List<Step> steps, String newPackage,
                                   ApkManifestEditor.Changes edits,
-                                  ApkTranslateDialog.Request translation, SignWrapper signer) {
+                                  ApkTranslateDialog.Request translation, SignWrapper signer,
+                                  boolean replace) {
         String[] rename = null;
         String renamed = newPackage != null ? newPackage : edits == null ? null : edits.packageName;
         if (renamed != null) {
@@ -427,12 +430,13 @@ final class MultiActionDialog {
                             source.lastModified() + 1000));
                 }
             }
-        }, signer, rename);
+        }, signer, rename, replace);
     }
 
     private static void runSingle(MainActivity context, File apk, List<Step> steps,
                                   String newPackage, ApkManifestEditor.Changes edits,
-                                  ApkTranslateDialog.Request translation, SignWrapper signer) {
+                                  ApkTranslateDialog.Request translation, SignWrapper signer,
+                                  boolean replace) {
         ProgressManager pm = new ProgressManager(context, false)
                 .setOperation(R.string.multi_actions)
                 .setFile(apk.getName())
@@ -459,6 +463,7 @@ final class MultiActionDialog {
                 } else {
                     FileUtils.copyFile(result, output);
                 }
+                output = FileUtils.finishOutput(apk, output, replace);
                 File saved = output;
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     MpFeedback.show(context, context.getString(R.string.saved) + " " + saved.getName(),

@@ -313,6 +313,8 @@ dependencies {
     implementation project(':sdk')
     implementation project(':apkkit')
     implementation project(':zero-symbol-input-view-v2')
+    // On-device translation for the "Translate" APK action (offline mode).
+    implementation 'com.google.mlkit:translate:17.0.3'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.startup:startup-runtime:1.2.0'
     implementation 'androidx.media:media:1.8.0'

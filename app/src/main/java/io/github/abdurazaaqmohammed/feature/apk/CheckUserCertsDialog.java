@@ -33,11 +33,20 @@ final class CheckUserCertsDialog {
     }
 
     static void show(MainActivity context, File file) {
-        show(context, Collections.singletonList(file));
+        show(context, Collections.singletonList(file), null);
     }
 
     /** {@code apks} holds every APK file to check: one file, or a whole split bundle. */
     static void show(MainActivity context, List<File> apks) {
+        show(context, apks, null);
+    }
+
+    /**
+     * {@code apks} holds every APK file to check: one file, or a whole split bundle.
+     * {@code onClose}, when given, runs once the dialog closes, whether or not the
+     * user ran the deep check: use it to remove a temporary folder {@code apks} came from.
+     */
+    static void show(MainActivity context, List<File> apks, Runnable onClose) {
         MaterialAlertDialogBuilder builder = BaseDialog.builder(context);
         Context dialogContext = builder.getContext();
         float density = dialogContext.getResources().getDisplayMetrics().density;
@@ -67,6 +76,9 @@ final class CheckUserCertsDialog {
                 .setTitle(R.string.check_user_certs_title)
                 .setView(column)
                 .setPositiveButton(android.R.string.ok, null));
+        if (onClose != null) {
+            dialog.setOnDismissListener(d -> AppExecutors.io().execute(onClose));
+        }
 
         AppExecutors.io().execute(() -> {
             try {

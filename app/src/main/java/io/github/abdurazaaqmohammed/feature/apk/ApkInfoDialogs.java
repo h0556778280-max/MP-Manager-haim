@@ -778,7 +778,8 @@ public class ApkInfoDialogs {
         } else if (ApkMoreMenuOrder.CHECK_USER_CERTS.equals(actionId)) {
             List<File> apks = new ArrayList<>();
             for (int i = 0; i < session.entries.size(); i++) apks.add(session.current(i));
-            CheckUserCertsDialog.show(context, apks);
+            CheckUserCertsDialog.show(context, apks,
+                    () -> com.reandroid.apkeditor.Util.deleteDir(session.workDir));
         } else if (ApkMoreMenuOrder.TRANSLATE.equals(actionId)) {
             ApkTranslateDialog.show(context, session.current(session.baseIndex()), session);
         } else {
@@ -855,6 +856,7 @@ public class ApkInfoDialogs {
                 ? cachedState : new boolean[]{false, false, false};
 
         final AlertDialog[] dialogHolder = new AlertDialog[1];
+        final boolean[] actionTaken = {false};
 
         if (editButton != null) {
             editButton.setOnClickListener(v -> {
@@ -898,6 +900,7 @@ public class ApkInfoDialogs {
                 holder.itemView.setAlpha(enabled ? 1f : 0.38f);
                 holder.itemView.setEnabled(enabled);
                 holder.itemView.setOnClickListener(enabled ? v -> {
+                    actionTaken[0] = true;
                     if (dialogHolder[0] != null) dialogHolder[0].dismiss();
                     if (bundle != null) dispatchBundleAction(bundle, actionId, pane1);
                     else dispatchApkMoreAction(actionId, file, fileName, filePath, pane1);
@@ -915,6 +918,15 @@ public class ApkInfoDialogs {
                 .setView(dialogView)
                 .create();
         dialogHolder[0] = dialog;
+        if (bundle != null) {
+            // The user closed the menu (back press or a tap outside it) without
+            // picking an action: the extracted files are not needed any more.
+            dialog.setOnDismissListener(d -> {
+                if (!actionTaken[0]) {
+                    AppExecutors.io().execute(() -> com.reandroid.apkeditor.Util.deleteDir(bundle.workDir));
+                }
+            });
+        }
         dialog.show();
         dialogUtil.styleAlertDialog(dialog);
 

@@ -203,11 +203,9 @@ public final class SplitBundleTools {
         ProgressManager pm = progress(context, bundle);
         AppExecutors.io().execute(() -> {
             try {
-                String stem = bundle.getName().replaceFirst("\\.[^.]+$", "");
-                File workDir = new File(bundle.getParentFile(), stem + "_splits");
-                for (int i = 1; workDir.exists(); i++) {
-                    workDir = new File(bundle.getParentFile(), stem + "_splits_" + i);
-                }
+                // A temporary cache folder, not a folder next to the bundle: it is
+                // removed once the action that needed it finishes (see runAll).
+                File workDir = new File(context.getCacheDir(), "split_open_" + System.currentTimeMillis());
                 Session session = new Session(bundle, workDir);
                 try (ZipFile zip = new ZipFile(bundle)) {
                     for (FileHeader header : zip.getFileHeaders()) {
@@ -244,6 +242,7 @@ public final class SplitBundleTools {
     /** Optimizes each APK, signs all of them, and writes a new bundle. */
     public static void optimizeAll(MainActivity context, Session session) {
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean replace = settings.getBoolean("replace_output", false);
         SignWrapper.requireAuth(context, signer -> runAll(context, session, "_opt", (s, pm) -> {
             boolean delete = settings.getBoolean("delFiles", true);
             for (int i = 0; i < s.entries.size(); i++) {
@@ -251,7 +250,7 @@ public final class SplitBundleTools {
                 pm.setText(s.originals.get(i).getName());
                 ApkOptimizer.optimize(context, s.current(i), delete, settings, pm.getLogger());
             }
-        }, signer, null));
+        }, signer, null, replace));
     }
 
     /** Asks for a package name, then clones each APK with that name. */
@@ -286,6 +285,8 @@ public final class SplitBundleTools {
                 return;
             }
             dialog.dismiss();
+            boolean replace = PreferenceManager.getDefaultSharedPreferences(context)
+                    .getBoolean("replace_output", false);
             SignWrapper.requireAuth(context, signer -> runAll(context, session, "_clone", (s, pm) -> {
                 for (int i = 0; i < s.entries.size(); i++) {
                     pm.control().checkpoint();
@@ -302,13 +303,13 @@ public final class SplitBundleTools {
                     cloner.setPath(source.getPath(), oldPackage, newPackage);
                     cloner.processApk();
                 }
-            }, signer, new String[]{oldPackage, newPackage}));
+            }, signer, new String[]{oldPackage, newPackage}, replace));
         });
     }
 
     /** Makes all APK files trust user certificates, then writes a new bundle. */
     public static void trustUserCertificatesAll(MainActivity context, Session session) {
-        UserCertDialog.ask(context, (deep, debuggable, autosign) -> {
+        UserCertDialog.ask(context, (deep, debuggable, autosign, replace) -> {
             BundleWork work = (s, pm) -> {
                 for (int i = 0; i < s.entries.size(); i++) {
                     pm.control().checkpoint();
@@ -324,27 +325,30 @@ public final class SplitBundleTools {
             };
             if (autosign) {
                 SignWrapper.requireAuth(context, signer ->
-                        runAll(context, session, "_usercert", work, signer, null));
+                        runAll(context, session, "_usercert", work, signer, null, replace));
             } else {
-                runAll(context, session, "_usercert", work, null, null);
+                runAll(context, session, "_usercert", work, null, null, replace);
             }
         });
     }
 
     /** Signs all current APK files and writes a new bundle. */
     public static void repack(MainActivity context, Session session, Runnable afterSuccess) {
+        boolean replace = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("replace_output", false);
         SignWrapper.requireAuth(context, signer ->
-                runAll(context, session, "_modified", (s, pm) -> syncVersion(s), signer, null, afterSuccess));
+                runAll(context, session, "_modified", (s, pm) -> syncVersion(s), signer, null,
+                        replace, afterSuccess));
     }
 
     static void runAll(MainActivity context, Session session, String suffix,
-                       BundleWork work, SignWrapper signer, String[] rename) {
-        runAll(context, session, suffix, work, signer, rename, null);
+                       BundleWork work, SignWrapper signer, String[] rename, boolean replace) {
+        runAll(context, session, suffix, work, signer, rename, replace, null);
     }
 
     private static void runAll(MainActivity context, Session session, String suffix,
                                BundleWork work, SignWrapper signer, String[] rename,
-                               Runnable afterSuccess) {
+                               boolean replace, Runnable afterSuccess) {
         ProgressManager pm = progress(context, session.bundle);
         Future<?> future = AppExecutors.io().submit(() -> {
             File output = null;
@@ -372,8 +376,8 @@ public final class SplitBundleTools {
                 output = FileUtils.getUnusedFile(new File(session.bundle.getParentFile(),
                         name.substring(0, dot) + suffix + name.substring(dot)));
                 write(session, signed, output, rename);
+                output = FileUtils.finishOutput(session.bundle, output, replace);
                 File result = output;
-                com.reandroid.apkeditor.Util.deleteDir(session.workDir);
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     MpFeedback.show(context, context.getString(R.string.saved) + " " + result.getName(),
                             context.findViewById(R.id.bottomBar));
@@ -392,6 +396,9 @@ public final class SplitBundleTools {
                     AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
                 }
             } finally {
+                // The work folder is temporary: remove it whether this run
+                // succeeded, failed, or was cancelled.
+                com.reandroid.apkeditor.Util.deleteDir(session.workDir);
                 pm.onFinished();
                 pm.dismiss();
             }

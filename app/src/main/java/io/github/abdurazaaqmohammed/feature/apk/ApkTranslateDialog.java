@@ -2,8 +2,6 @@ package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -19,7 +17,6 @@ import com.reandroid.arsc.chunk.TableBlock;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
@@ -52,7 +49,6 @@ import io.github.abdurazaaqmohammed.utils.ApkZipAlignUtil;
 final class ApkTranslateDialog {
 
     private static final String PREFS = "translation_prefs";
-    private static final String ADDON = "io.github.abdurazaaqmohammed.MPManager.mlkit";
     private static final Pattern TAG = Pattern.compile("</?[A-Za-z][^<>]*>");
 
     static final class Request {
@@ -60,6 +56,7 @@ final class ApkTranslateDialog {
         boolean offline;
         String key;
         boolean autosign = true;
+        boolean replace;
     }
 
     static final class Stats {
@@ -122,6 +119,7 @@ final class ApkTranslateDialog {
                 return;
             }
             request.autosign = signRow.isChecked();
+            request.replace = signRow.isReplace();
             dialog.dismiss();
             ready.accept(request);
         });
@@ -141,7 +139,7 @@ final class ApkTranslateDialog {
 
         String[] modes = {context.getString(R.string.apk_translate_device),
                 context.getString(R.string.apk_translate_online)};
-        final boolean[] offline = {prefs.getBoolean("apk_translate_offline", addonInstalled(context))};
+        final boolean[] offline = {prefs.getBoolean("apk_translate_offline", true)};
         TextInputLayout key = field(dialogContext, context.getString(R.string.translation_api_key));
         key.getEditText().setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -160,9 +158,6 @@ final class ApkTranslateDialog {
             request.context = context.getApplicationContext();
             request.offline = offline[0];
             request.key = text(key.getEditText());
-            if (request.offline && !addonInstalled(context)) {
-                throw new IllegalStateException(context.getString(R.string.apk_translate_addon_missing));
-            }
             if (!request.offline && request.key.isEmpty()) {
                 throw new IllegalStateException(context.getString(R.string.apk_translate_key_missing));
             }
@@ -174,23 +169,9 @@ final class ApkTranslateDialog {
         });
     }
 
-    /** The add-on must have the same signature as this app. */
-    private static boolean addonInstalled(Context context) {
-        return context.getPackageManager().checkSignatures(context.getPackageName(), ADDON)
-                == android.content.pm.PackageManager.SIGNATURE_MATCH;
-    }
-
-    private static List<String> sendToAddon(List<String> texts, Context context) throws Exception {
-        Bundle extras = new Bundle();
-        extras.putString("source", "en");
-        extras.putString("target", "he");
-        extras.putStringArray("texts", texts.toArray(new String[0]));
-        Bundle result = context.getContentResolver().call(
-                Uri.parse("content://" + ADDON), "translate", null, extras);
-        if (result == null || result.getString("error") != null) {
-            throw new java.io.IOException(result == null ? ADDON : result.getString("error"));
-        }
-        return Arrays.asList(result.getStringArray("texts"));
+    private static List<String> translateOffline(List<String> texts, Context context) throws Exception {
+        return io.github.abdurazaaqmohammed.feature.apk.translate.MlKitTranslator
+                .translate(context, "en", "he", texts);
     }
 
     private static void start(MainActivity context, File file, SplitBundleTools.Session session,
@@ -215,9 +196,9 @@ final class ApkTranslateDialog {
             };
             if (request.autosign) {
                 SignWrapper.requireAuth(context, signer -> SplitBundleTools.runAll(context, session,
-                        "_he", work, signer, null));
+                        "_he", work, signer, null, request.replace));
             } else {
-                SplitBundleTools.runAll(context, session, "_he", work, null, null);
+                SplitBundleTools.runAll(context, session, "_he", work, null, null, request.replace);
             }
         } else if (request.autosign) {
             SignWrapper.requireAuth(context, signer -> run(context, file, request, signer));
@@ -245,9 +226,11 @@ final class ApkTranslateDialog {
                 }
                 pm.control().checkpoint();
                 if (signer != null) signer.signApk(output, pm, 90, 100);
+                output = FileUtils.finishOutput(file, output, request.replace);
+                File saved = output;
                 AppExecutors.runOnUiIfAlive(context, () -> {
                     MpFeedback.show(context, context.getString(R.string.apk_translate_done,
-                                    stats.applied, stats.kept, output.getName()),
+                                    stats.applied, stats.kept, saved.getName()),
                             context.findViewById(R.id.bottomBar));
                     context.refreshAllPanes();
                 });
@@ -284,7 +267,7 @@ final class ApkTranslateDialog {
                 pm.setText(context.getString(R.string.apk_translate_device_wait));
             }
             HebrewTranslator translator = new HebrewTranslator(request.key,
-                    request.offline ? chunk -> sendToAddon(chunk, request.context) : null,
+                    request.offline ? chunk -> translateOffline(chunk, request.context) : null,
                     pm.control());
             Map<Integer, String> translations;
             try {

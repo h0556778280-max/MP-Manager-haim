@@ -371,6 +371,27 @@ public class FileUtils {
         return getUnusedFile(new File(file));
     }
 
+    /**
+     * Applies the user's "replace the existing file" choice to an action's result. Call
+     * this once the result is fully written (and signed, if signing applies).
+     * @param original the file the action started from
+     * @param result the new file the action wrote, under its own, different name
+     * @param replace true to replace {@code original} in place; false to keep both files
+     * @return {@code result} when {@code replace} is false; otherwise {@code original}'s
+     *         path, now holding the new content
+     */
+    public static File finishOutput(File original, File result, boolean replace) throws IOException {
+        if (!replace || result.equals(original)) return result;
+        File target = new File(original.getParentFile(), original.getName());
+        if (original.exists() && !original.delete()) throw new IOException(original.getPath());
+        if (!result.renameTo(target)) {
+            copyFile(result, target);
+            //noinspection ResultOfMethodCallIgnored
+            result.delete();
+        }
+        return target;
+    }
+
     /** User-facing conflict naming styles for duplicate file operations. */
     public enum ConflictStyle {
         /** report_1.xlsx, report_2.xlsx … */

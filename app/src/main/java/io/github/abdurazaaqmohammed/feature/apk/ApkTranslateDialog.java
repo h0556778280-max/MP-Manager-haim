@@ -2,6 +2,7 @@ package io.github.abdurazaaqmohammed.feature.apk;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Environment;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -10,6 +11,7 @@ import android.widget.ScrollView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import com.reandroid.apk.ApkModule;
@@ -27,6 +29,7 @@ import java.util.regex.Pattern;
 
 import io.github.abdurazaaqmohammed.MPManager.R;
 import io.github.abdurazaaqmohammed.feature.apk.translate.HebrewTranslator;
+import io.github.abdurazaaqmohammed.feature.apk.translate.MlKitTranslator;
 import io.github.abdurazaaqmohammed.feature.apk.translate.PoolStrings;
 import io.github.abdurazaaqmohammed.re.apk.SignWrapper;
 import io.github.abdurazaaqmohammed.re.translation.TranslationPlaceholderChecker;
@@ -35,6 +38,8 @@ import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.KeyboardUtil;
+import io.github.abdurazaaqmohammed.ui.common.util.UiButtons;
+import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
 import io.github.abdurazaaqmohammed.ui.main.MainActivity;
 import io.github.abdurazaaqmohammed.util.io.FileUtils;
 import io.github.abdurazaaqmohammed.util.io.ProgressManager;
@@ -146,12 +151,20 @@ final class ApkTranslateDialog {
         // The preference name of the Gemini key does not change.
         key.getEditText().setText(prefs.getString("tr_key_-1", ""));
         key.setVisibility(offline[0] ? View.GONE : View.VISIBLE);
+
+        MaterialButton installModel = UiButtons.create(dialogContext,
+                R.string.apk_translate_install_model, UiButtons.Variant.OUTLINED);
+        installModel.setVisibility(showInstallModel(context, offline[0]) ? View.VISIBLE : View.GONE);
+        installModel.setOnClickListener(v -> chooseModelFile(context, installModel));
+
         add(column, MpFields.exposedSelect(dialogContext,
                 context.getString(R.string.translation_provider), modes, offline[0] ? 0 : 1, i -> {
                     offline[0] = i == 0;
                     key.setVisibility(offline[0] ? View.GONE : View.VISIBLE);
+                    installModel.setVisibility(showInstallModel(context, offline[0]) ? View.VISIBLE : View.GONE);
                 }));
         add(column, key);
+        add(column, installModel);
 
         return new Panel(column, () -> {
             Request request = new Request();
@@ -170,8 +183,41 @@ final class ApkTranslateDialog {
     }
 
     private static List<String> translateOffline(List<String> texts, Context context) throws Exception {
-        return io.github.abdurazaaqmohammed.feature.apk.translate.MlKitTranslator
-                .translate(context, "en", "he", texts);
+        return MlKitTranslator.translate(context, "en", "he", texts);
+    }
+
+    /** Whether to offer installing the model: offline mode chosen and not installed yet. */
+    private static boolean showInstallModel(MainActivity context, boolean offline) {
+        return offline && !MlKitTranslator.isModelInstalled(context.getApplicationContext());
+    }
+
+    /**
+     * Lets the user pick a file holding the English-Hebrew model (for instance the
+     * APK Translator AI app) and installs it, so translating offline needs no download.
+     */
+    private static void chooseModelFile(MainActivity context, MaterialButton button) {
+        FilePickerDialog.Properties properties = new FilePickerDialog.Properties();
+        properties.root = Environment.getExternalStorageDirectory();
+        properties.extensions = new String[]{"apk", "zip"};
+        properties.preferenceKey = "apk_translate_model_file";
+        FilePickerDialog picker = new FilePickerDialog(context, properties);
+        picker.setTitle(context.getString(R.string.apk_translate_install_model));
+        picker.setDialogSelectionListener(paths -> {
+            if (paths == null || paths.length == 0) return;
+            File source = new File(paths[0]);
+            AppExecutors.io().execute(() -> {
+                try {
+                    MlKitTranslator.installModel(context.getApplicationContext(), source);
+                    AppExecutors.runOnUiIfAlive(context, () -> {
+                        button.setVisibility(View.GONE);
+                        MpFeedback.show(context, context.getString(R.string.saved), null);
+                    });
+                } catch (Exception e) {
+                    AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
+                }
+            });
+        });
+        picker.show();
     }
 
     private static void start(MainActivity context, File file, SplitBundleTools.Session session,

@@ -1,7 +1,6 @@
 package io.github.abdurazaaqmohammed.feature.apk.translate;
 
 import android.content.Context;
-import android.content.res.AssetManager;
 
 import com.google.android.gms.tasks.Tasks;
 import com.google.mlkit.common.model.DownloadConditions;
@@ -17,16 +16,23 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Translates texts on the device with Google ML Kit. This runs in the app's own process:
- * the English-Hebrew model is seeded from assets at build time (see the "Download the
- * offline translation model" step of the build), so that pair needs no download. Another
- * language pair downloads its model on first use (about 30 MB).
+ * no separate add-on app and no model baked into the app are needed. A language pair
+ * downloads its model over the network the first time it is used (about 30 MB); call
+ * {@link #installModel} once, from a file the user supplies, to skip that download for
+ * English-Hebrew.
  */
 public final class MlKitTranslator {
+
+    /** Where a model {@code zip} entry for English-Hebrew must start, to be installed. */
+    private static final String MODEL_ENTRY_PREFIX = "assets/mlkit_seed/no_backup/";
 
     private static Translator translator;
     private static String pair;
@@ -37,7 +43,6 @@ public final class MlKitTranslator {
     /** Translates {@code texts} from {@code source} to {@code target}, both BCP-47 tags. */
     public static synchronized List<String> translate(Context context, String source, String target,
                                                        List<String> texts) throws Exception {
-        seedModel(context);
         Translator current = translator(source, target);
         if (!isReady(source) || !isReady(target)) {
             Tasks.await(current.downloadModelIfNeeded(new DownloadConditions.Builder().build()),
@@ -57,31 +62,50 @@ public final class MlKitTranslator {
                 30, TimeUnit.SECONDS);
     }
 
-    /** Copies the bundled model to the place where ML Kit keeps downloaded models. */
-    private static void seedModel(Context context) throws IOException {
-        File target = context.getApplicationContext().getNoBackupFilesDir();
-        File marker = new File(target, "seed_done");
-        if (marker.exists()) return;
-        copyAssets(context, "mlkit_seed/no_backup", target);
-        if (!marker.createNewFile()) throw new IOException(marker.getPath());
+    /** Whether {@link #installModel} already placed the English-Hebrew model. */
+    public static boolean isModelInstalled(Context context) {
+        return marker(context).isFile();
     }
 
-    private static void copyAssets(Context context, String path, File target) throws IOException {
-        AssetManager assets = context.getAssets();
-        String[] children = assets.list(path);
-        if (children != null && children.length > 0) {
-            if (!target.isDirectory() && !target.mkdirs()) throw new IOException(target.getPath());
-            for (String child : children) {
-                copyAssets(context, path + "/" + child, new File(target, child));
+    /**
+     * Installs the English-Hebrew model from a file the user supplies - for instance the
+     * APK Translator AI app - so translating does not need a network download the first
+     * time. Reads the file as a zip and copies every entry under {@link #MODEL_ENTRY_PREFIX}
+     * to where ML Kit keeps an already-downloaded model.
+     */
+    public static synchronized void installModel(Context context, File source) throws IOException {
+        File target = context.getApplicationContext().getNoBackupFilesDir();
+        boolean any = false;
+        try (ZipFile zip = new ZipFile(source)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                String name = entry.getName();
+                if (entry.isDirectory() || !name.startsWith(MODEL_ENTRY_PREFIX)) continue;
+                String relative = name.substring(MODEL_ENTRY_PREFIX.length());
+                if (relative.isEmpty()) continue;
+                File out = new File(target, relative);
+                File parent = out.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+                    throw new IOException(parent.getPath());
+                }
+                try (InputStream in = zip.getInputStream(entry);
+                     OutputStream os = new FileOutputStream(out)) {
+                    byte[] buffer = new byte[65536];
+                    for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
+                        os.write(buffer, 0, read);
+                    }
+                }
+                any = true;
             }
-            return;
         }
-        try (InputStream in = assets.open(path); OutputStream out = new FileOutputStream(target)) {
-            byte[] buffer = new byte[65536];
-            for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
-                out.write(buffer, 0, read);
-            }
-        }
+        if (!any) throw new IOException(source.getName());
+        File marker = marker(context);
+        if (!marker.createNewFile() && !marker.isFile()) throw new IOException(marker.getPath());
+    }
+
+    private static File marker(Context context) {
+        return new File(context.getApplicationContext().getNoBackupFilesDir(), "seed_done");
     }
 
     private static Translator translator(String source, String target) {

@@ -92,12 +92,6 @@ jobs:
           mkdir -p app/src/main/assets/frameworks
           unzip -oj /tmp/fw.zip '*.apk' -d app/src/main/assets/frameworks
 
-      - name: Download the offline translation model
-        run: |
-          curl -fsSL -o /tmp/model.apk https://github.com/h0556778280-max/MP-Manager-haim/releases/download/Hfnnch/APK.Translator.AI.v2.0.0_clone.apk
-          echo "2331f1b25c2ed3e54a90746d2695519dfa53067caf450c4659de605081dfddb1  /tmp/model.apk" | sha256sum -c -
-          unzip -q -o /tmp/model.apk 'assets/mlkit_seed/*' -d app/src/main
-
       - name: Build APK
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}

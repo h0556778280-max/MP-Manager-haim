@@ -23,4 +23,4 @@ jobs:
           fi
           gh run download "$RUN_ID" -n MP-Manager-APK -D apk
           cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-Bundle.apk
-          gh release create "build-$RUN_ID" MP-Manager-Bundle.apk --title "MP-Manager Hebrew $RUN_ID" --notes "Build from run $RUN_ID"
+          gh release create "build-$RUN_ID" MP-Manager-Bundle.apk --title "MP-Manager-Bundle $RUN_ID" --notes "Build from run $RUN_ID"

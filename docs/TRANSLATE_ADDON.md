@@ -16,6 +16,14 @@ The module uses the `com.android.dynamic-feature` plugin.
 The module has no `AndroidManifest.xml` `<application>` element.
 The module shares the base app's application class and resources.
 
+The module's manifest sets `dist:fusing dist:include="false"`.
+"True" merges the module's manifest components into the base app too.
+ML Kit declares a content provider and a service in its own manifest.
+Android starts a declared content provider before `Application#onCreate` runs.
+"True" once crashed the base app on every launch, with no add-on installed.
+The crash happened because the base app declared those components, with no matching classes.
+Keep `dist:include="false"`, so none of this merges into the base app.
+
 The module depends on `project(':app')` and on `com.google.mlkit:translate`.
 The base app depends on neither.
 The base app depends only on the interface `TranslateEngine`.

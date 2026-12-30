@@ -12,7 +12,18 @@
         <dist:delivery>
             <dist:on-demand />
         </dist:delivery>
-        <dist:fusing dist:include="true" />
+        <!--
+             dist:include="false" is required: "true" tells bundletool to
+             splice this module's manifest components (ML Kit's own
+             MlKitInitProvider content provider and
+             MlKitComponentDiscoveryService) into the BASE app's manifest
+             too, even though their classes stay only in this split. Android
+             instantiates a declared content provider at process start,
+             before Application#onCreate runs, so the base app crashed on
+             every launch with a ClassNotFoundException - whether or not the
+             add-on split was installed. See docs/TRANSLATE_ADDON.md.
+        -->
+        <dist:fusing dist:include="false" />
     </dist:module>
 
 </manifest>

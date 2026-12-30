@@ -108,11 +108,16 @@ jobs:
           ( cd /tmp/mlkit_seed/assets/mlkit_seed/no_backup && zip -qr -X /tmp/mlkit_seed.zip . )
           mv /tmp/mlkit_seed.zip mlkit/src/main/assets/mlkit_seed.zip
 
-      - name: Build App Bundle
-        # Produces an unsigned Android App Bundle (.aab), not an installable
-        # APK: the base app and the ":mlkit" add-on split are extracted and
-        # signed locally afterward with bundletool, using the keystore that
-        # never leaves the maintainer's machine. See docs/TRANSLATE_ADDON.md.
+      - name: Build App Bundle and extract the signed APKs
+        # Gradle produces an Android App Bundle (.aab), not an installable
+        # APK: the base app and the ":mlkit" add-on split are both inside it,
+        # merged together. bundletool splits the bundle back into those two
+        # real, installable, signed APKs - see docs/TRANSLATE_ADDON.md.
+        #
+        # ci/device-spec.json pins bundletool to the one variant confirmed to
+        # start correctly: bundletool can otherwise emit an alternate variant
+        # with compressed dex files that fails to launch on at least one
+        # real device.
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
@@ -133,32 +138,39 @@ jobs:
           fi
           ./gradlew bundleFullRelease -x lint
 
-      - name: Rename Built Bundle
-        run: |
+          curl -fsSL -o /tmp/bundletool.jar \
+            https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+
+          mapfile -t bundles < <(find app/build/outputs/bundle -type f -name '*.aab' | sort)
+          if (( ${#bundles[@]} != 1 )); then
+            echo "Expected exactly one .aab file, found ${#bundles[@]}" >&2
+            exit 1
+          fi
+
+          java -jar /tmp/bundletool.jar build-apks \
+            --bundle="${bundles[0]}" \
+            --output=/tmp/app.apks \
+            --ks="$RELEASE_STORE_FILE" \
+            --ks-key-alias="$RELEASE_KEY_ALIAS" \
+            --ks-pass=pass:"$RELEASE_STORE_PASSWORD" \
+            --key-pass=pass:"$RELEASE_KEY_PASSWORD" \
+            --device-spec=ci/device-spec.json \
+            --overwrite
+
           BUILD_DATE=$(TZ=Africa/Cairo date +'%-d-%-m-%y')
           OUT_DIR="app/build/outputs/named-output"
           mkdir -p "$OUT_DIR"
-          mapfile -t bundles < <(find app/build/outputs/bundle -type f -name '*.aab' | sort)
-          if (( ${#bundles[@]} == 0 )); then
-            echo "No App Bundle (.aab) files were produced" >&2
-            exit 1
-          fi
-          if (( ${#bundles[@]} == 1 )); then
-            cp "${bundles[0]}" "$OUT_DIR/MP ${BUILD_DATE}.aab"
-          else
-            idx=1
-            for bundle in "${bundles[@]}"; do
-              cp "$bundle" "$OUT_DIR/MP ${BUILD_DATE}-${idx}.aab"
-              idx=$((idx + 1))
-            done
-          fi
+          unzip -o -j /tmp/app.apks "splits/base-master.apk" -d /tmp
+          unzip -o -j /tmp/app.apks "splits/mlkit-master.apk" -d /tmp
+          cp /tmp/base-master.apk "$OUT_DIR/MP ${BUILD_DATE}.apk"
+          cp /tmp/mlkit-master.apk "$OUT_DIR/MP-Translate-Addon ${BUILD_DATE}.apk"
           ls -lh "$OUT_DIR"
 
-      - name: Upload Bundle
+      - name: Upload the signed APKs
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-Bundle
-          path: app/build/outputs/named-output/*.aab
+          name: MP-Manager-APKs
+          path: app/build/outputs/named-output/*.apk
           if-no-files-found: error
 
       - name: Save a private draft of the test build
@@ -166,7 +178,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-output/*.aab \
+          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-output/*.apk \
             --draft --title "Test build" --notes "Draft test build. Delete it after download."
 
       - name: Publish Release
@@ -174,17 +186,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mapfile -t bundle_files < <(find app/build/outputs/named-output -type f -name '*.aab' -print)
-          if (( ${#bundle_files[@]} == 0 )); then
-            echo "No App Bundle (.aab) files were produced" >&2
+          mapfile -t apk_files < <(find app/build/outputs/named-output -type f -name '*.apk' -print)
+          if (( ${#apk_files[@]} == 0 )); then
+            echo "No APK files were produced" >&2
             exit 1
           fi
           if gh release view continuous >/dev/null 2>&1; then
-            gh release upload continuous "${bundle_files[@]}" --clobber
+            gh release upload continuous "${apk_files[@]}" --clobber
           else
-            gh release create continuous "${bundle_files[@]}" \
+            gh release create continuous "${apk_files[@]}" \
               --title "MP-Manager (Continuous Build)" \
-              --notes "Continuous release build of MP-Manager."
+              --notes "Continuous release build of MP-Manager: the base app and the translation add-on."
           fi
 
       - name: Cleanup temporary keystore

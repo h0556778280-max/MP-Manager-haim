@@ -1,0 +1,8 @@
+{
+  "supportedAbis": ["arm64-v8a", "armeabi-v7a"],
+  "supportedLocales": ["en", "he"],
+  "deviceFeatures": [],
+  "glExtensions": [],
+  "screenDensity": 480,
+  "sdkVersion": 36
+}

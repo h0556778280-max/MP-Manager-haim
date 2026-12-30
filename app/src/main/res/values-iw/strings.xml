@@ -5601,5 +5601,6 @@ abcdefghijklmnopqrstuvwxyz
     <string name="apk_translate_device_wait">מתרגם במכשיר</string>
     <string name="apk_translate_online">אונליין (Gemini)</string>
     <string name="apk_translate_key_missing">הזן מפתח Gemini API</string>
+    <string name="apk_translate_addon_missing">תוסף התרגום האופליין אינו מותקן. יש להתקין אותו תחילה.</string>
     <string name="apk_translate_no_network">אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.</string>
 </resources>

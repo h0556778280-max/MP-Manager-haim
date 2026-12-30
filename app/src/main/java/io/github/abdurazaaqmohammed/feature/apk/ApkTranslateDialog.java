@@ -174,6 +174,9 @@ final class ApkTranslateDialog {
             if (!request.offline && request.key.isEmpty()) {
                 throw new IllegalStateException(context.getString(R.string.apk_translate_key_missing));
             }
+            if (request.offline && !MlKitTranslator.isAddonInstalled(context.getApplicationContext())) {
+                throw new IllegalStateException(context.getString(R.string.apk_translate_addon_missing));
+            }
             prefs.edit()
                     .putBoolean("apk_translate_offline", request.offline)
                     .putString("tr_key_-1", request.key)

@@ -4473,5 +4473,6 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apk_translate_device_wait">Translating on the phone</string>
     <string name="apk_translate_online">Online (Gemini)</string>
     <string name="apk_translate_key_missing">Enter a Gemini API key</string>
+    <string name="apk_translate_addon_missing">The offline translation add-on is not installed. Install it first.</string>
     <string name="apk_translate_no_network">No internet connection. Check the connection and try again.</string>
 </resources>

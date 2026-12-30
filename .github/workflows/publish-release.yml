@@ -22,5 +22,5 @@ jobs:
             RUN_ID=$(gh run list --workflow "Build MP-Manager APK" --branch claude/hebrew-small-screen --status success --limit 1 --json databaseId -q '.[0].databaseId')
           fi
           gh run download "$RUN_ID" -n MP-Manager-APK -D apk
-          cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-hebrew.apk
-          gh release create "build-$RUN_ID" MP-Manager-hebrew.apk --title "MP-Manager Hebrew $RUN_ID" --notes "Build from run $RUN_ID"
+          cp "$(find apk -name '*.apk' | head -n 1)" MP-Manager-Bundle.apk
+          gh release create "build-$RUN_ID" MP-Manager-Bundle.apk --title "MP-Manager Hebrew $RUN_ID" --notes "Build from run $RUN_ID"

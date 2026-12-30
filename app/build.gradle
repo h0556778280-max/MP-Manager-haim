@@ -340,6 +340,11 @@ dependencies {
     // On-device translation for the "Translate" APK action (offline mode) is
     // NOT a base-app dependency: ML Kit lives in the ":mlkit" dynamic-feature
     // split (see docs/TRANSLATE_ADDON.md and feature/apk/translate/MlKitTranslator.java).
+    // play-services-basement is the one small exception: AGP's dynamic-feature
+    // manifest linking needs its "google_play_services_version" resource to be
+    // present in the base app's own resource table, even though the base app
+    // calls none of its code. It does not carry ML Kit or its native libraries.
+    implementation 'com.google.android.gms:play-services-basement:18.5.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.startup:startup-runtime:1.2.0'
     implementation 'androidx.media:media:1.8.0'

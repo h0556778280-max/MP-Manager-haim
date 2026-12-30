@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Module title shown by Play Feature Delivery tooling; MP Manager is
-         sideloaded and never shows this string to users. -->
-    <string name="mlkit_title" translatable="false">MP Manager Translate</string>
-</resources>

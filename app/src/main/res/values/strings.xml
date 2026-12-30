@@ -1,4 +1,10 @@
 <resources>
+    <!-- Title of the ":mlkit" dynamic-feature module (see docs/TRANSLATE_ADDON.md),
+         referenced from mlkit/src/main/AndroidManifest.xml's dist:title. bundletool
+         resolves a feature module's title from the BASE app's resource table, so
+         this string must live here and not in the mlkit module itself. Play Feature
+         Delivery tooling shows it; MP Manager is sideloaded and never shows it. -->
+    <string name="mlkit_title" translatable="false">MP Manager Translate</string>
     <string name="hex_diff_cancelled">Comparison cancelled</string>
     <string name="app_name" translatable="false">MP Manager</string>
     <string name="success_saved">File saved successfully to %s</string>

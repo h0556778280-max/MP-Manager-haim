@@ -62,4 +62,17 @@ public class InstallUtil {
         }
         new ApkInstallDialogHelper(activity).installBatchApks(apkFiles);
     }
+
+    /**
+     * Installs a single add-on split APK - one sharing this app's own
+     * applicationId and signing certificate, such as the "mlkit" translation
+     * add-on built in .github/workflows/android.yml - into this app's own
+     * already-installed copy. See {@link ApkInstallDialogHelper#installOwnAddon}.
+     */
+    public static void installOwnAddonWithDialog(Activity activity, File splitApk) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || splitApk == null) {
+            return;
+        }
+        new ApkInstallDialogHelper(activity).installOwnAddon(splitApk);
+    }
 }

@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.dynamic-feature'
+}
+
+// This module is the whole "translation add-on": the ML Kit translate
+// engine plus its pre-seeded English-Hebrew model (mlkit_seed.zip, placed
+// into src/main/assets by CI; see .github/workflows/android.yml). It is
+// never merged into the base APK. bundletool extracts it from the signed
+// App Bundle as its own installable split APK ("mlkit-master.apk"), which
+// is distributed to users as a plain ".apk" file and installed into this
+// app's own already-installed copy via PackageInstaller (see
+// InstallUtil#installOwnAddonWithDialog in :app). See docs/TRANSLATE_ADDON.md.
+android {
+    namespace 'io.github.abdurazaaqmohammed.mlkit'
+    compileSdk 37
+
+    defaultConfig {
+        minSdk 23
+        targetSdk 37
+    }
+
+    // Mirrors the base app's flavor dimension: AGP requires a dynamic
+    // feature module to declare the same flavors as the application module
+    // it is a feature of.
+    flavorDimensions "version"
+    productFlavors {
+        full {
+            dimension "version"
+        }
+        lite {
+            dimension "version"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation project(':app')
+    implementation 'com.google.mlkit:translate:17.0.3'
+}

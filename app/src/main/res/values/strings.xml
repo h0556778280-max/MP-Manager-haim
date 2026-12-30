@@ -4463,7 +4463,7 @@ Each method gets two constants and one call: tag MP/ClassName, message -&gt;meth
     <string name="apk_translate_done">Translated %1$d, kept %2$d in the source language. Saved %3$s</string>
     <string name="about_credits">Credit to @א.מ.ד from the Mitmachim Top forum for the translation code.\nCredit to @cfopuser from the Mitmachim Top forum for the user certificate support code.</string>
     <string name="apk_translate_device">Offline (on the device, ML Kit by Google)</string>
-    <string name="apk_translate_install_model">Install the offline model from a file</string>
+    <string name="apk_translate_install_addon">Install the offline translation add-on</string>
     <string name="apk_translate_device_wait">Translating on the phone</string>
     <string name="apk_translate_online">Online (Gemini)</string>
     <string name="apk_translate_key_missing">Enter a Gemini API key</string>

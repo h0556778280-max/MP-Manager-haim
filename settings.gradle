@@ -17,6 +17,7 @@ rootProject.name = "MP Manager"
 // deterministically and never replace these entries.
 def explicitModules = [
         ':app',
+        ':mlkit',
         ':sdk',
         ':plugin-sdk',
         ':packs:pack-math',

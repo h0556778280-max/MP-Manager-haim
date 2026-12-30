@@ -92,7 +92,27 @@ jobs:
           mkdir -p app/src/main/assets/frameworks
           unzip -oj /tmp/fw.zip '*.apk' -d app/src/main/assets/frameworks
 
-      - name: Build APK
+      - name: Download the offline translation model
+        # Seeds the ":mlkit" add-on split's own asset, never the base app's:
+        # see docs/TRANSLATE_ADDON.md. mlkit_seed.zip's entries are relative
+        # to ML Kit's own model store (no "assets/mlkit_seed/no_backup/"
+        # prefix), matching what MlKitTranslateEngineImpl#seedIfNeeded expects.
+        run: |
+          curl -fsSL -o /tmp/model.apk https://github.com/h0556778280-max/MP-Manager-haim/releases/download/Hfnnch/APK.Translator.AI.v2.0.0_clone.apk
+          echo "2331f1b25c2ed3e54a90746d2695519dfa53067caf450c4659de605081dfddb1  /tmp/model.apk" | sha256sum -c -
+          rm -rf /tmp/mlkit_seed
+          mkdir -p /tmp/mlkit_seed
+          unzip -q -o /tmp/model.apk 'assets/mlkit_seed/no_backup/*' -d /tmp/mlkit_seed
+          mkdir -p mlkit/src/main/assets
+          rm -f /tmp/mlkit_seed.zip
+          ( cd /tmp/mlkit_seed/assets/mlkit_seed/no_backup && zip -qr -X /tmp/mlkit_seed.zip . )
+          mv /tmp/mlkit_seed.zip mlkit/src/main/assets/mlkit_seed.zip
+
+      - name: Build App Bundle
+        # Produces an unsigned Android App Bundle (.aab), not an installable
+        # APK: the base app and the ":mlkit" add-on split are extracted and
+        # signed locally afterward with bundletool, using the keystore that
+        # never leaves the maintainer's machine. See docs/TRANSLATE_ADDON.md.
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD || secrets.STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
@@ -111,57 +131,34 @@ jobs:
               export RELEASE_KEY_PASSWORD="$RELEASE_STORE_PASSWORD"
             fi
           fi
-          ./gradlew assembleFullRelease -x lint
+          ./gradlew bundleFullRelease -x lint
 
-      - name: Verify APK signature
-        run: |
-          APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" \
-            /usr/lib/android-sdk /opt/android-sdk -name apksigner -type f 2>/dev/null | sort | tail -1)"
-          if [ -z "$APKSIGNER" ]; then
-            echo "apksigner not found in the Android SDK" >&2
-            exit 1
-          fi
-          shopt -s nullglob
-          apks=(app/build/outputs/apk/full/release/*.apk)
-          if [ ${#apks[@]} -eq 0 ]; then
-            echo "No release APK was found." >&2
-            exit 1
-          fi
-          for apk in "${apks[@]}"; do
-            if "$APKSIGNER" verify "$apk"; then
-              echo "OK $(basename "$apk") signature is valid ($SIGNING_MODE)"
-            else
-              echo "FAIL signature verification failed for $apk" >&2
-              exit 1
-            fi
-          done
-
-      - name: Rename Built APK
+      - name: Rename Built Bundle
         run: |
           BUILD_DATE=$(TZ=Africa/Cairo date +'%-d-%-m-%y')
-          OUT_DIR="app/build/outputs/named-apk"
+          OUT_DIR="app/build/outputs/named-output"
           mkdir -p "$OUT_DIR"
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
-          if (( ${#apks[@]} == 0 )); then
-            echo "No APK files were produced" >&2
+          mapfile -t bundles < <(find app/build/outputs/bundle -type f -name '*.aab' | sort)
+          if (( ${#bundles[@]} == 0 )); then
+            echo "No App Bundle (.aab) files were produced" >&2
             exit 1
           fi
-          if (( ${#apks[@]} == 1 )); then
-            cp "${apks[0]}" "$OUT_DIR/MP ${BUILD_DATE}.apk"
+          if (( ${#bundles[@]} == 1 )); then
+            cp "${bundles[0]}" "$OUT_DIR/MP ${BUILD_DATE}.aab"
           else
             idx=1
-            for apk in "${apks[@]}"; do
-              cp "$apk" "$OUT_DIR/MP ${BUILD_DATE}-${idx}.apk"
+            for bundle in "${bundles[@]}"; do
+              cp "$bundle" "$OUT_DIR/MP ${BUILD_DATE}-${idx}.aab"
               idx=$((idx + 1))
             done
           fi
           ls -lh "$OUT_DIR"
 
-      - name: Upload APK
+      - name: Upload Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: MP-Manager-APK
-          path: app/build/outputs/named-apk/*.apk
+          name: MP-Manager-Bundle
+          path: app/build/outputs/named-output/*.aab
           if-no-files-found: error
 
       - name: Save a private draft of the test build
@@ -169,7 +166,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-apk/*.apk \
+          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-output/*.aab \
             --draft --title "Test build" --notes "Draft test build. Delete it after download."
 
       - name: Publish Release
@@ -177,15 +174,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mapfile -t apk_files < <(find app/build/outputs/named-apk -type f -name '*.apk' -print)
-          if (( ${#apk_files[@]} == 0 )); then
-            echo "No APK files were produced" >&2
+          mapfile -t bundle_files < <(find app/build/outputs/named-output -type f -name '*.aab' -print)
+          if (( ${#bundle_files[@]} == 0 )); then
+            echo "No App Bundle (.aab) files were produced" >&2
             exit 1
           fi
           if gh release view continuous >/dev/null 2>&1; then
-            gh release upload continuous "${apk_files[@]}" --clobber
+            gh release upload continuous "${bundle_files[@]}" --clobber
           else
-            gh release create continuous "${apk_files[@]}" \
+            gh release create continuous "${bundle_files[@]}" \
               --title "MP-Manager (Continuous Build)" \
               --notes "Continuous release build of MP-Manager."
           fi

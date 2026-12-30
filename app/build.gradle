@@ -191,6 +191,30 @@ android {
         jniLibs.useLegacyPackaging = true
     }
 
+    // The ML Kit translate engine and its pre-seeded English-Hebrew model
+    // live entirely in the ":mlkit" dynamic-feature split (see
+    // docs/TRANSLATE_ADDON.md): the base APK never depends on ML Kit and
+    // never carries the model. ":mlkit" is distributed as its own
+    // installable split APK, built locally with bundletool from the
+    // App Bundle and installed into this app's own already-installed copy
+    // via PackageInstaller (see InstallUtil#installOwnAddonWithDialog).
+    dynamicFeatures = [':mlkit']
+    bundle {
+        // Keep one master APK per module: do not let bundletool further
+        // fragment ":mlkit" (or the base) into per-ABI/density/language
+        // splits, which would leave the extracted "mlkit-master.apk" file
+        // incomplete.
+        abi {
+            enableSplit = false
+        }
+        density {
+            enableSplit = false
+        }
+        language {
+            enableSplit = false
+        }
+    }
+
 }
 
 abstract class BuildMpioNativeTask extends DefaultTask {
@@ -313,8 +337,9 @@ dependencies {
     implementation project(':sdk')
     implementation project(':apkkit')
     implementation project(':zero-symbol-input-view-v2')
-    // On-device translation for the "Translate" APK action (offline mode).
-    implementation 'com.google.mlkit:translate:17.0.3'
+    // On-device translation for the "Translate" APK action (offline mode) is
+    // NOT a base-app dependency: ML Kit lives in the ":mlkit" dynamic-feature
+    // split (see docs/TRANSLATE_ADDON.md and feature/apk/translate/MlKitTranslator.java).
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.startup:startup-runtime:1.2.0'
     implementation 'androidx.media:media:1.8.0'

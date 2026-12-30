@@ -152,19 +152,19 @@ final class ApkTranslateDialog {
         key.getEditText().setText(prefs.getString("tr_key_-1", ""));
         key.setVisibility(offline[0] ? View.GONE : View.VISIBLE);
 
-        MaterialButton installModel = UiButtons.create(dialogContext,
-                R.string.apk_translate_install_model, UiButtons.Variant.OUTLINED);
-        installModel.setVisibility(showInstallModel(context, offline[0]) ? View.VISIBLE : View.GONE);
-        installModel.setOnClickListener(v -> chooseModelFile(context, installModel));
+        MaterialButton installAddon = UiButtons.create(dialogContext,
+                R.string.apk_translate_install_addon, UiButtons.Variant.OUTLINED);
+        installAddon.setVisibility(showInstallAddon(context, offline[0]) ? View.VISIBLE : View.GONE);
+        installAddon.setOnClickListener(v -> chooseAddonFile(context));
 
         add(column, MpFields.exposedSelect(dialogContext,
                 context.getString(R.string.translation_provider), modes, offline[0] ? 0 : 1, i -> {
                     offline[0] = i == 0;
                     key.setVisibility(offline[0] ? View.GONE : View.VISIBLE);
-                    installModel.setVisibility(showInstallModel(context, offline[0]) ? View.VISIBLE : View.GONE);
+                    installAddon.setVisibility(showInstallAddon(context, offline[0]) ? View.VISIBLE : View.GONE);
                 }));
         add(column, key);
-        add(column, installModel);
+        add(column, installAddon);
 
         return new Panel(column, () -> {
             Request request = new Request();
@@ -186,36 +186,30 @@ final class ApkTranslateDialog {
         return MlKitTranslator.translate(context, "en", "he", texts);
     }
 
-    /** Whether to offer installing the model: offline mode chosen and not installed yet. */
-    private static boolean showInstallModel(MainActivity context, boolean offline) {
-        return offline && !MlKitTranslator.isModelInstalled(context.getApplicationContext());
+    /** Whether to offer installing the add-on: offline mode chosen and not installed yet. */
+    private static boolean showInstallAddon(MainActivity context, boolean offline) {
+        return offline && !MlKitTranslator.isAddonInstalled(context.getApplicationContext());
     }
 
     /**
-     * Lets the user pick a file holding the English-Hebrew model (for instance the
-     * APK Translator AI app) and installs it, so translating offline needs no download.
+     * Lets the user pick the "mlkit" translation add-on ".apk" file (built in
+     * .github/workflows/android.yml) and installs it into this app's own
+     * already-installed copy, engine and model together. See
+     * docs/TRANSLATE_ADDON.md. The install still needs one app restart
+     * before {@link MlKitTranslator#isAddonInstalled} can see it; the
+     * install-complete dialog's "Launch" button restarts MP Manager for
+     * this reason.
      */
-    private static void chooseModelFile(MainActivity context, MaterialButton button) {
+    private static void chooseAddonFile(MainActivity context) {
         FilePickerDialog.Properties properties = new FilePickerDialog.Properties();
         properties.root = Environment.getExternalStorageDirectory();
-        properties.extensions = new String[]{"apk", "zip"};
-        properties.preferenceKey = "apk_translate_model_file";
+        properties.extensions = new String[]{"apk"};
+        properties.preferenceKey = "apk_translate_addon_file";
         FilePickerDialog picker = new FilePickerDialog(context, properties);
-        picker.setTitle(context.getString(R.string.apk_translate_install_model));
+        picker.setTitle(context.getString(R.string.apk_translate_install_addon));
         picker.setDialogSelectionListener(paths -> {
             if (paths == null || paths.length == 0) return;
-            File source = new File(paths[0]);
-            AppExecutors.io().execute(() -> {
-                try {
-                    MlKitTranslator.installModel(context.getApplicationContext(), source);
-                    AppExecutors.runOnUiIfAlive(context, () -> {
-                        button.setVisibility(View.GONE);
-                        MpFeedback.show(context, context.getString(R.string.saved), null);
-                    });
-                } catch (Exception e) {
-                    AppExecutors.runOnUiIfAlive(context, () -> new ErrorUtil(context).showError(e));
-                }
-            });
+            InstallUtil.installOwnAddonWithDialog(context, new File(paths[0]));
         });
         picker.show();
     }

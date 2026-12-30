@@ -144,6 +144,25 @@ public class ApkInstallDialogHelper {
     }
 
     /**
+     * Installs a single split APK ("add-on") that shares this app's own
+     * applicationId and signing certificate into the already-installed copy
+     * of this app, via a {@link PackageInstaller} session targeted at that
+     * package (see {@link #installSplitWithPackageInstaller}). This always
+     * commits through that session-based path, even for this one file: the
+     * bare single-APK intent flow ({@link InstallUtil#installApk}) cannot
+     * add a split to an existing install, because a lone split carries no
+     * launchable application of its own and the system's "tap to install"
+     * flow does not know how to merge it into an app that is already there.
+     */
+    public void installOwnAddon(File splitApk) {
+        if (splitApk == null || activity.isFinishing() || activity.isDestroyed()) return;
+        List<File> single = new ArrayList<>();
+        single.add(splitApk);
+        ProgressManager pm = showProgress("Installing the translation add-on...", false);
+        installSplitWithPackageInstaller(single, getAppNameForApk(splitApk).toString(), pm, splitApk);
+    }
+
+    /**
      * Picks the split that carries the full install manifest for the comparison.
      * Split bundles are walked in zip order, which is not guaranteed to list the
      * base APK first, and a {@code config.*} split has no installable base for

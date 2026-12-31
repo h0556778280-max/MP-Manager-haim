@@ -10,9 +10,13 @@ dependencyResolutionManagement {
             content { includeGroup("com.artifex.mupdf") }
         }
         // libadb-android (direct ADB privilege channel) is only on JitPack.
+        // Its pairing code pulls in spake2-android from a JitPack multi-module
+        // build, whose group is "com.github.MuntashirAkon.spake2-java" (the
+        // sub-repo name becomes part of the group), so match every
+        // "com.github.MuntashirAkon*" group rather than the exact one.
         maven {
             url = uri("https://jitpack.io")
-            content { includeGroup("com.github.MuntashirAkon") }
+            content { includeGroupByRegex("com\\.github\\.MuntashirAkon.*") }
         }
     }
 }

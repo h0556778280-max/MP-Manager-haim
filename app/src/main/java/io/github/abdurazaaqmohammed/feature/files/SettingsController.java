@@ -2628,14 +2628,14 @@ public class SettingsController {
 
         LinearLayout container = new LinearLayout(dialogCtx);
         container.setOrientation(LinearLayout.VERTICAL);
-        int padH = UiButtons.dp(dialogCtx, 24);
-        int padTop = UiButtons.dp(dialogCtx, 8);
+        int padH = io.github.abdurazaaqmohammed.ui.common.util.UiButtons.dp(dialogCtx, 24);
+        int padTop = io.github.abdurazaaqmohammed.ui.common.util.UiButtons.dp(dialogCtx, 8);
         container.setPadding(padH, padTop, padH, 0);
 
         TextView help = new TextView(dialogCtx);
         help.setText(R.string.adb_pair_help);
         help.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-        help.setPadding(0, 0, 0, UiButtons.dp(dialogCtx, 12));
+        help.setPadding(0, 0, 0, io.github.abdurazaaqmohammed.ui.common.util.UiButtons.dp(dialogCtx, 12));
         AppFont.applyTo(help);
         container.addView(help);
 

@@ -178,8 +178,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "draft-${{ github.run_id }}" app/build/outputs/named-output/*.apk \
-            --draft --title "Test build" --notes "Draft test build. Delete it after download."
+          # One fixed draft tag, reused and overwritten every run (same
+          # pattern as the "continuous" release below), so test builds do
+          # not pile up a new draft release on every run.
+          if gh release view draft-test-build >/dev/null 2>&1; then
+            gh release upload draft-test-build app/build/outputs/named-output/*.apk --clobber
+          else
+            gh release create draft-test-build app/build/outputs/named-output/*.apk \
+              --draft --title "Test build" --notes "Draft test build. Overwritten by the next test run."
+          fi
 
       - name: Publish Release
         if: env.SIGNING_MODE == 'release'

@@ -31,6 +31,17 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
+      - name: TEMP diagnostic - dump dependency tree
+        continue-on-error: true
+        run: |
+          ./gradlew :app:dependencies --configuration fullReleaseRuntimeClasspath > /tmp/deps.txt 2>&1 || true
+          echo "=== bouncycastle ==="
+          grep -i "bouncycastle\|bcprov\|bcutil\|bcpkix" /tmp/deps.txt || echo "(none found)"
+          echo "=== conscrypt ==="
+          grep -i "conscrypt" /tmp/deps.txt || echo "(none found)"
+          echo "=== libadb / spake2 ==="
+          grep -i "libadb\|spake2\|muntashirakon" /tmp/deps.txt || echo "(none found)"
+
       - name: Prepare signing keystore
         # Uses signing secrets when configured (RELEASE_KEYSTORE_BASE64 works
         # for any repo/fork without committing or replacing a keystore file).

@@ -349,7 +349,13 @@ dependencies {
     // privilege/internal/AdbManager.java. Identity cert/keypair reuses the
     // sun-security-android tree already vendored for FTPS, so the library's
     // own suggested "sun-security-android" JitPack artifact is not needed.
-    implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
+    implementation('com.github.MuntashirAkon:libadb-android:3.1.1') {
+        // This app already depends on org.bouncycastle:bcprov-jdk18on
+        // elsewhere in this file; libadb-android's own spake2-android
+        // dependency pulls in the older bcprov-jdk15to18, which
+        // duplicates the same classes.
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk15to18'
+    }
     // Wireless debugging pairs/connects over the device's own Wi-Fi address
     // (not 127.0.0.1), which the library's README treats as the "remote
     // daemon" case recommending this TLS provider for compatibility.

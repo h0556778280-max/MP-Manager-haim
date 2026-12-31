@@ -204,6 +204,11 @@ public final class FallbackBackend implements PrivilegeBackend, FileOpsCap, Inst
         }
 
         @Override
+        public boolean isAdbSilentReady(Context context) {
+            return false;
+        }
+
+        @Override
         public boolean isPrivilegedSilentReady(Context context) {
             return false;
         }

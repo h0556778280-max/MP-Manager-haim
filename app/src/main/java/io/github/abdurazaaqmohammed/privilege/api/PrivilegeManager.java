@@ -553,6 +553,8 @@ public final class PrivilegeManager {
 
         public static boolean isShizukuSilentReady(Context context) { return PrivilegedInstaller.isShizukuSilentReady(context); }
 
+        public static boolean isAdbSilentReady(Context context) { return PrivilegedInstaller.isAdbSilentReady(context); }
+
         public static boolean isPrivilegedSilentReady(Context context) { return PrivilegedInstaller.isPrivilegedSilentReady(context); }
 
         public static void installAsync(Context context, List<File> apkFiles, Callback cb) { PrivilegedInstaller.installAsync(context, apkFiles, cb); }

@@ -20,6 +20,7 @@ import io.github.abdurazaaqmohammed.plugins.ipc.PluginTrust;
 import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.privilege.api.DeadManProtectionManager;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
+import io.github.abdurazaaqmohammed.privilege.internal.AdbManager;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
@@ -31,6 +32,9 @@ import androidx.appcompat.app.AlertDialog;
 import io.github.abdurazaaqmohammed.ui.common.util.ConfirmingSwitch;
 import io.github.abdurazaaqmohammed.ui.common.util.DialogUtil;
 import io.github.abdurazaaqmohammed.ui.common.util.Haptics;
+import io.github.abdurazaaqmohammed.util.Exceptions;
+import android.text.InputType;
+import com.google.android.material.textfield.TextInputLayout;
 import io.github.abdurazaaqmohammed.ui.editor.FilePickerDialog;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuCustomizer;
 import io.github.abdurazaaqmohammed.ui.main.FileMenuOrder;
@@ -2046,15 +2050,19 @@ public class SettingsController {
         MaterialSwitch rootChannelToggle = root.findViewById(R.id.rootChannelToggle);
         MaterialSwitch dhizukuChannelToggle = root.findViewById(R.id.dhizukuChannelToggle);
         MaterialSwitch shizukuChannelToggle = root.findViewById(R.id.shizukuChannelToggle);
+        MaterialSwitch adbChannelToggle = root.findViewById(R.id.adbChannelToggle);
         View groupRootChannel = root.findViewById(R.id.groupRootChannel);
         View groupDhizukuChannel = root.findViewById(R.id.groupDhizukuChannel);
         View groupShizukuChannel = root.findViewById(R.id.groupShizukuChannel);
+        View groupAdbChannel = root.findViewById(R.id.groupAdbChannel);
         View groupInstall = root.findViewById(R.id.groupInstall);
         TextView rootStatusTv = root.findViewById(R.id.rootStatusTv);
         TextView dhizukuStatusTv = root.findViewById(R.id.dhizukuStatusTv);
         TextView shizukuStatusTv = root.findViewById(R.id.shizukuStatusTv);
+        TextView adbStatusTv = root.findViewById(R.id.adbStatusTv);
         MaterialButton grantShizukuBtn = root.findViewById(R.id.grantShizukuBtn);
         MaterialButton grantDhizukuBtn = root.findViewById(R.id.grantDhizukuBtn);
+        MaterialButton pairAdbBtn = root.findViewById(R.id.pairAdbBtn);
         MaterialSwitch silentInstallToggle = root.findViewById(R.id.silentInstallToggle);
         MaterialSwitch shizukuSilentToggle = root.findViewById(R.id.shizukuSilentToggle);
         AutoCompleteTextView installerSourceTv = MpFields.attachSelect(
@@ -2206,12 +2214,14 @@ public class SettingsController {
             boolean rootOn = PrivilegeChannelPrefs.enabled(activity, PrivilegeChannelPrefs.Channel.ROOT);
             boolean dhizukuOn = PrivilegeChannelPrefs.enabled(activity, PrivilegeChannelPrefs.Channel.DHIZUKU);
             boolean shizukuOn = PrivilegeChannelPrefs.enabled(activity, PrivilegeChannelPrefs.Channel.SHIZUKU);
+            boolean adbOn = PrivilegeChannelPrefs.enabled(activity, PrivilegeChannelPrefs.Channel.ADB);
 
             // Suppress listener feedback while restoring switch states.
             suppressChannelListeners[0] = true;
             rootChannelToggle.setChecked(rootOn);
             dhizukuChannelToggle.setChecked(dhizukuOn);
             shizukuChannelToggle.setChecked(shizukuOn);
+            if (adbChannelToggle != null) adbChannelToggle.setChecked(adbOn);
             suppressChannelListeners[0] = false;
 
             // Preference is user intent, availability is current state —
@@ -2248,16 +2258,18 @@ public class SettingsController {
             groupRootChannel.setVisibility(rootOn ? View.VISIBLE : View.GONE);
             groupDhizukuChannel.setVisibility(dhizukuOn ? View.VISIBLE : View.GONE);
             groupShizukuChannel.setVisibility(shizukuOn ? View.VISIBLE : View.GONE);
+            if (groupAdbChannel != null) groupAdbChannel.setVisibility(adbOn ? View.VISIBLE : View.GONE);
 
             boolean rootReady = rootOn && PrivilegeManager.Root.peekRootAvailable(activity) == Boolean.TRUE;
             boolean shizukuReady = shizukuOn
                     && PrivilegeManager.Shizuku.peekRunningCached() == Boolean.TRUE
                     && PrivilegeManager.Shizuku.peekPermissionCached() == Boolean.TRUE;
+            boolean adbReady = adbOn && AdbManager.isConnected();
             Boolean dhizukuGranted = PrivilegeManager.Dhizuku.peekGranted();
 
             // Feature groups + shared install options light up only when the
             // channel is ready; grant buttons appear when online-but-unauthorized.
-            groupInstall.setVisibility(rootReady || shizukuReady ? View.VISIBLE : View.GONE);
+            groupInstall.setVisibility(rootReady || shizukuReady || adbReady ? View.VISIBLE : View.GONE);
             silentInstallToggle.setEnabled(rootReady);
             rootFileOpsToggle.setEnabled(rootReady);
             rootExtractorToggle.setEnabled(rootReady);
@@ -2289,6 +2301,10 @@ public class SettingsController {
                         : activity.getString(R.string.dhizuku_pending).length() > 0
                             ? activity.getString(R.string.shizuku_running_no_perm)
                             : labelUnavailable);
+            }
+            if (adbOn && adbStatusTv != null) {
+                adbStatusTv.setText(adbReady ? activity.getString(R.string.adb_ready)
+                        : activity.getString(R.string.adb_not_paired));
             }
         };
 
@@ -2416,6 +2432,22 @@ public class SettingsController {
                 });
             }
         });
+
+        if (adbChannelToggle != null) {
+            adbChannelToggle.setOnCheckedChangeListener((btn, checked) -> {
+                if (suppressChannelListeners[0]) return;
+                PrivilegeChannelPrefs.setEnabled(activity, PrivilegeChannelPrefs.Channel.ADB, checked);
+                PrivilegeManager.invalidateRouting();
+                applyChannelUi.run();
+                // Turning the switch on is only intent: nothing to probe yet
+                // (unlike Shizuku/Root, there is no running service to
+                // check) — the group just opens so the user can pair.
+                if (!checked) AdbManager.disconnect();
+            });
+        }
+        if (pairAdbBtn != null) {
+            pairAdbBtn.setOnClickListener(v -> showAdbPairDialog(applyChannelUi::run));
+        }
 
         grantShizukuBtn.setOnClickListener(v -> requestShizukuPerm(applyChannelUi::run));
         grantDhizukuBtn.setOnClickListener(v -> requestDhizukuPerm(applyChannelUi::run));
@@ -2579,6 +2611,101 @@ public class SettingsController {
                         });
                     }
                 }));
+    }
+
+    /**
+     * Pairing dialog for the ADB channel. Unlike Shizuku/Root, there is no
+     * running service to just grant permission to: the user supplies the
+     * IP address and port(s) shown on their own device's "Developer
+     * options &gt; Wireless debugging" screen. Pairing port and code are
+     * only needed the first time; leaving them empty just reconnects
+     * using a keypair this device already paired before.
+     */
+    private void showAdbPairDialog(Runnable onResult) {
+        if (!AppExecutors.isActivityAlive(activity)) return;
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        Context dialogCtx = builder.getContext();
+
+        LinearLayout container = new LinearLayout(dialogCtx);
+        container.setOrientation(LinearLayout.VERTICAL);
+        int padH = UiButtons.dp(dialogCtx, 24);
+        int padTop = UiButtons.dp(dialogCtx, 8);
+        container.setPadding(padH, padTop, padH, 0);
+
+        TextView help = new TextView(dialogCtx);
+        help.setText(R.string.adb_pair_help);
+        help.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        help.setPadding(0, 0, 0, UiButtons.dp(dialogCtx, 12));
+        AppFont.applyTo(help);
+        container.addView(help);
+
+        TextInputLayout hostField = MpFields.outlinedText(
+                dialogCtx, activity.getString(R.string.adb_host_label), "192.168.1.23", false);
+        TextInputLayout connectPortField = MpFields.outlinedText(
+                dialogCtx, activity.getString(R.string.adb_port_label), "", false);
+        TextInputLayout pairPortField = MpFields.outlinedText(
+                dialogCtx, activity.getString(R.string.adb_pair_port_label), "", false);
+        TextInputLayout codeField = MpFields.outlinedText(
+                dialogCtx, activity.getString(R.string.adb_pairing_code_label), "", false);
+        if (connectPortField.getEditText() != null) connectPortField.getEditText().setInputType(InputType.TYPE_CLASS_NUMBER);
+        if (pairPortField.getEditText() != null) pairPortField.getEditText().setInputType(InputType.TYPE_CLASS_NUMBER);
+        if (codeField.getEditText() != null) codeField.getEditText().setInputType(InputType.TYPE_CLASS_NUMBER);
+
+        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
+        String lastHost = settings.getString("adb_last_host", "");
+        if (hostField.getEditText() != null) hostField.getEditText().setText(lastHost);
+
+        container.addView(hostField);
+        container.addView(connectPortField);
+        container.addView(pairPortField);
+        container.addView(codeField);
+
+        AlertDialog dialog = DialogUtil.showHorizontal(builder
+                .setTitle(R.string.adb_pair_title)
+                .setView(container)
+                .setPositiveButton(R.string.adb_pair_connect, (d, w) -> {
+                    String host = text(hostField.getEditText());
+                    String connectPortStr = text(connectPortField.getEditText());
+                    String pairPortStr = text(pairPortField.getEditText());
+                    String code = text(codeField.getEditText());
+                    if (host.isEmpty() || connectPortStr.isEmpty()) {
+                        MpFeedback.show(activity, activity.getString(
+                                R.string.adb_pair_failed, activity.getString(R.string.adb_host_label)
+                                        + " / " + activity.getString(R.string.adb_port_label)), null);
+                        return;
+                    }
+                    settings.edit().putString("adb_last_host", host).apply();
+                    MpFeedback.show(activity, activity.getString(R.string.adb_connecting), null);
+                    final Context appCtx = activity.getApplicationContext();
+                    AppExecutors.io().execute(() -> {
+                        try {
+                            int connectPort = Integer.parseInt(connectPortStr.trim());
+                            if (!code.isEmpty() && !pairPortStr.isEmpty()) {
+                                int pairPort = Integer.parseInt(pairPortStr.trim());
+                                AdbManager.pairAndConnect(appCtx, host, pairPort, code, connectPort);
+                            } else {
+                                AdbManager.connect(appCtx, host, connectPort);
+                            }
+                            PrivilegeManager.invalidateRouting();
+                            AppExecutors.runOnUiIfAlive(activity, () -> {
+                                MpFeedback.show(activity, activity.getString(R.string.adb_pair_success), null);
+                                onResult.run();
+                            });
+                        } catch (Exception e) {
+                            AppExecutors.runOnUiIfAlive(activity, () -> {
+                                MpFeedback.show(activity, activity.getString(
+                                        R.string.adb_pair_failed, Exceptions.briefMessage(e)), null);
+                                onResult.run();
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null));
+        applyChrome(dialog);
+    }
+
+    private static String text(EditText editText) {
+        return editText != null && editText.getText() != null ? editText.getText().toString().trim() : "";
     }
 
     private void saveSuCommand(ViewFinder root) {

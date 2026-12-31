@@ -130,9 +130,22 @@ public final class PrivilegedInstaller {
         }
     }
 
-    /** Silent install is possible through either privileged backend. */
+    /**
+     * ADB channel: connected over Wireless debugging (see
+     * {@link AdbManager}), independent of the Shizuku app and of root.
+     */
+    public static boolean isAdbSilentReady(Context context) {
+        try {
+            if (!PrivilegeChannelPrefs.enabled(context, PrivilegeChannelPrefs.Channel.ADB)) return false;
+            return AdbManager.isConnected();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** Silent install is possible through any privileged backend. */
     public static boolean isPrivilegedSilentReady(Context context) {
-        return isRootSilentReady(context) || isShizukuSilentReady(context);
+        return isRootSilentReady(context) || isShizukuSilentReady(context) || isAdbSilentReady(context);
     }
 
     public static void installAsync(Context context, List<File> apkFiles, Callback cb) {
@@ -190,6 +203,10 @@ public final class PrivilegedInstaller {
         }
         if (isShizukuSilentReady(context)) {
             shizukuInstallBlocking(context, apkFiles, installer);
+            return installer;
+        }
+        if (isAdbSilentReady(context)) {
+            adbInstallBlocking(context, apkFiles, installer);
             return installer;
         }
         throw new IllegalStateException("No privileged installer available");
@@ -448,6 +465,116 @@ public final class PrivilegedInstaller {
                 for (String tmp : tmpPaths)
                     cleanup.append("rm -f ").append(ShellQuote.escapeShellArg(tmp)).append(" ; ");
                 ShizukuShell.exec(cleanup.toString(), 15);
+            }
+        } finally {
+            for (File f : staged) {
+                try {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                } catch (Exception ignored) {
+                }
+            }
+            try {
+                //noinspection ResultOfMethodCallIgnored
+                stageDir.delete();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    // ---- adb transport ----
+
+    /**
+     * Same "pm install-create/-write/-commit" sequence as the Shizuku
+     * fallback path above (see that method's class-level note on why
+     * {@code isRootOrShell} lets the shell uid attribute the installer),
+     * run over a direct ADB shell ({@link AdbManager#exec}) instead of a
+     * Shizuku-mediated one. There is no Shizuku-style bound user service
+     * to try first — ADB has no {@link android.content.Context} on the
+     * other end — so this always uses the plain shell sequence.
+     */
+    private static void adbInstallBlocking(Context context, List<File> apkFiles, String installer) throws Exception {
+        File stageDir = new File(context.getExternalCacheDir() != null
+                ? context.getExternalCacheDir() : context.getCacheDir(), "adb_install_" + UUID.randomUUID());
+        if (!stageDir.mkdirs()) throw new IllegalStateException("Cannot create staging dir");
+        List<File> staged = new ArrayList<>();
+        try {
+            int i = 0;
+            Set<String> usedStageNames = new LinkedHashSet<>();
+            for (File src : apkFiles) {
+                String raw = src.getName();
+                String base = raw != null && raw.toLowerCase(Locale.ROOT).endsWith(".apk")
+                        ? raw.replaceAll("[^A-Za-z0-9._-]", "_") : null;
+                String stageName;
+                if (base != null && usedStageNames.add(base)) {
+                    stageName = base;
+                } else {
+                    stageName = "part" + (i++) + ".apk";
+                    while (!usedStageNames.add(stageName)) stageName = "part" + (i++) + ".apk";
+                }
+                File dst = new File(stageDir, stageName);
+                FileUtils.copyFile(src, dst);
+                staged.add(dst);
+            }
+            List<String> stagedPaths = absPaths(staged);
+            long total = 0;
+            for (File f : staged) total += f.length();
+            String tag = "_mpadb" + UUID.randomUUID().toString().replace("-", "");
+            List<String> tmpPaths = new ArrayList<>();
+            for (int k = 0; k < stagedPaths.size(); k++) tmpPaths.add("/data/local/tmp/" + tag + "_" + k + ".apk");
+            String createCmd = buildCreateCommand(total, installer, collectFlags(context));
+            try {
+                StringBuilder push = new StringBuilder();
+                for (int k = 0; k < stagedPaths.size(); k++) {
+                    push.append("cp ").append(ShellQuote.escapeShellArg(stagedPaths.get(k)))
+                            .append(" ").append(ShellQuote.escapeShellArg(tmpPaths.get(k)))
+                            .append(" ; ");
+                }
+                ShizukuShell.Result pushRes = AdbManager.exec(push.toString(), 120);
+                if (!pushRes.success) throw new IllegalStateException("ADB stage failed: " + pushRes.stderr);
+
+                ShizukuShell.Result createRes = AdbManager.exec(createCmd, 60);
+                for (int attempt = 0; attempt < 2 && !createRes.success; attempt++) {
+                    String retry = downgradeCreateCommand(createCmd,
+                            combinedOutput(createRes.stdout, createRes.stderr));
+                    if (retry == null) break;
+                    createCmd = retry;
+                    createRes = AdbManager.exec(createCmd, 60);
+                }
+                if (!createRes.success) {
+                    String withoutInstaller = stripInstallerFlag(createCmd);
+                    if (withoutInstaller != null) {
+                        createCmd = withoutInstaller;
+                        createRes = AdbManager.exec(createCmd, 60);
+                    }
+                }
+                String session = parseSessionId(createRes.stdout);
+                if (!createRes.success || session == null)
+                    throw new IllegalStateException("ADB install-create failed: "
+                            + createRes.stdout + " " + createRes.stderr);
+
+                for (int k = 0; k < staged.size(); k++) {
+                    String write = "pm install-write -S " + staged.get(k).length()
+                            + " " + session + " " + staged.get(k).getName() + " "
+                            + ShellQuote.escapeShellArg(tmpPaths.get(k));
+                    ShizukuShell.Result w = AdbManager.exec(write, 120);
+                    if (!w.success) {
+                        AdbManager.exec("pm install-abandon " + session, 15);
+                        throw new IllegalStateException("ADB install-write failed: " + w.stdout + " " + w.stderr);
+                    }
+                }
+                ShizukuShell.Result commit = AdbManager.exec("pm install-commit " + session, 120);
+                String out = commit.stdout != null ? commit.stdout : "";
+                boolean warnedSuccess = out.contains("Completed with warning") && !out.contains("Failure");
+                if (!warnedSuccess && (!commit.success || (!out.contains("Success") && !out.contains("Session"))))
+                    throw new IllegalStateException("ADB install-commit failed: " + out + " " + commit.stderr);
+                lastTrace = "adb shell";
+                lastWarning = (warnedSuccess || out.contains("Warning:")) ? out.trim() : "";
+            } finally {
+                StringBuilder cleanup = new StringBuilder();
+                for (String tmp : tmpPaths)
+                    cleanup.append("rm -f ").append(ShellQuote.escapeShellArg(tmp)).append(" ; ");
+                AdbManager.exec(cleanup.toString(), 15);
             }
         } finally {
             for (File f : staged) {

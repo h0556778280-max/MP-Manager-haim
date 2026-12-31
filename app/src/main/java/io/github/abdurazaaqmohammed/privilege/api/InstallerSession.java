@@ -23,6 +23,8 @@ public interface InstallerSession {
 
     boolean isShizukuSilentReady(Context context);
 
+    boolean isAdbSilentReady(Context context);
+
     boolean isPrivilegedSilentReady(Context context);
 
     void installAsync(Context context, List<File> apkFiles,

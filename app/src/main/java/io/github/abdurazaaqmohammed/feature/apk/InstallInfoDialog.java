@@ -160,7 +160,8 @@ public final class InstallInfoDialog {
         try {
             return (PrivilegeManager.Root.isRootAvailableCached(context)
                     && PrivilegeManager.Root.isSilentInstallEnabled(context))
-                    || PrivilegeManager.Installer.isShizukuSilentReady(context);
+                    || PrivilegeManager.Installer.isShizukuSilentReady(context)
+                    || PrivilegeManager.Installer.isAdbSilentReady(context);
         } catch (Throwable ignored) {
             return false;
         }

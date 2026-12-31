@@ -28,13 +28,15 @@ public final class PrivilegeChannelPrefs {
     private static final String KEY_ROOT = "root_channel_enabled";
     private static final String KEY_DHIZUKU = "dhizuku_channel_enabled";
     private static final String KEY_SHIZUKU = "shizuku_channel_enabled";
+    private static final String KEY_ADB = "adb_channel_enabled";
     private static final String KEY_MIGRATED = "privilege_channels_migrated";
 
     /** One privilege channel. Future channels extend this enum. */
     public enum Channel {
         ROOT(KEY_ROOT),
         DHIZUKU(KEY_DHIZUKU),
-        SHIZUKU(KEY_SHIZUKU);
+        SHIZUKU(KEY_SHIZUKU),
+        ADB(KEY_ADB);
 
         public final String prefKey;
 
@@ -73,7 +75,8 @@ public final class PrivilegeChannelPrefs {
         // with the channel seeds lost. Explicit pre-existing channel keys
         // win — migration seeds nothing when any channel key exists.
         SharedPreferences.Editor editor = prefs.edit();
-        if (!prefs.contains(KEY_ROOT) && !prefs.contains(KEY_DHIZUKU) && !prefs.contains(KEY_SHIZUKU)) {
+        if (!prefs.contains(KEY_ROOT) && !prefs.contains(KEY_DHIZUKU) && !prefs.contains(KEY_SHIZUKU)
+                && !prefs.contains(KEY_ADB)) {
             String mode = prefs.getString("working_mode", null);
             if (WorkingModePrefs.WorkingMode.ROOT.key.equals(mode)) {
                 editor.putBoolean(KEY_ROOT, true);

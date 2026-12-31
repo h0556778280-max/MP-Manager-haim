@@ -29,6 +29,11 @@ public final class LegacyInstallerSession implements InstallerSession {
     }
 
     @Override
+    public boolean isAdbSilentReady(Context context) {
+        return PrivilegedInstaller.isAdbSilentReady(context);
+    }
+
+    @Override
     public boolean isPrivilegedSilentReady(Context context) {
         return PrivilegedInstaller.isPrivilegedSilentReady(context);
     }

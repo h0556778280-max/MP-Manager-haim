@@ -345,6 +345,15 @@ dependencies {
     // present in the base app's own resource table, even though the base app
     // calls none of its code. It does not carry ML Kit or its native libraries.
     implementation 'com.google.android.gms:play-services-basement:18.5.0'
+    // Direct ADB (Wireless debugging) privilege channel — see
+    // privilege/internal/AdbManager.java. Identity cert/keypair reuses the
+    // sun-security-android tree already vendored for FTPS, so the library's
+    // own suggested "sun-security-android" JitPack artifact is not needed.
+    implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
+    // Wireless debugging pairs/connects over the device's own Wi-Fi address
+    // (not 127.0.0.1), which the library's README treats as the "remote
+    // daemon" case recommending this TLS provider for compatibility.
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.startup:startup-runtime:1.2.0'
     implementation 'androidx.media:media:1.8.0'

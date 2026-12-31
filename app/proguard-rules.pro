@@ -263,3 +263,27 @@
 # The API parcelles AIDL types across the binder to the Dhizuku server app;
 # field-based reflection keeps the request-permission bundle intact.
 -keep class com.rosan.dhizuku.** { *; }
+
+# --- ADB channel (Wireless debugging transport) ---
+# libadb-android ships no consumer ProGuard/R8 rules of its own (confirmed:
+# its own build.gradle has no consumerProguardFiles entry, and its sample
+# app builds with minifyEnabled false, so the library has never been
+# exercised under shrinking by its own authors). Without an explicit -keep,
+# R8's reachability analysis misses call paths it reaches only through this
+# class's own internal dispatch; io.github.muntashirakon.crypto.spake2.
+# Spake2Context/Spake2Role were confirmed stripped from a built release APK
+# even though PairingAuthCtx references them directly.
+-keep class io.github.muntashirakon.adb.** { *; }
+-keep class io.github.muntashirakon.crypto.** { *; }
+-dontwarn io.github.muntashirakon.adb.**
+
+# Conscrypt ships its own JNI bridge (org.conscrypt.NativeCrypto and
+# friends); shrinking/renaming these breaks the compiled-in JNI_OnLoad
+# symbol lookups and the java.security provider/SPI registration.
+-keep class org.conscrypt.** { *; }
+-dontwarn org.conscrypt.**
+# OkHttp's platform detection probes for Conscrypt via Class.forName and
+# degrades gracefully when absent; keep the probe from warning as a build
+# error under -dontwarn org.** (line 5 covers org.conscrypt too, but this
+# makes the dependency explicit instead of relying on the blanket rule).
+-dontwarn okhttp3.internal.platform.android.ConscryptSocketAdapter

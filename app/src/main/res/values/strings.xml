@@ -1250,6 +1250,11 @@ Layout Inspector
     <string name="adb_pairing_code_label">Pairing code (leave empty to just reconnect)</string>
     <string name="adb_pair_success">ADB connected.</string>
     <string name="adb_pair_failed">Could not connect: %1$s</string>
+    <string name="adb_pair_searching">Searching for Wireless debugging on this Wi-Fi network…\n\nOpen Developer options \u2192 Wireless debugging \u2192 \"Pair device with pairing code\" on this device.</string>
+    <string name="adb_pair_enter_manually">Enter manually</string>
+    <string name="adb_pair_check_notification">Check the notification to finish pairing</string>
+    <string name="adb_pairing_channel_name">ADB pairing</string>
+    <string name="adb_pairing_channel_description">Asks for the Wireless debugging pairing code</string>
     <string name="shizuku_not_running">Shizuku not running</string>
     <string name="shizuku_running_no_perm">Shizuku running, permission missing</string>
     <string name="shizuku_ready">Shizuku connected</string>

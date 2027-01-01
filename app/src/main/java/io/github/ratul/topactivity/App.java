@@ -47,6 +47,7 @@ import io.github.abdurazaaqmohammed.i18n.LocalizedResources;
 import io.github.abdurazaaqmohammed.i18n.LocalizingLayoutInflater;
 import io.github.abdurazaaqmohammed.data.DexWorkspaceStore;
 import io.github.abdurazaaqmohammed.util.misc.AppLogs;
+import io.github.abdurazaaqmohammed.privilege.internal.AdbPairingNotifier;
 import io.github.ratul.topactivity.manager.NotificationUiManager;
 import io.github.ratul.topactivity.ui.ClipboardActivity;
 import io.github.abdurazaaqmohammed.util.misc.AppExecutors;
@@ -163,6 +164,14 @@ public class App extends Application {
             );
             channel.setDescription(getString(R.string.notification_channel_description));
             NotificationManagerCompat.from(this).createNotificationChannel(channel);
+
+            NotificationChannel adbPairingChannel = new NotificationChannel(
+                    AdbPairingNotifier.CHANNEL_ID,
+                    getString(R.string.adb_pairing_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            adbPairingChannel.setDescription(getString(R.string.adb_pairing_channel_description));
+            NotificationManagerCompat.from(this).createNotificationChannel(adbPairingChannel);
         }
     }
 

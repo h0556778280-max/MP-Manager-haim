@@ -1709,6 +1709,11 @@ androidx/
     <string name="adb_pairing_code_label">קוד התאמה (השאר ריק כדי רק להתחבר מחדש)</string>
     <string name="adb_pair_success">ADB מחובר.</string>
     <string name="adb_pair_failed">לא ניתן להתחבר: %1$s</string>
+    <string name="adb_pair_searching">מחפש ניפוי שגיאות אלחוטי ברשת ה-Wi-Fi הזו…\n\nפתח/י באפשרויות מפתחים \u2190 ניפוי שגיאות אלחוטי \u2190 \"התאמת מכשיר עם קוד התאמה\" במכשיר הזה.</string>
+    <string name="adb_pair_enter_manually">הזנה ידנית</string>
+    <string name="adb_pair_check_notification">בדוק/י בהתראה כדי להשלים את ההתאמה</string>
+    <string name="adb_pairing_channel_name">התאמת ADB</string>
+    <string name="adb_pairing_channel_description">מבקש את קוד ההתאמה של ניפוי שגיאות אלחוטי</string>
     <string name="shizuku_not_running">Shizuku אינו פועל</string>
     <string name="shizuku_running_no_perm">Shizuku פועל, חסרה הרשאה</string>
     <string name="shizuku_ready">Shizuku מחובר</string>

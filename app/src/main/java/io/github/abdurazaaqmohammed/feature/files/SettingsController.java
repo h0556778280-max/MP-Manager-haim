@@ -21,6 +21,8 @@ import io.github.abdurazaaqmohammed.plugins.themes.ThemePacks;
 import io.github.abdurazaaqmohammed.privilege.api.DeadManProtectionManager;
 import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.privilege.internal.AdbManager;
+import io.github.abdurazaaqmohammed.privilege.internal.AdbPairingDiscovery;
+import io.github.abdurazaaqmohammed.privilege.internal.AdbPairingNotifier;
 import io.github.abdurazaaqmohammed.ui.common.base.BaseDialog;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFeedback;
 import io.github.abdurazaaqmohammed.ui.common.components.MpFields;
@@ -142,6 +144,8 @@ public class SettingsController {
     private final AtomicBoolean cloudBackupInFlight = new AtomicBoolean(false);
     private Runnable refreshBottomBarsUi;
     private TextView autoBackupPathText;
+    /** Live while the auto-discovery dialog (showAdbAutoPair) is on screen. */
+    private AdbPairingDiscovery adbDiscovery;
 
     public SettingsController(MainActivity activity) {
         this(activity, activity, activity::launchExternalSetting);
@@ -2446,7 +2450,7 @@ public class SettingsController {
             });
         }
         if (pairAdbBtn != null) {
-            pairAdbBtn.setOnClickListener(v -> showAdbPairDialog(applyChannelUi::run));
+            pairAdbBtn.setOnClickListener(v -> showAdbAutoPair(applyChannelUi::run));
         }
 
         grantShizukuBtn.setOnClickListener(v -> requestShizukuPerm(applyChannelUi::run));
@@ -2614,12 +2618,114 @@ public class SettingsController {
     }
 
     /**
-     * Pairing dialog for the ADB channel. Unlike Shizuku/Root, there is no
-     * running service to just grant permission to: the user supplies the
-     * IP address and port(s) shown on their own device's "Developer
-     * options &gt; Wireless debugging" screen. Pairing port and code are
-     * only needed the first time; leaving them empty just reconnects
-     * using a keypair this device already paired before.
+     * Primary entry point for the ADB channel: discovers the host/port
+     * automatically over mDNS (see {@link AdbPairingDiscovery}) instead of
+     * asking the user to copy them by hand. Two things can happen once the
+     * user opens "Developer options &gt; Wireless debugging" on this same
+     * device:
+     * <ul>
+     *     <li>Wireless debugging was already paired before: the connect
+     *     service alone is enough, and this reconnects silently.</li>
+     *     <li>First pairing (or "Pair device with pairing code" opened):
+     *     the pairing service also appears, and {@link AdbPairingNotifier}
+     *     posts a notification asking only for the six-digit code - the
+     *     one piece mDNS cannot supply, since Android never exposes it to
+     *     apps.</li>
+     * </ul>
+     * The manual dialog (host/port/port/code typed by hand) stays one tap
+     * away via "Enter manually", for Wi-Fi networks that block mDNS/
+     * multicast traffic.
+     */
+    private void showAdbAutoPair(Runnable onResult) {
+        if (!AppExecutors.isActivityAlive(activity)) return;
+        if (adbDiscovery != null) {
+            adbDiscovery.stop();
+            adbDiscovery = null;
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = BaseDialog.builder(activity);
+        AlertDialog[] dialogRef = new AlertDialog[1];
+        boolean[] handedOff = {false};
+        boolean[] promptedPairing = {false};
+        int[] lastConnectPort = {-1};
+
+        AlertDialog searchDialog = DialogUtil.showHorizontal(builder
+                .setTitle(R.string.adb_pair_title)
+                .setMessage(R.string.adb_pair_searching)
+                .setNegativeButton(R.string.adb_pair_enter_manually, (d, w) -> {
+                    handedOff[0] = true;
+                    stopAdbDiscovery();
+                    showAdbPairDialog(onResult);
+                })
+                .setNeutralButton(android.R.string.cancel, (d, w) -> stopAdbDiscovery()));
+        applyChrome(searchDialog);
+        dialogRef[0] = searchDialog;
+        searchDialog.setOnDismissListener(d -> {
+            if (!handedOff[0]) stopAdbDiscovery();
+        });
+
+        adbDiscovery = new AdbPairingDiscovery();
+        adbDiscovery.start(activity.getApplicationContext(), new AdbPairingDiscovery.Listener() {
+            @Override
+            public void onPairingServiceFound(String host, int port) {
+                if (promptedPairing[0] || handedOff[0]) return;
+                promptedPairing[0] = true;
+                AppExecutors.runOnUiIfAlive(activity, () -> {
+                    if (dialogRef[0].isShowing()) dialogRef[0].dismiss();
+                    AdbPairingNotifier.showCodePrompt(activity, host, port,
+                            lastConnectPort[0] > 0 ? lastConnectPort[0] : port);
+                    MpFeedback.show(activity, activity.getString(R.string.adb_pair_check_notification), null);
+                });
+            }
+
+            @Override
+            public void onConnectServiceFound(String host, int port) {
+                lastConnectPort[0] = port;
+                if (promptedPairing[0] || handedOff[0]) return;
+                final Context appCtx = activity.getApplicationContext();
+                AppExecutors.io().execute(() -> {
+                    try {
+                        AdbManager.connect(appCtx, host, port);
+                        PrivilegeManager.invalidateRouting();
+                        AppExecutors.runOnUiIfAlive(activity, () -> {
+                            if (dialogRef[0].isShowing()) dialogRef[0].dismiss();
+                            MpFeedback.show(activity, activity.getString(R.string.adb_pair_success), null);
+                            onResult.run();
+                        });
+                        stopAdbDiscovery();
+                    } catch (Exception ignored) {
+                        // Service advertised but not actually reachable yet
+                        // (or a stale record) - keep waiting rather than
+                        // surfacing a failure the user did not cause.
+                    }
+                });
+            }
+        });
+
+        // Do not let discovery run forever if the user leaves the dialog
+        // open without pairing or cancelling.
+        AppExecutors.mainHandler().postDelayed(() -> {
+            if (!handedOff[0] && AppExecutors.isActivityAlive(activity) && dialogRef[0].isShowing()) {
+                dialogRef[0].dismiss();
+            }
+            stopAdbDiscovery();
+        }, 120_000L);
+    }
+
+    private void stopAdbDiscovery() {
+        if (adbDiscovery != null) {
+            adbDiscovery.stop();
+            adbDiscovery = null;
+        }
+    }
+
+    /**
+     * Manual fallback for the ADB channel, reached from "Enter manually" in
+     * {@link #showAdbAutoPair}: the user supplies the IP address and
+     * port(s) shown on their own device's "Developer options &gt; Wireless
+     * debugging" screen. Pairing port and code are only needed the first
+     * time; leaving them empty just reconnects using a keypair this device
+     * already paired before.
      */
     private void showAdbPairDialog(Runnable onResult) {
         if (!AppExecutors.isActivityAlive(activity)) return;

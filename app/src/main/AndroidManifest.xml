@@ -706,6 +706,11 @@
             <receiver
                 android:name="io.github.abdurazaaqmohammed.util.io.ProgressActionReceiver"
                 android:exported="false" />
+            <!-- Inline-reply target for AdbPairingNotifier's pairing-code
+                 notification action (see privilege/internal/AdbPairingDiscovery.java). -->
+            <receiver
+                android:name="io.github.abdurazaaqmohammed.privilege.internal.AdbPairingCodeReceiver"
+                android:exported="false" />
             <service
                 android:name="io.github.abdurazaaqmohammed.util.misc.BackgroundOperationService"
                 android:foregroundServiceType="dataSync"

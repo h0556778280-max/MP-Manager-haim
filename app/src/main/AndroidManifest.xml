@@ -827,5 +827,26 @@
                     android:name="autoStoreLocales"
                     android:value="true" />
             </service>
+            <!--
+                 ML Kit's own AAR manifest (brought in only by the ":mlkit"
+                 on-demand split - see mlkit/build.gradle) declares this
+                 provider and service for its eager auto-init. The App
+                 Bundle manifest merger copies the declaration into the
+                 BASE module's manifest too (without android:splitName),
+                 so the base app tries to instantiate
+                 MlKitInitProvider at every process start, before
+                 Application#onCreate runs, and crashes with
+                 ClassNotFoundException - even when the mlkit split is
+                 never installed. The base app has no use for these:
+                 remove them from base's own merged manifest. The mlkit
+                 split keeps its own, separate copy (built from its own
+                 manifest merge against the same AAR), unaffected by this.
+            -->
+            <provider
+                android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+                tools:node="remove" />
+            <service
+                android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"
+                tools:node="remove" />
        </application>
 </manifest>

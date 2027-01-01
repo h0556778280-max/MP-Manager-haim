@@ -31,16 +31,6 @@ android {
         // from a downloadable language pack in app-private storage. Prune
         // library locale resources too, because no other locale is bundled.
         resourceConfigurations += ['en', 'iw']
-        // Sentinel CMake arguments: part of AGP's native configuration hash,
-        // so adding/removing the arm64 prebuilts forces a CMake reconfigure
-        // instead of silently reusing a stale .cxx cache built the other way.
-        // The common CMake root still decides per ABI from jniLibs presence.
-        externalNativeBuild {
-            cmake {
-                arguments "-DMP_ZSTD_PREBUILT_ARM64=${file("src/main/jniLibs/arm64-v8a/libmp_zstd.so").exists() ? 'ON' : 'OFF'}",
-                          "-DMP_AAPT2_PREBUILT_ARM64=${file("src/main/jniLibs/arm64-v8a/libmp_aapt2_jni.so").exists() ? 'ON' : 'OFF'}"
-            }
-        }
     }
 
     signingConfigs {
@@ -115,11 +105,9 @@ android {
     }
 
     // Common native build root (src/main/cpp/CMakeLists.txt) for every ABI:
-    // it builds the Capstone decoder bridge always, and builds zstd/aapt2
-    // only for ABIs whose prebuilt .so is absent from src/main/jniLibs.
-    // (Previously one prebuilt file selected either the zstd build or the
-    // Capstone build, silently omitting the bridge when zstd had to be
-    // rebuilt from source.)
+    // it builds only the Capstone decoder bridge. mp_zstd and mp_aapt2_jni
+    // ship as prebuilt .so files under src/main/jniLibs/<abi>/ - there is no
+    // buildable source for either in this repo (see cpp/README.md).
     externalNativeBuild {
         cmake {
             path file("src/main/cpp/CMakeLists.txt")

@@ -50,6 +50,20 @@ public final class RootSessions {
             return exec(command, 30);
         }
 
+        /**
+         * Starts a long-lived {@code su -c command} process with open
+         * pipes, for streaming callers (logcat) that cannot wait for
+         * completion. Resolves the su binary the same way
+         * {@link RootManager#execute} does, instead of assuming a plain
+         * {@code "su"} on PATH.
+         */
+        @Override
+        public Process startProcess(String command) throws IOException {
+            Context app = App.getInstance();
+            String suBinary = app == null ? "su" : RootManager.getInstance(app).suBinary();
+            return Runtime.getRuntime().exec(new String[]{suBinary, "-c", command});
+        }
+
         @Override
         public boolean isGranted() {
             return true; // root sessions are handed out only when authorized

@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import rikka.shizuku.ShizukuProcessFactory;
 
 /**
@@ -192,7 +193,8 @@ public final class LogcatReader {
         try {
             switch (mode) {
                 case ROOT:
-                    proc = Runtime.getRuntime().exec(new String[]{"su", "-c", "logcat -v uid -v epoch"});
+                    proc = PrivilegeManager.shellBlocking().startProcess("logcat -v uid -v epoch");
+                    if (proc == null) throw new IOException("root shell channel has no process support");
                     break;
                 case SHIZUKU:
                     proc = new ShizukuProcessFactory()

@@ -41,6 +41,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -867,7 +869,9 @@ public final class PartitionDumperDialog {
     }
 
     private static Process root(String command) throws IOException {
-        return Runtime.getRuntime().exec(new String[]{"su", "-c", command});
+        Process process = PrivilegeManager.shellBlocking().startProcess(command);
+        if (process == null) throw new IOException("root shell channel has no process support");
+        return process;
     }
 
     /** Drain stderr concurrently: waiting on dd with a full stderr pipe otherwise hangs. */

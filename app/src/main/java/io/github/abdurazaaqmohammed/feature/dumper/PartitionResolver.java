@@ -2,6 +2,8 @@ package io.github.abdurazaaqmohammed.feature.dumper;
 
 import android.content.Context;
 import io.github.abdurazaaqmohammed.MPManager.R;
+import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
+import io.github.abdurazaaqmohammed.privilege.api.ShellSession;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -76,16 +78,13 @@ public final class PartitionResolver {
                 + "  fi; "
                 + "done'";
         try {
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+            ShellSession.Result r = PrivilegeManager.shellBlocking().exec(cmd);
             Set<String> seen = new HashSet<>();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    line = line.trim();
-                    if (!line.isEmpty() && !seen.contains(line)) {
-                        seen.add(line);
-                        diffs.add(line);
-                    }
+            for (String line : r.stdout.split("\n")) {
+                line = line.trim();
+                if (!line.isEmpty() && !seen.contains(line)) {
+                    seen.add(line);
+                    diffs.add(line);
                 }
             }
         } catch (Exception ignored) {
@@ -111,13 +110,14 @@ public final class PartitionResolver {
                 + "grep -H \"PARTNAME=\" /sys/class/block/*/uevent 2>/dev/null | awk -F/ \"{dev=\\$5; sub(/.*PARTNAME=/, \\\"\\\", \\$0); print \\\"SYSFS|\\\" \\$0 \\\"|/dev/block/\\\" dev \\\"|/dev/block/\\\" dev}\""
                 + "'";
 
-        Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+        ShellSession.Result shellResult = PrivilegeManager.shellBlocking().exec(cmd);
         Map<String, PartitionItem> itemMap = new HashMap<>();
         Map<String, Long> devSizes = new HashMap<>();
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
+        {
+            String[] outputLines = shellResult.stdout.split("\n");
+            for (String rawLine : outputLines) {
+                String line = rawLine;
                 line = line.trim();
                 if (line.isEmpty() || !line.contains("|")) continue;
                 String[] parts = line.split("\\|");

@@ -14,8 +14,10 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 
 import io.github.abdurazaaqmohammed.feature.dumper.PartitionItem;
+import io.github.abdurazaaqmohammed.privilege.api.PrivilegeManager;
 import io.github.abdurazaaqmohammed.util.io.TransferCancelledException;
 import io.github.abdurazaaqmohammed.util.io.TransferControl;
+import io.github.abdurazaaqmohammed.util.text.ShellQuote;
 
 /**
  * Direct file and image engine for Android partitions (.img files).
@@ -244,7 +246,10 @@ public final class SystemImageEngine {
             // 2. If permission denied or block device, try root
             Process p = null;
             try {
-                p = Runtime.getRuntime().exec(new String[]{"su", "-c", "toybox head -c 36864 '" + imgFile.getAbsolutePath() + "' || head -c 36864 '" + imgFile.getAbsolutePath() + "'"});
+                String quotedPath = ShellQuote.escapeShellArg(imgFile.getAbsolutePath());
+                p = PrivilegeManager.shellBlocking().startProcess(
+                        "toybox head -c 36864 " + quotedPath + " || head -c 36864 " + quotedPath);
+                if (p == null) throw new IOException("root shell channel has no process support");
                 try (InputStream is = p.getInputStream()) {
                     int r;
                     while (bytesRead < buffer.length && (r = is.read(buffer, bytesRead, buffer.length - bytesRead)) != -1) {
